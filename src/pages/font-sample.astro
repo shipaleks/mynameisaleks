@@ -1,0 +1,318 @@
+---
+// TEMPORARY font verification page (task T0.3). DELETE BEFORE LAUNCH.
+// Purpose: render every font role in both alphabets at real sizes so a human
+// can visually confirm the self-hosted pipeline before tokens.css/themes.css
+// (T0.4) and the real layouts (T1.2) exist.
+//
+// NOTE: the type-scale clamp() values and the paper/ink colours below are
+// duplicated inline from docs/02-design-system.md (§1.2 scale, §2.1 colour)
+// because tokens.css does not exist yet. This is intentional for a throwaway
+// page — do NOT copy this pattern into real pages, which must read tokens.
+import '../styles/fonts.css';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Font sample — shipulin.md (temporary)</title>
+    <style>
+      :root {
+        /* Type scale — docs/02 §1.2 (inlined; see note above). */
+        --step--1: clamp(0.83rem, 0.8rem + 0.15vw, 0.94rem);
+        --step-0: clamp(1.06rem, 1rem + 0.3vw, 1.25rem);
+        --step-1: clamp(1.33rem, 1.24rem + 0.45vw, 1.56rem);
+        --step-2: clamp(1.66rem, 1.5rem + 0.8vw, 2.2rem);
+        --step-3: clamp(2.07rem, 1.8rem + 1.4vw, 3.05rem);
+        --step-4: clamp(2.59rem, 2.1rem + 2.4vw, 4.27rem);
+        --step-5: clamp(3.24rem, 2.4rem + 4.2vw, 6.5rem);
+        /* Colour — docs/02 §2.1 light theme (inlined). */
+        --paper: #f2efe6;
+        --paper-raised: #faf8f1;
+        --ink: #1d1a2e;
+        --ink-soft: #55516a;
+        --ink-faint: rgba(29, 26, 46, 0.16);
+        --accent: #5f2ee5;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font-family: var(--font-body);
+        padding: clamp(1.5rem, 4vw, 4rem);
+      }
+      main {
+        max-width: 62rem;
+        margin: 0 auto;
+      }
+      section {
+        margin-block: clamp(3rem, 7vh, 6rem);
+        padding-top: 2rem;
+        border-top: 1px solid var(--ink-faint);
+      }
+      .role-label {
+        font-family: var(--font-sans);
+        font-size: var(--step--1);
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.09em;
+        color: var(--ink-soft);
+        margin: 0 0 0.75rem;
+      }
+      .meta {
+        font-family: var(--font-sans);
+        font-size: var(--step--1);
+        color: var(--ink-soft);
+        margin: 0.25rem 0 1.25rem;
+      }
+      .display {
+        font-family: var(--font-display);
+        line-height: 1.04;
+        margin: 0.2rem 0;
+      }
+      .d-h1 {
+        font-size: var(--step-4);
+      }
+      .d-h2 {
+        font-size: var(--step-3);
+        font-weight: 500;
+      }
+      .d-hero {
+        font-size: var(--step-5);
+        font-weight: 300;
+      }
+      .body {
+        font-family: var(--font-body);
+        font-size: var(--step-0);
+        line-height: 1.55;
+        max-width: 34rem;
+      }
+      .lead {
+        font-family: var(--font-body);
+        font-size: var(--step-1);
+        line-height: 1.45;
+        max-width: 40rem;
+        color: var(--ink);
+      }
+      .sans {
+        font-family: var(--font-sans);
+        font-size: var(--step-0);
+        line-height: 1.5;
+      }
+      .weights span {
+        display: inline-block;
+        margin-right: 1.25rem;
+      }
+      .script {
+        font-family: var(--font-script);
+        font-size: var(--step-4);
+        line-height: 1.2;
+        color: var(--accent);
+      }
+      pre {
+        font-family: var(--font-mono);
+        font-size: var(--step--1);
+        font-feature-settings: 'liga' 0, 'calt' 0;
+        background: var(--paper-raised);
+        border: 1px solid var(--ink-faint);
+        border-radius: 6px;
+        padding: 1rem 1.25rem;
+        overflow-x: auto;
+        line-height: 1.6;
+      }
+      .oldstyle {
+        font-variant-numeric: oldstyle-nums;
+      }
+      .drop {
+        float: left;
+        font-family: var(--font-display);
+        font-weight: 500;
+        font-size: 3.2em;
+        line-height: 0.82;
+        padding-right: 0.08em;
+        margin-top: 0.06em;
+      }
+      .cols {
+        display: grid;
+        gap: clamp(1.5rem, 4vw, 3rem);
+        grid-template-columns: 1fr;
+      }
+      @media (min-width: 720px) {
+        .cols {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+      .lang {
+        font-family: var(--font-sans);
+        font-size: var(--step--1);
+        text-transform: uppercase;
+        letter-spacing: 0.09em;
+        color: var(--accent);
+        margin: 0 0 0.4rem;
+      }
+      .dark {
+        background: #16131f;
+        color: #e9e5d9;
+        border-radius: 8px;
+        padding: clamp(1.5rem, 4vw, 3rem);
+        margin-top: 2rem;
+      }
+      .dark .role-label,
+      .dark .meta,
+      .dark .lang {
+        color: #a29dae;
+      }
+      .dark .script {
+        color: #9d7bff;
+      }
+      .note {
+        font-family: var(--font-sans);
+        font-size: var(--step--1);
+        color: var(--ink-soft);
+        max-width: 44rem;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <p class="role-label">shipulin.md · font pipeline (T0.3)</p>
+        <h1 class="display d-h1">Type specimen — five roles, two alphabets</h1>
+        <p class="note">
+          Temporary verification page. Every role is shown in English and Russian
+          at real sizes. Self-hosted woff2, Latin-1 + Cyrillic subsets, metric
+          fallbacks. This page is deleted before launch.
+        </p>
+      </header>
+
+      <!-- DISPLAY — Cormorant -->
+      <section>
+        <p class="role-label">Display · Cormorant · wght 300–600 · roman + italic</p>
+        <div class="cols">
+          <div>
+            <p class="lang">English</p>
+            <p class="display d-hero">Provenance</p>
+            <p class="display d-h1">The Domenichino attribution</p>
+            <p class="display d-h2"><em>An enquiry into a Bolognese hand</em></p>
+          </div>
+          <div>
+            <p class="lang">Русский</p>
+            <p class="display d-hero">Провенанс</p>
+            <p class="display d-h1">Атрибуция Доменикино</p>
+            <p class="display d-h2"><em>Разыскания о болонской руке</em></p>
+          </div>
+        </div>
+        <p class="meta">Weights: <span class="display" style="font-size:var(--step-2)">
+          <span style="font-weight:300">Свет 300</span> · <span style="font-weight:400">Regular 400</span> ·
+          <span style="font-weight:500">Medium 500</span> · <span style="font-weight:600">Полу­жирный 600</span></span></p>
+      </section>
+
+      <!-- BODY — Literata -->
+      <section>
+        <p class="role-label">Body · Literata · wght 400–700 · roman + italic + old-style figures</p>
+        <div class="cols">
+          <div>
+            <p class="lang">English</p>
+            <p class="body">
+              <span class="drop">A</span>rt-historical detective work rarely turns on a
+              single document. The painting arrived in 1904 with an optimistic label,
+              a <em>bold, cursive claim of authorship</em> that no one had tested. Reading
+              the underdrawing meant reading the <strong>hand</strong>: the pressure of a
+              stylus, the shorthand of a studio, the small economies of a master working
+              at speed. In the year <span class="oldstyle">1617</span> such economies were
+              habits, not accidents.
+            </p>
+          </div>
+          <div>
+            <p class="lang">Русский</p>
+            <p class="body">
+              <span class="drop">Р</span>асследование в истории искусства редко держится на
+              одном документе. Картина поступила в <span class="oldstyle">1904</span> году с
+              оптимистичной этикеткой — <em>уверенным курсивным утверждением авторства</em>,
+              которое никто не проверял. Прочитать подготовительный рисунок значило прочитать
+              <strong>руку</strong>: нажим штихеля, скоропись мастерской, мелкие экономии
+              мастера, работающего быстро. Ко́фе, ёж, съёмка — буквы стоят ровно.
+            </p>
+          </div>
+        </div>
+        <p class="lead">Lead paragraph / лид-абзац at step-1: the same face, a touch larger, still comfortable to read. Тот же шрифт, чуть крупнее.</p>
+      </section>
+
+      <!-- SANS — Golos Text -->
+      <section>
+        <p class="role-label">Sans · Golos Text · wght 400–700 · labels, navigation, metadata</p>
+        <div class="cols">
+          <div>
+            <p class="lang">English</p>
+            <p class="sans">Navigation, museum labels and metadata. Home · Essays · Experiments · About.</p>
+            <p class="sans weights">
+              <span style="font-weight:400">Regular 400</span>
+              <span style="font-weight:500">Medium 500</span>
+              <span style="font-weight:600">SemiBold 600</span>
+              <span style="font-weight:700">Bold 700</span>
+            </p>
+          </div>
+          <div>
+            <p class="lang">Русский</p>
+            <p class="sans">Навигация, музейные этикетки и метаданные. Главная · Эссе · Эксперименты · О себе.</p>
+            <p class="sans weights">
+              <span style="font-weight:400">Обычный 400</span>
+              <span style="font-weight:500">Средний 500</span>
+              <span style="font-weight:600">Полу­жирный 600</span>
+              <span style="font-weight:700">Жирный 700</span>
+            </p>
+          </div>
+        </div>
+        <p class="role-label" style="margin-top:1.5rem">Museum label № 14 · 07 июля 2026 · Болонская школа</p>
+      </section>
+
+      <!-- SCRIPT — Marck Script -->
+      <section>
+        <p class="role-label">Script · Marck Script · single weight · one word, sparingly</p>
+        <div class="cols">
+          <div>
+            <p class="lang">English</p>
+            <p class="script">Aleksei</p>
+          </div>
+          <div>
+            <p class="lang">Русский</p>
+            <p class="script">Лёша</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- MONO — JetBrains Mono -->
+      <section>
+        <p class="role-label">Mono · JetBrains Mono · wght 400–700 · ligatures off</p>
+        <pre><code>{`// Provenance record — реестр провенанса
+const attribution = {
+  artist: "Domenico Zampieri (Domenichino)",  // Доменикино
+  year:   1617,
+  status: "reattributed",                      // переатрибуция
+  score:  0.92,  // 0 <= confidence <= 1
+};
+if (attribution.score >= 0.9) publish(attribution);`}</code></pre>
+      </section>
+
+      <!-- DARK — all roles on ink -->
+      <section>
+        <p class="role-label">All roles on «ink» (dark section)</p>
+        <div class="dark">
+          <p class="display d-h2">Тёмная секция · Dark section</p>
+          <p class="body" style="max-width:40rem">
+            Body text on the dark «ink» ground. <em>Курсив здесь тоже читается.</em>
+            The <strong>same subsets</strong> serve both themes. Цифры <span class="oldstyle">1617</span>.
+          </p>
+          <p class="sans">Golos Text · метаданные и подписи. Metadata and captions.</p>
+          <p class="script">Лёша · Aleksei</p>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

@@ -8,5 +8,9 @@ import sitemap from '@astrojs/sitemap';
 // should block adding an `i18n` block to this config.
 export default defineConfig({
   site: 'https://shipulin.md',
-  integrations: [mdx(), sitemap()],
+  integrations: [
+    mdx(),
+    // Exclude the temporary T0.3 font-sample page (noindex, deleted before launch).
+    sitemap({ filter: (page) => !page.includes('/font-sample') }),
+  ],
 });

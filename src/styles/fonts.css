@@ -1,0 +1,138 @@
+/*
+ * fonts.css — self-hosted @font-face declarations + metric-compatible fallbacks.
+ *
+ * Roles and sources: docs/02-design-system.md §1. Budgets: docs/03 §6
+ * (<=4 files/page, <=220 KB woff2/page, CLS < 0.05).
+ *
+ * All files are OFL-1.1, full Cyrillic, subset to Latin-1 + Cyrillic +
+ * typographic punctuation and re-encoded to woff2 by scripts/build-fonts.sh.
+ * See public/fonts/LICENSES.md for provenance and license texts.
+ *
+ * Variable ranges (see build-fonts.sh for rationale):
+ *   Cormorant       wght 300–600 (roman + italic)
+ *   Literata        wght 400–700, opsz PINNED to 18 (roman + italic)
+ *   Golos Text      wght 400–700
+ *   JetBrains Mono  wght 400–700
+ *   Marck Script    single static weight
+ *
+ * Metric-compatible fallbacks: each real family is paired with a "<Family>
+ * Fallback" face that maps a ubiquitous system font (Times New Roman / Georgia
+ * / Arial) through size-adjust + ascent/descent/line-gap-override so the
+ * fallback occupies the same box as the webfont — this keeps CLS < 0.05 during
+ * the font-display: swap window. Override values were computed with the
+ * capsize/fontaine algorithm from @capsizecss/metrics@4.1.0 data:
+ *   sizeAdjust      = (pref.xWidthAvg/pref.upm) / (fb.xWidthAvg/fb.upm)
+ *   ascentOverride  = pref.ascent   / (pref.upm * sizeAdjust)
+ *   descentOverride = |pref.descent| / (pref.upm * sizeAdjust)
+ *   lineGapOverride = pref.lineGap  / (pref.upm * sizeAdjust)
+ * Inputs (upm/ascent/descent/lineGap/xWidthAvg):
+ *   Cormorant  1000/924/-287/0/393   vs Times New Roman 2048/…/832
+ *   Literata   1000/1177/-308/0/480  vs Georgia         2048/…/913
+ *   Golos Text 1000/980/-220/0/484   vs Arial           2048/…/913
+ */
+
+/* ------------------------------------------------------------------ *
+ * DISPLAY — Cormorant (h1–h2, large numerals, drop caps; only >= 28px)
+ * ------------------------------------------------------------------ */
+@font-face {
+  font-family: 'Cormorant';
+  src: url('/fonts/cormorant.woff2') format('woff2');
+  font-weight: 300 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Cormorant';
+  src: url('/fonts/cormorant-italic.woff2') format('woff2');
+  font-weight: 300 600;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Cormorant Fallback';
+  src: local('Times New Roman'), local('TimesNewRomanPSMT');
+  size-adjust: 96.7385%;
+  ascent-override: 95.5153%;
+  descent-override: 29.6676%;
+  line-gap-override: 0%;
+}
+
+/* ------------------------------------------------------------------ *
+ * BODY — Literata (essay + post text; italic has character)
+ * ------------------------------------------------------------------ */
+@font-face {
+  font-family: 'Literata';
+  src: url('/fonts/literata.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Literata';
+  src: url('/fonts/literata-italic.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Literata Fallback';
+  src: local('Georgia');
+  size-adjust: 107.6714%;
+  ascent-override: 109.3141%;
+  descent-override: 28.6056%;
+  line-gap-override: 0%;
+}
+
+/* ------------------------------------------------------------------ *
+ * SANS — Golos Text (labels, navigation, metadata, UI)
+ * ------------------------------------------------------------------ */
+@font-face {
+  font-family: 'Golos Text';
+  src: url('/fonts/golos-text.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Golos Text Fallback';
+  src: local('Arial'), local('Helvetica Neue'), local('Helvetica');
+  size-adjust: 108.5687%;
+  ascent-override: 90.2654%;
+  descent-override: 20.2637%;
+  line-gap-override: 0%;
+}
+
+/* ------------------------------------------------------------------ *
+ * SCRIPT — Marck Script (handwritten accent; use one word, sparingly)
+ * ------------------------------------------------------------------ */
+@font-face {
+  font-family: 'Marck Script';
+  src: url('/fonts/marck-script.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ------------------------------------------------------------------ *
+ * MONO — JetBrains Mono (code; ligatures disabled by default via stack)
+ * ------------------------------------------------------------------ */
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('/fonts/jetbrains-mono.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ------------------------------------------------------------------ *
+ * Ready-to-use family stacks. The metric fallback face sits between the
+ * webfont and the generic family so CLS stays low during swap. Consumed by
+ * tokens.css / components (T0.4+). Code-ligatures are opt-in per component.
+ * ------------------------------------------------------------------ */
+:root {
+  --font-display: 'Cormorant', 'Cormorant Fallback', 'Times New Roman', serif;
+  --font-body: 'Literata', 'Literata Fallback', Georgia, serif;
+  --font-sans: 'Golos Text', 'Golos Text Fallback', system-ui, -apple-system, Arial, sans-serif;
+  --font-script: 'Marck Script', 'Segoe Script', cursive;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+}
