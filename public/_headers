@@ -1,0 +1,17 @@
+# Cloudflare Pages headers (docs/03 §5, §7).
+#
+# Static hosting does not persist the Content-Type set on an endpoint's
+# Response, so the agent-facade files are typed here to guarantee they are
+# served as UTF-8 text/markdown and text/plain (not downloaded or mislabelled).
+
+/*.md
+  Content-Type: text/markdown; charset=utf-8
+
+/llms.txt
+  Content-Type: text/plain; charset=utf-8
+
+/llms-full.en.txt
+  Content-Type: text/plain; charset=utf-8
+
+/llms-full.ru.txt
+  Content-Type: text/plain; charset=utf-8

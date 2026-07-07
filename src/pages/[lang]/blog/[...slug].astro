@@ -12,6 +12,7 @@ import ScaffoldLayout from '../../../layouts/ScaffoldLayout.astro';
 import { isLocale } from '../../../i18n/config';
 import { t } from '../../../i18n/ui';
 import {
+  getEntryMarkdownPath,
   getLocaleFromId,
   getLocalizedUrls,
   getPublishedEntries,
@@ -32,6 +33,10 @@ if (!isLocale(lang)) throw new Error(`Unknown locale: ${lang}`);
 
 const { Content } = await render(entry);
 const switcherUrls = await getLocalizedUrls(entry);
+// `.md` twin of this post (docs/03 §5, docs/05 §4.4): advertised in <head> and
+// surfaced as a visible "View as Markdown" link in the post metadata.
+const mdUrl = getEntryMarkdownPath(entry);
+const dateLabel = entry.data.date.toISOString().slice(0, 10);
 ---
 
 <ScaffoldLayout
@@ -40,10 +45,16 @@ const switcherUrls = await getLocalizedUrls(entry);
   description={entry.data.description}
   switcherUrls={switcherUrls}
   switcherSection="blog"
+  mdUrl={mdUrl}
 >
   <article>
     <p class="kicker">{t(lang, 'nav.blog')}</p>
     <h1>{entry.data.title}</h1>
+    <p class="post-meta">
+      <time datetime={dateLabel}>{dateLabel}</time>
+      <span class="sep" aria-hidden="true">·</span>
+      <a class="md-link" href={mdUrl}>{t(lang, 'post.viewAsMarkdown')}</a>
+    </p>
     {
       entry.data.translationStatus === 'machine' && (
         <p class="badge">{t(lang, 'badge.machineTranslation')}</p>
@@ -70,8 +81,33 @@ const switcherUrls = await getLocalizedUrls(entry);
     font-weight: 500;
     font-size: var(--step-4);
     line-height: 1.1;
-    margin: 0 0 var(--space-6);
+    margin: 0 0 var(--space-3);
     color: var(--ink);
+  }
+
+  .post-meta {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-2);
+    margin: 0 0 var(--space-6);
+    font-family: var(--font-sans);
+    font-size: var(--step--1);
+    letter-spacing: var(--tracking-label);
+    color: var(--ink-soft);
+  }
+
+  .post-meta .sep {
+    color: var(--ink-faint);
+  }
+
+  .post-meta .md-link {
+    color: var(--ink-soft);
+    text-decoration-thickness: var(--hairline);
+    text-underline-offset: 0.2em;
+  }
+
+  .post-meta .md-link:hover {
+    color: var(--accent);
   }
 
   .badge {

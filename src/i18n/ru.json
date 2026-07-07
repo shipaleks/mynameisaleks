@@ -16,9 +16,10 @@
   "notice.onlyInEnglish": "Эта страница есть только на английском.",
   "notice.onlyInRussian": "Эта страница есть только на русском.",
   "notice.readOriginal": "Открыть оригинал",
+  "post.viewAsMarkdown": "Открыть как Markdown",
   "footer.contacts": "Контакты",
   "footer.rss": "RSS",
   "footer.colophon": "Колофон",
-  "footer.agentReadable": "Сайт читаем агентами: llms.txt",
+  "footer.agentReadable": "Сайт читаем агентами:",
   "theme.toggleDark": "Тёмная тема"
 }

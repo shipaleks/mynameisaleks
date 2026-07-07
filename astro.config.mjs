@@ -28,8 +28,14 @@ export default defineConfig({
         defaultLocale,
         locales: { en: 'en', ru: 'ru' },
       },
-      // Exclude the temporary sample pages (T0.3/T0.4; noindex, deleted before launch).
-      filter: (page) => !page.includes('/font-sample') && !page.includes('/tokens-sample'),
+      // Exclude the temporary sample pages (T0.3/T0.4; noindex, deleted before
+      // launch) and the agent-facade artefacts (.md twins, llms.txt/llms-full):
+      // the sitemap is for canonical HTML pages, not their machine mirrors.
+      filter: (page) =>
+        !page.includes('/font-sample') &&
+        !page.includes('/tokens-sample') &&
+        !page.endsWith('.md') &&
+        !page.includes('/llms'),
     }),
   ],
 });

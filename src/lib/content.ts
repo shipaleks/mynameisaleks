@@ -14,6 +14,13 @@ import { isLocale, locales, type Locale } from '../i18n/config';
 export type AnyEntry = CollectionEntry<CollectionKey>;
 
 /**
+ * Every content collection, in the order the agent-facade lists them (about /
+ * single pages first, then reading, then experiments). The `.md` endpoint and
+ * llms.txt iterate this so a new collection is picked up in one place.
+ */
+export const contentCollections: CollectionKey[] = ['pages', 'blog', 'essays', 'experiments'];
+
+/**
  * URL section segment per collection. `pages` entries (about, colophon…) sit
  * directly under the locale root, so their segment is empty.
  */
@@ -51,6 +58,19 @@ export function getEntryUrl(entry: AnyEntry): string {
   const slug = getSlugFromId(entry.id);
   const section = SECTION_BY_COLLECTION[entry.collection];
   return section ? `/${lang}/${section}/${slug}/` : `/${lang}/${slug}/`;
+}
+
+/**
+ * Path of the `.md` twin for an entry (docs/03 §5.1): the page URL with the
+ * trailing slash replaced by a `.md` extension, e.g. `/ru/blog/iat-rlhf.md`.
+ */
+export function getEntryMarkdownPath(entry: AnyEntry): string {
+  return getEntryUrl(entry).replace(/\/$/, '') + '.md';
+}
+
+/** Rest-param slug for the `.md` endpoint, e.g. `ru/blog/iat-rlhf` (no slashes at the ends). */
+export function getEntryMarkdownSlug(entry: AnyEntry): string {
+  return getEntryUrl(entry).replace(/^\/+|\/+$/g, '');
 }
 
 /**

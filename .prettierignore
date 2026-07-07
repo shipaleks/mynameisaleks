@@ -12,6 +12,9 @@ yarn.lock
 public/fonts/
 public/art/
 
+# Cloudflare Pages config (no Prettier parser)
+public/_headers
+
 # owner-authored prose is edited in Obsidian; never reflowed by Prettier
 docs/
 *.md

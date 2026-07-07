@@ -20,7 +20,10 @@ import { t } from '../i18n/ui';
 //   lang, title, description?  — page basics.
 //   switcherUrls?              — counterpart URLs by locale for the switcher.
 //   switcherSection?           — section segment for the switcher fallback.
-const { lang, title, description, switcherUrls, switcherSection = '' } = Astro.props;
+//   mdUrl?                     — `.md` twin of this page (docs/03 §5); when set,
+//                                a rel="alternate" type="text/markdown" link is
+//                                advertised in the head for agents/crawlers.
+const { lang, title, description, switcherUrls, switcherSection = '', mdUrl } = Astro.props;
 // Runtime invariant that also narrows `lang` to Locale for the typed helpers.
 if (!isLocale(lang)) throw new Error(`ScaffoldLayout: unknown locale "${lang}"`);
 const siteName = 'shipulin.md';
@@ -33,6 +36,7 @@ const siteName = 'shipulin.md';
     <ThemeInit />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     {description && <meta name="description" content={description} />}
+    {mdUrl && <link rel="alternate" type="text/markdown" href={mdUrl} />}
     <title>{title} — {siteName}</title>
   </head>
   <body>
@@ -53,7 +57,7 @@ const siteName = 'shipulin.md';
     </main>
 
     <footer class="site-footer">
-      <p>{t(lang, 'footer.agentReadable')}</p>
+      <p>{t(lang, 'footer.agentReadable')} <a href="/llms.txt">llms.txt</a></p>
     </footer>
   </body>
 </html>
