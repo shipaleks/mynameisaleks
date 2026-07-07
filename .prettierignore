@@ -1,0 +1,18 @@
+# build output & deps
+dist/
+node_modules/
+.astro/
+
+# lockfiles
+package-lock.json
+pnpm-lock.yaml
+yarn.lock
+
+# self-hosted font/art binaries
+public/fonts/
+public/art/
+
+# owner-authored prose is edited in Obsidian; never reflowed by Prettier
+docs/
+*.md
+*.mdx
