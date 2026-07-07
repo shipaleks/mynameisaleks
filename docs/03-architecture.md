@@ -21,10 +21,18 @@
 | Анимация | CSS + IntersectionObserver-скрипт (~2 КБ) + GSAP-остров на обложках | `docs/04-animation-spec.md` |
 | RSS/sitemap | @astrojs/rss, @astrojs/sitemap | Фаза 1 |
 | OG-картинки | satori + resvg (или astro-og-canvas) при сборке | Фаза 2 |
-| Аналитика | Cloudflare Web Analytics (beacon, без кук) | Фаза 1 |
-| Комментарии | Giscus | опционально, Фаза 4+ |
+| Аналитика | Cloudflare Web Analytics (beacon, без кук) | включаем с первого деплоя (решение владельца 07.07.2026); требует beacon-токен из Cloudflare-аккаунта |
+| Комментарии | — | Giscus отклонён владельцем 07.07.2026: комментарии не нужны |
 | Деплой | **Cloudflare Pages**, git push → deploy | § 7 |
 | Исполняемый код | marimo → WASM/HTML экспорт, iframe-остров | Фаза 5 |
+
+> **Почему не Astro 7** (решение 07.07.2026, согласовано с владельцем): Astro 7
+> (вышел 22.06.2026) заменяет remark/rehype-пайплайн Rust-процессором Sätteri,
+> а наши ключевые фичи — сайдноуты, wiki-ссылки, русская типографика,
+> MDX-деградация для `.md`-экспорта — построены именно на remark/rehype.
+> На v7 пришлось бы сразу включать легаси-режим `@astrojs/markdown-remark`,
+> теряя смысл апгрейда. Обновляемся позже через `npx @astrojs/upgrade`,
+> когда плагинная экосистема догонит.
 
 ## 2. Структура репозитория (целевая)
 
@@ -132,8 +140,14 @@
 - **Cloudflare Pages**: подключить репозиторий GitHub
   `shipaleks/mynameisaleks`, build `npm run build`, output `dist/`.
   Превью-деплой на каждый PR — обязательный канал ревью для владельца.
-- DNS shipulin.md → Cloudflare (перенос NS с InnovaHosting уже в процессе
-  по ТЗ); custom domain в Pages, HTTPS автоматически.
+- DNS shipulin.md → Cloudflare. Фактический статус на 07.07.2026: NS ещё у
+  InnovaHosting (dns1/dns2.innovahosting.net), переезд на Cloudflare согласован
+  с владельцем; апекс shipulin.md сейчас без A-записи (сайта на нём нет).
+- ⚠️ **Незыблемо при переносе DNS:** поддомен `ux.shipulin.md` живёт на
+  Yandex Cloud и должен там остаться. Текущая запись:
+  `ux.shipulin.md CNAME d5dplr94dh8b2v2908pd.wnq2w1o5.apigw.yandexcloud.net`
+  (API Gateway). В Cloudflare её воссоздать в режиме **DNS only** (серая тучка,
+  без проксирования — иначе сломается TLS Яндекса).
 - `main` — продакшен. Работа агентов — в ветках + PR (превью-URL в описании).
 - Секретов в репо нет и не будет; аналитика — публичный beacon-токен.
 

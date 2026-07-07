@@ -126,13 +126,14 @@ Anthropic × Motier Ventures (AI Craft), RAISE Summit Париж (июль 2026)
   локальная MCP-инфраструктура (Claude ↔ Telegram / Apple Mail / Calendar),
   personal knowledge base в духе Karpathy LLM Wiki / AGENTS.md
 
-## 7. Контакты и ссылки (заполнить/проверить перед публикацией)
+## 7. Контакты и ссылки (решение владельца 07.07.2026)
 
-- Email: [указать публичный]
-- Telegram: [указать, если публичный]
-- LinkedIn: [ссылка]
-- GitHub: [ссылка]
-- Letterboxd: [опционально]
+Публикуем четыре: email, Telegram, LinkedIn, GitHub. Letterboxd не публикуем.
+
+- Email: shipaleks@gmail.com
+- Telegram: [хэндл — уточнить у владельца]
+- LinkedIn: [ссылка — уточнить у владельца]
+- GitHub: https://github.com/shipaleks
 - Colab со статтестами из USETICS-эпохи существует (ссылка была в резюме) —
   проверить актуальность
 
