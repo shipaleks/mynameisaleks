@@ -1,0 +1,38 @@
+---
+/**
+ * `/en/` and `/ru/` — home placeholder (T1.1 scaffold).
+ *
+ * Proves per-locale routing and the language switcher on an always-paired page.
+ * The real Editions-layer home (hero, choreography, section cards) is T1.7.
+ */
+import ScaffoldLayout from '../../layouts/ScaffoldLayout.astro';
+import { authorName, isLocale, locales } from '../../i18n/config';
+import { t } from '../../i18n/ui';
+
+export function getStaticPaths() {
+  return locales.map((lang) => ({ params: { lang } }));
+}
+
+const { lang } = Astro.params;
+if (!isLocale(lang)) throw new Error(`Unknown locale: ${lang}`);
+
+// The home exists in both locales, so the switcher always has a direct target.
+const homeUrls = { en: '/en/', ru: '/ru/' };
+---
+
+<ScaffoldLayout lang={lang} title={authorName[lang]} switcherUrls={homeUrls}>
+  <h1>{authorName[lang]}</h1>
+  <p>
+    <a href={`/${lang}/blog/`}>{t(lang, 'nav.blog')} →</a>
+  </p>
+</ScaffoldLayout>
+
+<style>
+  h1 {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: var(--step-4);
+    margin: 0 0 var(--space-6);
+    color: var(--ink);
+  }
+</style>

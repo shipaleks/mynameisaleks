@@ -3,15 +3,32 @@ import { defineConfig } from 'astro/config';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 
+import { defaultLocale, locales } from './src/i18n/config.ts';
+
 // https://astro.build/config
-// i18n routing (/en, /ru) is configured in a later task (T1.1); nothing here
-// should block adding an `i18n` block to this config.
 export default defineConfig({
   site: 'https://shipulin.md',
+  // i18n routing (docs/03 §4): /en and /ru subpaths, both locales explicit
+  // (prefixDefaultLocale). redirectToDefaultLocale is off so the root `/` is
+  // served by our language picker (src/pages/index.astro) instead of an
+  // automatic `/` → `/en/` redirect.
+  i18n: {
+    locales: [...locales],
+    defaultLocale,
+    routing: {
+      prefixDefaultLocale: true,
+      redirectToDefaultLocale: false,
+    },
+  },
   integrations: [
     mdx(),
-    // Exclude the temporary sample pages (T0.3/T0.4; noindex, deleted before launch).
     sitemap({
+      // Emit hreflang alternates for the en/ru pair in the sitemap (docs/03 §4).
+      i18n: {
+        defaultLocale,
+        locales: { en: 'en', ru: 'ru' },
+      },
+      // Exclude the temporary sample pages (T0.3/T0.4; noindex, deleted before launch).
       filter: (page) => !page.includes('/font-sample') && !page.includes('/tokens-sample'),
     }),
   ],

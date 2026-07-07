@@ -1,0 +1,149 @@
+---
+/**
+ * `/en/blog/` and `/ru/blog/` — section index (T1.1 scaffold).
+ *
+ * Lists this locale's published posts and hosts the "this page exists only in …"
+ * notice used by the language switcher's fallback (docs/06 §5). The real feed
+ * (year dividers, tag pills, RSS) is T1.5. Each locale's index only ever
+ * receives the OTHER locale's `only` param, so a single notice variant suffices.
+ */
+import ScaffoldLayout from '../../../layouts/ScaffoldLayout.astro';
+import { isLocale, locales } from '../../../i18n/config';
+import { t } from '../../../i18n/ui';
+import { getEntryUrl, getPublishedEntries } from '../../../lib/content';
+
+export function getStaticPaths() {
+  return locales.map((lang) => ({ params: { lang } }));
+}
+
+const { lang } = Astro.params;
+if (!isLocale(lang)) throw new Error(`Unknown locale: ${lang}`);
+
+const posts = await getPublishedEntries('blog', lang);
+posts.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+
+const blogUrls = { en: '/en/blog/', ru: '/ru/blog/' };
+
+// English index shows "only in Russian"; Russian index shows "only in English".
+const noticeKey = lang === 'en' ? 'notice.onlyInRussian' : 'notice.onlyInEnglish';
+---
+
+<ScaffoldLayout
+  lang={lang}
+  title={t(lang, 'blog.title')}
+  switcherUrls={blogUrls}
+  switcherSection="blog"
+>
+  <h1>{t(lang, 'blog.title')}</h1>
+  <p class="count">{posts.length} {t(lang, 'blog.itemsLabel')}</p>
+
+  <aside id="missing-translation" class="notice" hidden>
+    <span>{t(lang, noticeKey)}</span>
+    <a id="missing-translation-link" href="#">{t(lang, 'notice.readOriginal')} →</a>
+  </aside>
+
+  {
+    posts.length === 0 ? (
+      <p class="empty">{t(lang, 'blog.empty')}</p>
+    ) : (
+      <ul class="post-list">
+        {posts.map((post) => (
+          <li>
+            <a class="post-title" href={getEntryUrl(post)}>
+              {post.data.title}
+            </a>
+            {post.data.draft && <span class="badge">{t(lang, 'badge.draft')}</span>}
+            {post.data.translationStatus === 'machine' && (
+              <span class="badge">{t(lang, 'badge.machineTranslation')}</span>
+            )}
+          </li>
+        ))}
+      </ul>
+    )
+  }
+</ScaffoldLayout>
+
+<script is:inline>
+  // Reveal the "exists only in …" notice when arriving from the switcher's
+  // fallback link. Progressive enhancement: without JS the index still renders,
+  // just without the notice.
+  (() => {
+    const params = new URLSearchParams(location.search);
+    if (!params.get('only')) return;
+    const box = document.getElementById('missing-translation');
+    const link = document.getElementById('missing-translation-link');
+    const from = params.get('from');
+    if (link) {
+      if (from) link.setAttribute('href', from);
+      else link.remove();
+    }
+    if (box) box.hidden = false;
+  })();
+</script>
+
+<style>
+  h1 {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: var(--step-3);
+    margin: 0 0 var(--space-2);
+    color: var(--ink);
+  }
+
+  .count {
+    font-family: var(--font-sans);
+    font-size: var(--step--1);
+    letter-spacing: var(--tracking-label);
+    color: var(--ink-soft);
+    margin: 0 0 var(--space-8);
+  }
+
+  .notice {
+    padding: var(--space-3) var(--space-4);
+    margin-bottom: var(--space-8);
+    border-inline-start: 2px solid var(--accent);
+    background-color: var(--highlight);
+    border-radius: var(--radius-card);
+    font-family: var(--font-sans);
+    font-size: var(--step--1);
+  }
+
+  .notice a {
+    margin-inline-start: var(--space-2);
+  }
+
+  .post-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .post-list li {
+    padding-block: var(--space-3);
+    border-bottom: var(--hairline) solid var(--ink-faint);
+  }
+
+  .post-title {
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .post-title:hover {
+    color: var(--accent);
+  }
+
+  .badge {
+    display: inline-block;
+    margin-inline-start: var(--space-2);
+    padding: 0 var(--space-2);
+    font-family: var(--font-sans);
+    font-size: var(--step--1);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    border: var(--hairline) solid var(--ink-faint);
+    border-radius: var(--radius-card);
+  }
+</style>

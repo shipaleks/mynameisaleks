@@ -1,0 +1,102 @@
+/**
+ * Content query utilities (docs/03 §3, docs/06 §5).
+ *
+ * These wrap `astro:content` so pages never re-implement locale parsing, draft
+ * filtering or translation-pair lookup. All routing conventions (locale prefix,
+ * section segment, slug from filename) live here.
+ */
+
+import { getCollection, type CollectionEntry, type CollectionKey } from 'astro:content';
+
+import { isLocale, locales, type Locale } from '../i18n/config';
+
+/** A content entry from any collection (all share the base frontmatter fields). */
+export type AnyEntry = CollectionEntry<CollectionKey>;
+
+/**
+ * URL section segment per collection. `pages` entries (about, colophon…) sit
+ * directly under the locale root, so their segment is empty.
+ */
+const SECTION_BY_COLLECTION: Record<CollectionKey, string> = {
+  blog: 'blog',
+  essays: 'essays',
+  experiments: 'experiments',
+  pages: '',
+};
+
+/** Locale is the first id segment (glob base is the collection folder). */
+export function getLocaleFromId(id: string): Locale {
+  const [first] = id.split('/');
+  return isLocale(first) ? first : 'en';
+}
+
+/**
+ * Slug = filename without an optional leading date prefix (docs/06 §3):
+ * `en/2026-iat-rlhf` → `iat-rlhf`, `en/2026-07-20-note` → `note`, `en/about` →
+ * `about`.
+ */
+export function getSlugFromId(id: string): string {
+  const file = id.split('/').pop() ?? id;
+  return file.replace(/^\d{4}(-\d{2}){0,2}-/, '');
+}
+
+/** Whether an entry is visible in the current environment: prod hides drafts. */
+export function isDraftVisible(entry: AnyEntry): boolean {
+  return import.meta.env.PROD ? entry.data.draft !== true : true;
+}
+
+/** Canonical URL for an entry, e.g. `/ru/blog/iat-rlhf/` or `/en/about/`. */
+export function getEntryUrl(entry: AnyEntry): string {
+  const lang = getLocaleFromId(entry.id);
+  const slug = getSlugFromId(entry.id);
+  const section = SECTION_BY_COLLECTION[entry.collection];
+  return section ? `/${lang}/${section}/${slug}/` : `/${lang}/${slug}/`;
+}
+
+/**
+ * Published entries of a collection, optionally filtered to one locale.
+ * Drafts are excluded from production builds (`import.meta.env.PROD` guard) but
+ * kept in dev so unreviewed content is previewable.
+ */
+export async function getPublishedEntries<C extends CollectionKey>(
+  collection: C,
+  lang?: Locale,
+): Promise<CollectionEntry<C>[]> {
+  return getCollection(collection, (entry) => {
+    const draftOk = import.meta.env.PROD ? entry.data.draft !== true : true;
+    const langOk = lang ? getLocaleFromId(entry.id) === lang : true;
+    return draftOk && langOk;
+  });
+}
+
+/**
+ * The translation pair for an entry, keyed by locale (docs/06 §5). Only visible
+ * (non-draft in prod) counterparts are returned, so callers never link to a
+ * page the build didn't emit. A locale key is absent when that version does not
+ * exist — that gap is what the language switcher's fallback handles.
+ */
+export async function getLocalizedPair(
+  entry: AnyEntry,
+): Promise<Partial<Record<Locale, AnyEntry>>> {
+  const siblings = await getCollection(
+    entry.collection,
+    (candidate: AnyEntry) =>
+      candidate.data.translationKey === entry.data.translationKey && isDraftVisible(candidate),
+  );
+  const pair: Partial<Record<Locale, AnyEntry>> = {};
+  for (const sibling of siblings) {
+    pair[getLocaleFromId(sibling.id)] = sibling;
+  }
+  return pair;
+}
+
+/** Same as {@link getLocalizedPair} but resolved to URLs for the switcher. */
+export async function getLocalizedUrls(entry: AnyEntry): Promise<Partial<Record<Locale, string>>> {
+  const pair = await getLocalizedPair(entry);
+  const urls: Partial<Record<Locale, string>> = {};
+  for (const lang of locales) {
+    const sibling = pair[lang];
+    if (sibling) urls[lang] = getEntryUrl(sibling);
+  }
+  return urls;
+}

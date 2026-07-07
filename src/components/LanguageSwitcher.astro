@@ -1,0 +1,74 @@
+---
+/**
+ * LanguageSwitcher — links the current page to its other-locale counterpart
+ * (docs/03 §4, docs/06 §5). Thin and declarative: the page resolves the
+ * translation pair (via `getLocalizedUrls`) and passes the result in; this
+ * component only decides between a direct link and the section-index fallback.
+ *
+ *  - Pair exists  → direct link to the counterpart URL.
+ *  - No pair      → link to the OTHER locale's section index, carrying
+ *                   `?only=<current lang>&from=<current path>` so that index can
+ *                   show a "this page exists only in …" notice and offer the
+ *                   original (partial-translation strategy: show only what
+ *                   exists, never auto-stub).
+ *
+ * Zero JS: it is a plain anchor; the endonym is the visible label.
+ */
+import { isLocale, localeNames, otherLocale } from '../i18n/config';
+import { t } from '../i18n/ui';
+
+// Props (plain JS frontmatter — the repo ESLint setup has no TS parser; types
+// are checked by `astro check`):
+//   lang     — locale of the page this switcher sits on.
+//   urls?    — known counterpart URLs by locale (from `getLocalizedUrls`).
+//   section? — section segment for the fallback index ('blog', '' for the home).
+const { lang, urls = {}, section = '' } = Astro.props;
+// Runtime invariant that also narrows `lang` to Locale for the typed helpers.
+if (!isLocale(lang)) throw new Error(`LanguageSwitcher: unknown locale "${lang}"`);
+const target = otherLocale(lang);
+const directUrl = urls[target];
+const hasPair = Boolean(directUrl);
+
+const indexBase = section ? `/${target}/${section}/` : `/${target}/`;
+const from = Astro.url.pathname;
+const fallbackUrl = `${indexBase}?only=${lang}&from=${encodeURIComponent(from)}`;
+
+const href = directUrl ?? fallbackUrl;
+---
+
+<a
+  class="lang-switch"
+  href={href}
+  hreflang={target}
+  lang={target}
+  aria-label={t(lang, 'lang.switch')}
+  data-pair={hasPair ? 'true' : 'false'}
+>
+  {localeNames[target]}
+</a>
+
+<style>
+  .lang-switch {
+    display: inline-block;
+    padding: var(--space-1) var(--space-2);
+    color: var(--ink-soft);
+    font-family: var(--font-sans);
+    font-size: var(--step--1);
+    letter-spacing: var(--tracking-label);
+    text-decoration: none;
+    border-radius: var(--radius-card);
+    transition:
+      color var(--dur-micro) var(--ease-inout),
+      background-color var(--dur-micro) var(--ease-inout);
+  }
+
+  .lang-switch:hover {
+    color: var(--ink);
+    background-color: var(--highlight);
+  }
+
+  /* When there is no counterpart, mark the link as a soft/incomplete target. */
+  .lang-switch[data-pair='false'] {
+    font-style: italic;
+  }
+</style>

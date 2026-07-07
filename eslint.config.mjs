@@ -8,7 +8,11 @@ import astro from 'eslint-plugin-astro';
  */
 export default [
   {
-    ignores: ['dist/**', '.astro/**', 'node_modules/**', 'public/**'],
+    // `.ts` modules (i18n helpers, content schema) are type-checked by
+    // `astro check` (tsc). ESLint has no TypeScript parser here — adding one is
+    // a new dependency outside docs/03 — so it lints only JS/MJS and the plain
+    // JS frontmatter of `.astro` files, and skips `.ts` sources.
+    ignores: ['dist/**', '.astro/**', 'node_modules/**', 'public/**', '**/*.ts'],
   },
   js.configs.recommended,
   ...astro.configs['flat/recommended'],

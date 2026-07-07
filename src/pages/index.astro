@@ -1,57 +1,102 @@
 ---
-// Placeholder root page.
-// Replaced by the language picker / redirect in T1.1 (see docs/03 §4).
-// Wired to the T0.4 token/theme stack so the anti-flicker script and the
-// theme toggle are testable before real layouts (T1.2) exist.
+/**
+ * Root `/` — the language picker (docs/05 §0, docs/03 §4).
+ *
+ * A one-second door: the name in serif and two links. An inline, pre-paint
+ * script redirects by `navigator.language`; the visible links and hreflang
+ * alternates are the no-JS / crawler ground truth. No header, no footer.
+ *
+ * `routing.redirectToDefaultLocale` is off in astro.config.mjs so this page is
+ * served at `/` instead of an automatic `/` → `/en/` redirect.
+ */
 import '../styles/global.css';
-import ThemeInit from '../components/ThemeInit.astro';
-import ThemeToggle from '../components/ThemeToggle.astro';
+import { authorName, localeNames } from '../i18n/config';
 
-const title = 'shipulin.md';
+const site = Astro.site ?? new URL('https://shipulin.md');
+const enUrl = new URL('/en/', site).href;
+const ruUrl = new URL('/ru/', site).href;
+const rootUrl = new URL('/', site).href;
+const name = authorName.en;
 ---
 
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <ThemeInit />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="robots" content="noindex" />
-    <title>{title}</title>
+    <title>{name} — shipulin.md</title>
+    <link rel="alternate" hreflang="en" href={enUrl} />
+    <link rel="alternate" hreflang="ru" href={ruUrl} />
+    <link rel="alternate" hreflang="x-default" href={rootUrl} />
+    <!--
+      Instant redirect by browser language, before first paint. Uses
+      location.replace so the picker never traps the back button. The links in
+      <body> are what runs when JS is off.
+    -->
+    <script is:inline>
+      (() => {
+        try {
+          const ru = (navigator.language || '').toLowerCase().startsWith('ru');
+          location.replace(ru ? '/ru/' : '/en/');
+        } catch {
+          /* No navigator / blocked — the visible links take over. */
+        }
+      })();
+    </script>
   </head>
-  <body>
+  <body class="picker">
     <main>
-      <header class="row">
-        <h1>{title}</h1>
-        <ThemeToggle />
-      </header>
-      <p>Scaffolding in place. The site is under construction.</p>
+      <h1>{name}</h1>
+      <nav aria-label="Language">
+        <a href="/en/" hreflang="en" lang="en">{localeNames.en}</a>
+        <span class="sep" aria-hidden="true">·</span>
+        <a href="/ru/" hreflang="ru" lang="ru">{localeNames.ru}</a>
+      </nav>
     </main>
   </body>
 </html>
 
 <style>
-  main {
-    max-width: var(--measure-prose);
-    margin: 0 auto;
-    padding: var(--space-16) var(--space-6);
+  .picker {
+    display: grid;
+    place-items: center;
+    min-height: 100svh;
+    padding: var(--space-8);
   }
 
-  .row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-6);
+  main {
+    text-align: center;
   }
 
   h1 {
+    margin: 0 0 var(--space-8);
     font-family: var(--font-display);
-    font-size: var(--step-3);
     font-weight: 500;
-    margin: 0;
+    font-size: var(--step-4);
+    line-height: 1.05;
+    color: var(--ink);
   }
 
-  p {
+  nav {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--space-4);
+    font-family: var(--font-sans);
+    font-size: var(--step-0);
+    letter-spacing: var(--tracking-label);
+  }
+
+  nav a {
     color: var(--ink-soft);
+    text-decoration: none;
+    transition: color var(--dur-micro) var(--ease-inout);
+  }
+
+  nav a:hover {
+    color: var(--accent);
+  }
+
+  .sep {
+    color: var(--ink-faint);
   }
 </style>

@@ -1,0 +1,92 @@
+---
+/**
+ * `/{lang}/blog/{slug}/` — post page (T1.1 scaffold).
+ *
+ * Renders a blog entry and hosts the language switcher with the real
+ * translation pair (via `getLocalizedUrls`), so a paired post links straight to
+ * its counterpart and an unpaired post falls back to the other locale's index.
+ * The Tufte reading layout (sidenotes, drop cap, TOC) is Phase 2.
+ */
+import { render } from 'astro:content';
+import ScaffoldLayout from '../../../layouts/ScaffoldLayout.astro';
+import { isLocale } from '../../../i18n/config';
+import { t } from '../../../i18n/ui';
+import {
+  getLocaleFromId,
+  getLocalizedUrls,
+  getPublishedEntries,
+  getSlugFromId,
+} from '../../../lib/content';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedEntries('blog');
+  return posts.map((entry) => ({
+    params: { lang: getLocaleFromId(entry.id), slug: getSlugFromId(entry.id) },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { lang } = Astro.params;
+if (!isLocale(lang)) throw new Error(`Unknown locale: ${lang}`);
+
+const { Content } = await render(entry);
+const switcherUrls = await getLocalizedUrls(entry);
+---
+
+<ScaffoldLayout
+  lang={lang}
+  title={entry.data.title}
+  description={entry.data.description}
+  switcherUrls={switcherUrls}
+  switcherSection="blog"
+>
+  <article>
+    <p class="kicker">{t(lang, 'nav.blog')}</p>
+    <h1>{entry.data.title}</h1>
+    {
+      entry.data.translationStatus === 'machine' && (
+        <p class="badge">{t(lang, 'badge.machineTranslation')}</p>
+      )
+    }
+    <div class="prose">
+      <Content />
+    </div>
+  </article>
+</ScaffoldLayout>
+
+<style>
+  .kicker {
+    font-family: var(--font-sans);
+    font-size: var(--step--1);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin: 0 0 var(--space-2);
+  }
+
+  h1 {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: var(--step-4);
+    line-height: 1.1;
+    margin: 0 0 var(--space-6);
+    color: var(--ink);
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 0 var(--space-2);
+    font-family: var(--font-sans);
+    font-size: var(--step--1);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    border: var(--hairline) solid var(--ink-faint);
+    border-radius: var(--radius-card);
+  }
+
+  .prose :global(p) {
+    line-height: var(--leading-body);
+  }
+</style>
