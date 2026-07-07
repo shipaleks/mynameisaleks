@@ -1,0 +1,138 @@
+---
+/**
+ * ThemeToggle — NAV-6 (docs/04 §3.2), level A only for now: the icon morph is
+ * a token-driven opacity/transform crossfade; the theme change itself is
+ * instant (the spec's sanctioned fallback — the circular view-transition wipe
+ * comes later).
+ *
+ * Progressive enhancement: the button stays hidden until the anti-flicker
+ * script (ThemeInit.astro) has put data-theme on <html>. No JS → no
+ * attribute → the control never renders interactive behaviour it can't back.
+ *
+ * a11y: toggle-button pattern — a constant accessible name ("Dark theme")
+ * plus aria-pressed for state, so screen readers announce "Dark theme,
+ * toggle button, pressed/not pressed" instead of a label that flips.
+ */
+// Props (plain JS — the repo eslint setup has no TS parser):
+//   label?: string — accessible name; callers localise it once i18n
+//   dictionaries exist (T1.1).
+const { label = 'Dark theme' } = Astro.props;
+---
+
+<button
+  type="button"
+  class="theme-toggle"
+  data-theme-toggle
+  aria-pressed="false"
+  aria-label={label}
+>
+  <!-- Moon shows in light theme (invites the switch to dark). -->
+  <svg
+    class="icon icon-moon"
+    viewBox="0 0 24 24"
+    width="18"
+    height="18"
+    aria-hidden="true"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  >
+    <path d="M20.5 14.1A8.6 8.6 0 0 1 9.9 3.5a8.6 8.6 0 1 0 10.6 10.6Z"></path>
+  </svg>
+  <!-- Sun shows in dark theme (invites the switch to light). -->
+  <svg
+    class="icon icon-sun"
+    viewBox="0 0 24 24"
+    width="18"
+    height="18"
+    aria-hidden="true"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.5"
+    stroke-linecap="round"
+  >
+    <circle cx="12" cy="12" r="4.5"></circle>
+    <path
+      d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3 7 7M17 17l1.7 1.7M18.7 5.3 17 7M7 17l-1.7 1.7"
+    ></path>
+  </svg>
+</button>
+
+<style>
+  .theme-toggle {
+    /* Hidden until ThemeInit has run (JS gate: no data-theme -> no control). */
+    display: none;
+    position: relative;
+    place-items: center;
+    inline-size: 2.25rem; /* 36px — 4px grid */
+    block-size: 2.25rem;
+    padding: 0;
+    border: var(--hairline) solid var(--ink-faint);
+    border-radius: 50%;
+    background: none;
+    color: var(--ink);
+    cursor: pointer;
+    transition:
+      border-color var(--dur-micro) var(--ease-inout),
+      background-color var(--dur-micro) var(--ease-inout);
+  }
+
+  :global([data-theme]) .theme-toggle {
+    display: inline-grid;
+  }
+
+  .theme-toggle:hover {
+    border-color: var(--ink-soft);
+    background-color: var(--highlight);
+  }
+
+  /* NAV-6 icon morph, level A: crossfade + slight rotation between glyphs. */
+  .icon {
+    grid-area: 1 / 1;
+    transition:
+      opacity var(--dur-micro) var(--ease-inout),
+      transform var(--dur-micro) var(--ease-inout);
+  }
+
+  .icon-sun {
+    opacity: 0;
+    transform: rotate(-45deg) scale(0.6);
+  }
+
+  :global([data-theme='dark']) .icon-sun {
+    opacity: 1;
+    transform: none;
+  }
+
+  :global([data-theme='dark']) .icon-moon {
+    opacity: 0;
+    transform: rotate(45deg) scale(0.6);
+  }
+</style>
+
+<script>
+  const root = document.documentElement;
+  const buttons = document.querySelectorAll('[data-theme-toggle]');
+
+  const syncPressed = () => {
+    const pressed = String(root.dataset.theme === 'dark');
+    for (const button of buttons) button.setAttribute('aria-pressed', pressed);
+  };
+
+  for (const button of buttons) {
+    button.addEventListener('click', () => {
+      const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      root.dataset.theme = next;
+      try {
+        localStorage.setItem('theme', next);
+      } catch {
+        /* Storage unavailable — the choice just won't persist. */
+      }
+      syncPressed();
+    });
+  }
+
+  syncPressed();
+</script>

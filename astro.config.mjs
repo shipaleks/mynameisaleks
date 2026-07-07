@@ -10,7 +10,9 @@ export default defineConfig({
   site: 'https://shipulin.md',
   integrations: [
     mdx(),
-    // Exclude the temporary T0.3 font-sample page (noindex, deleted before launch).
-    sitemap({ filter: (page) => !page.includes('/font-sample') }),
+    // Exclude the temporary sample pages (T0.3/T0.4; noindex, deleted before launch).
+    sitemap({
+      filter: (page) => !page.includes('/font-sample') && !page.includes('/tokens-sample'),
+    }),
   ],
 });

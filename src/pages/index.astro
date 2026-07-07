@@ -1,7 +1,12 @@
 ---
 // Placeholder root page.
 // Replaced by the language picker / redirect in T1.1 (see docs/03 §4).
-// Kept minimal and JS-free so the scaffold produces buildable output.
+// Wired to the T0.4 token/theme stack so the anti-flicker script and the
+// theme toggle are testable before real layouts (T1.2) exist.
+import '../styles/global.css';
+import ThemeInit from '../components/ThemeInit.astro';
+import ThemeToggle from '../components/ThemeToggle.astro';
+
 const title = 'shipulin.md';
 ---
 
@@ -9,14 +14,44 @@ const title = 'shipulin.md';
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <ThemeInit />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
     <title>{title}</title>
   </head>
   <body>
     <main>
-      <h1>{title}</h1>
+      <header class="row">
+        <h1>{title}</h1>
+        <ThemeToggle />
+      </header>
       <p>Scaffolding in place. The site is under construction.</p>
     </main>
   </body>
 </html>
+
+<style>
+  main {
+    max-width: var(--measure-prose);
+    margin: 0 auto;
+    padding: var(--space-16) var(--space-6);
+  }
+
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-6);
+  }
+
+  h1 {
+    font-family: var(--font-display);
+    font-size: var(--step-3);
+    font-weight: 500;
+    margin: 0;
+  }
+
+  p {
+    color: var(--ink-soft);
+  }
+</style>

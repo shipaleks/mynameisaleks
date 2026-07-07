@@ -1,0 +1,69 @@
+/*
+ * global.css — base element styles, wired ONLY to tokens (T0.4).
+ * Layouts import this single file; it pulls in fonts, tokens and themes.
+ * Component- and page-level styling belongs to components/layouts, not here.
+ */
+@import './fonts.css';
+@import './tokens.css';
+@import './themes.css';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--step-0);
+  line-height: var(--leading-body);
+}
+
+/*
+ * Theme switch is intentionally instant (NAV-6 fallback, docs/04 §3.2):
+ * no global background/color transition here. The circular view-transition
+ * wipe is a later enhancement.
+ */
+
+::selection {
+  background-color: var(--accent);
+  color: var(--paper);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+a {
+  color: var(--accent);
+  transition: color var(--dur-micro) var(--ease-inout);
+}
+
+a:hover {
+  color: var(--accent-hover);
+}
+
+img,
+video {
+  max-width: 100%;
+  height: auto;
+}
+
+code,
+kbd,
+samp,
+pre {
+  font-family: var(--font-mono);
+  /* Ligatures off by default (docs/02 §1.1); components may opt back in. */
+  font-feature-settings:
+    'liga' 0,
+    'calt' 0;
+}

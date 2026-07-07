@@ -1,0 +1,46 @@
+/*
+ * themes.css — how themes get APPLIED. The values live in tokens.css.
+ *
+ * Resolution order (docs/02 §2.1):
+ *   1. Explicit user choice in localStorage('theme') → the anti-flicker
+ *      inline script (src/components/ThemeInit.astro) sets data-theme on
+ *      <html> before first paint.
+ *   2. No stored choice → the same script mirrors prefers-color-scheme.
+ *   3. No JS at all → no data-theme attribute on <html>; the media block
+ *      below applies the dark palette, so the system preference is still
+ *      respected (graceful degradation).
+ *
+ * color-scheme keeps UA-rendered surfaces (form controls, scrollbars,
+ * default focus rings) in tune with the active theme.
+ */
+
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+/*
+ * No-JS system fallback. This block is a verbatim MIRROR of the
+ * [data-theme='dark'] block in tokens.css — keep the two in sync.
+ * It matches only when the anti-flicker script did not run (no attribute),
+ * so an explicit light/dark choice always wins.
+ */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --paper: #16131f;
+    --paper-raised: #1e1a2b;
+    --paper-deep: #100e17;
+    --ink: #e9e5d9;
+    --ink-soft: #a29dae;
+    --ink-faint: rgba(233, 229, 217, 0.14);
+    --accent: #9d7bff;
+    --accent-hover: #b299ff;
+    --leaf: #7aeb9f;
+    --highlight: rgba(157, 123, 255, 0.12);
+  }
+}

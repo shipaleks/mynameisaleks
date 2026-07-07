@@ -1,0 +1,147 @@
+/*
+ * tokens.css — the single source of design values (T0.4).
+ *
+ *   Colour  — docs/02-design-system.md §2.1 (values copied verbatim).
+ *   Type    — docs/02 §1.2 (fluid clamp() scale; font stacks live in fonts.css).
+ *   Grid    — docs/02 §5 (4px base unit, containers, breakpoints).
+ *   Motion  — docs/04-animation-spec.md §1; the reduced-motion block at the
+ *             bottom implements docs/04 §0 law 2 (one central neutraliser).
+ *
+ * Components must read these variables and never hardcode colours, durations,
+ * easings or type sizes. Theme application order (attribute vs system
+ * preference, no-JS fallback) lives in themes.css.
+ */
+
+/* ------------------------------------------------------------------ *
+ * Colour — light theme, "paper" (docs/02 §2.1).
+ * [data-theme='light'] is included so a light pane can be forced locally
+ * (mirror of the sanctioned local dark sections, docs/02 §2 rules).
+ * ------------------------------------------------------------------ */
+:root,
+[data-theme='light'] {
+  --paper: #f2efe6; /* page background */
+  --paper-raised: #faf8f1; /* cards, popups */
+  --paper-deep: #e7e3d6; /* recessed planes, code blocks */
+  --ink: #1d1a2e; /* text; violet undertone, not pure black */
+  --ink-soft: #55516a; /* secondary text, captions */
+  --ink-faint: rgba(29, 26, 46, 0.16); /* hairlines, borders */
+  --accent: #5f2ee5; /* electric violet: links, interactions */
+  --accent-hover: #7126ff;
+  --leaf: #2e7d5b; /* secondary; data-viz and annotations only */
+  --highlight: rgba(113, 38, 255, 0.08); /* selection wash, footnote hover */
+}
+
+/* ------------------------------------------------------------------ *
+ * Colour — dark theme, "ink" (docs/02 §2.1).
+ * Matches data-theme='dark' on ANY element, not only <html>: dark "ink"
+ * sections on light cover pages reuse the same tokens (docs/02 §2 rules).
+ * NOTE: themes.css mirrors this block for the no-JS system fallback —
+ * keep the two in sync.
+ * ------------------------------------------------------------------ */
+[data-theme='dark'] {
+  --paper: #16131f;
+  --paper-raised: #1e1a2b;
+  --paper-deep: #100e17;
+  --ink: #e9e5d9; /* "paper" text on ink */
+  --ink-soft: #a29dae;
+  --ink-faint: rgba(233, 229, 217, 0.14);
+  --accent: #9d7bff;
+  --accent-hover: #b299ff;
+  --leaf: #7aeb9f;
+  --highlight: rgba(157, 123, 255, 0.12);
+}
+
+:root {
+  /* ---------------------------------------------------------------- *
+   * Type scale — fluid clamp() (docs/02 §1.2).
+   * ---------------------------------------------------------------- */
+  --step--1: clamp(0.83rem, 0.8rem + 0.15vw, 0.94rem); /* captions, sidenotes */
+  --step-0: clamp(1.06rem, 1rem + 0.3vw, 1.25rem); /* body: 17-20px */
+  --step-1: clamp(1.33rem, 1.24rem + 0.45vw, 1.56rem); /* h4 / lead */
+  --step-2: clamp(1.66rem, 1.5rem + 0.8vw, 2.2rem); /* h3 */
+  --step-3: clamp(2.07rem, 1.8rem + 1.4vw, 3.05rem); /* h2, Cormorant */
+  --step-4: clamp(2.59rem, 2.1rem + 2.4vw, 4.27rem); /* page h1 */
+  --step-5: clamp(3.24rem, 2.4rem + 4.2vw, 6.5rem); /* home hero */
+
+  --leading-body: 1.55; /* docs/02 §1.2 */
+  --tracking-label: 0.09em; /* museum labels, docs/02 §1.2 */
+
+  /* ---------------------------------------------------------------- *
+   * Spacing — 4px base unit, vertical rhythm in 8px multiples
+   * (docs/02 §5). Numeric suffix = multiples of the 4px unit.
+   * ---------------------------------------------------------------- */
+  --space-1: 0.25rem; /*  4px */
+  --space-2: 0.5rem; /*  8px */
+  --space-3: 0.75rem; /* 12px */
+  --space-4: 1rem; /* 16px */
+  --space-6: 1.5rem; /* 24px */
+  --space-8: 2rem; /* 32px */
+  --space-12: 3rem; /* 48px */
+  --space-16: 4rem; /* 64px */
+  --space-24: 6rem; /* 96px */
+  --space-section: clamp(6rem, 14vh, 11.25rem); /* cover sections: 96-180px */
+
+  /* Containers and measures (docs/02 §5). */
+  --container-cover: 75rem; /* 1200px — cover pages */
+  --measure-prose: 34rem; /* essay text column, 60-68 chars */
+  --gutter-sidenote: 18rem; /* right margin for sidenotes (desktop >= 1080px) */
+
+  /*
+   * Breakpoints (docs/02 §5): 640 / 1080 / 1440.
+   * CSS custom properties cannot be used inside @media conditions; these
+   * declarations are the canonical reference (and are readable from JS) —
+   * media queries repeat the same pixel values.
+   */
+  --bp-sm: 640px;
+  --bp-md: 1080px;
+  --bp-lg: 1440px;
+
+  /* Hairlines and card chrome (docs/02 §3). */
+  --hairline: 1px;
+  --radius-card: 6px;
+
+  /* ---------------------------------------------------------------- *
+   * Motion (docs/04 §1). Every duration/easing on the site reads these.
+   * ---------------------------------------------------------------- */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1); /* entrances */
+  --ease-inout: cubic-bezier(0.65, 0, 0.35, 1); /* state changes */
+  --ease-spring: linear(
+    0,
+    0.006,
+    0.025 2.8%,
+    0.101 6.1%,
+    0.539 18.9%,
+    0.721 25.3%,
+    0.849 31.5%,
+    0.937 38.1%,
+    0.968 41.8%,
+    0.991 45.7%,
+    1.006 50.1%,
+    1.015 55%,
+    1.017 63.9%,
+    1.001
+  ); /* linear() spring for pop-in; overshoot <= 1.7% */
+  --dur-micro: 160ms; /* hover, focus */
+  --dur-small: 280ms; /* cards, underlines */
+  --dur-med: 520ms; /* section reveals */
+  --dur-large: 900ms; /* hero choreography */
+  --dur-fade: 120ms; /* law-2 exception: opacity-only fades, kept under reduced motion */
+  --stagger: 70ms; /* cascades */
+}
+
+/* ------------------------------------------------------------------ *
+ * Reduced motion — docs/04 §0 law 2, implemented centrally: this single
+ * block zeroes every duration token, so all token-driven transitions and
+ * animations collapse to instant state changes. --dur-fade is deliberately
+ * NOT zeroed: opacity transitions <= 150ms are the allowed exception.
+ * Do not add per-component reduced-motion rules elsewhere.
+ * ------------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-micro: 0ms;
+    --dur-small: 0ms;
+    --dur-med: 0ms;
+    --dur-large: 0ms;
+    --stagger: 0ms;
+  }
+}

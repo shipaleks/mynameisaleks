@@ -1,0 +1,343 @@
+---
+// TEMPORARY token verification page (task T0.4). DELETE BEFORE LAUNCH.
+// Purpose: show every token group — both colour themes side by side, the
+// fluid type scale, spacing and motion — so a human can verify tokens.css /
+// themes.css / the theme toggle before real layouts (T1.2) exist.
+//
+// Unlike font-sample.astro (which predates tokens.css and inlines values),
+// every value on this page comes from tokens — this IS the reference usage.
+import '../styles/global.css';
+import ThemeInit from '../components/ThemeInit.astro';
+import ThemeToggle from '../components/ThemeToggle.astro';
+
+// [token, use] pairs (plain JS — the repo eslint setup has no TS parser).
+const colorTokens = [
+  ['--paper', 'page background'],
+  ['--paper-raised', 'cards, popups'],
+  ['--paper-deep', 'recessed planes, code blocks'],
+  ['--ink', 'text'],
+  ['--ink-soft', 'secondary text, captions'],
+  ['--ink-faint', 'hairlines, borders'],
+  ['--accent', 'links, interactions'],
+  ['--accent-hover', 'link hover'],
+  ['--leaf', 'data-viz, annotations only'],
+  ['--highlight', 'selection wash, footnote hover'],
+];
+
+const typeSteps = [
+  ['--step-5', 'home hero'],
+  ['--step-4', 'page h1'],
+  ['--step-3', 'h2 · Cormorant'],
+  ['--step-2', 'h3'],
+  ['--step-1', 'h4 / lead'],
+  ['--step-0', 'body 17–20px'],
+  ['--step--1', 'captions, sidenotes'],
+];
+
+const spaceTokens = [
+  '--space-1',
+  '--space-2',
+  '--space-3',
+  '--space-4',
+  '--space-6',
+  '--space-8',
+  '--space-12',
+  '--space-16',
+  '--space-24',
+];
+
+const motionDemos = [
+  ['--dur-micro', '--ease-out'],
+  ['--dur-small', '--ease-inout'],
+  ['--dur-med', '--ease-out'],
+  ['--dur-large', '--ease-inout'],
+  ['--dur-small', '--ease-spring'],
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <ThemeInit />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Token sample — shipulin.md (temporary)</title>
+  </head>
+  <body>
+    <main>
+      <header class="page-head">
+        <div>
+          <p class="label">shipulin.md · design tokens (T0.4)</p>
+          <h1>Tokens, themes, toggle</h1>
+          <p class="note">
+            Temporary verification page. Toggle the theme (top right) — it must persist across
+            reloads with no flash. System preference is respected on first visit and without JS.
+            Проверка кириллицы: токены работают в обеих локалях.
+          </p>
+        </div>
+        <ThemeToggle />
+      </header>
+
+      <!-- Colour — both themes side by side via local data-theme panes. -->
+      <section>
+        <p class="label">Colour · docs/02 §2.1 · both themes side by side</p>
+        <div class="panes">
+          {
+            [
+              ['light', 'paper'],
+              ['dark', 'ink'],
+            ].map(([theme, name]) => (
+              <div class="pane" data-theme={theme}>
+                <p class="label">
+                  {theme} — «{name}»
+                </p>
+                <ul class="swatches">
+                  {colorTokens.map(([token, use]) => (
+                    <li>
+                      <span class="swatch" style={`background: var(${token})`} />
+                      <code>{token}</code>
+                      <span class="use">{use}</span>
+                    </li>
+                  ))}
+                </ul>
+                <p class="pane-text">
+                  Body text on {name}. <a href="#top">A link in --accent</a>, secondary notes in
+                  <span class="soft"> --ink-soft</span>, и строка по-русски для кириллицы.
+                </p>
+              </div>
+            ))
+          }
+        </div>
+      </section>
+
+      <!-- Type scale -->
+      <section>
+        <p class="label">Type scale · docs/02 §1.2 · fluid clamp()</p>
+        {
+          typeSteps.map(([token, use]) => (
+            <p class="scale-row" style={`font-size: var(${token})`}>
+              Аз буки веди Aa{' '}
+              <span class="use">
+                {token} · {use}
+              </span>
+            </p>
+          ))
+        }
+      </section>
+
+      <!-- Spacing -->
+      <section>
+        <p class="label">Spacing · docs/02 §5 · 4px base, 8px rhythm</p>
+        <ul class="spaces">
+          {
+            spaceTokens.map((token) => (
+              <li>
+                <code>{token}</code>
+                <span class="bar" style={`inline-size: var(${token})`} />
+              </li>
+            ))
+          }
+        </ul>
+        <p class="note">
+          Also defined: <code>--space-section</code> (cover sections, clamp 96–180px),
+          <code>--container-cover</code> 1200px, <code>--measure-prose</code> 34rem,
+          <code>--gutter-sidenote</code> 18rem, breakpoints 640 / 1080 / 1440.
+        </p>
+      </section>
+
+      <!-- Motion -->
+      <section>
+        <p class="label">Motion · docs/04 §1 · hover or focus each chip</p>
+        <div class="chips">
+          {
+            motionDemos.map(([duration, ease]) => (
+              <button
+                type="button"
+                class="chip"
+                style={`--demo-dur: var(${duration}); --demo-ease: var(${ease})`}
+              >
+                {duration} · {ease}
+              </button>
+            ))
+          }
+        </div>
+        <p class="note">
+          With <code>prefers-reduced-motion: reduce</code> every duration token is zeroed by the single
+          central block in tokens.css — the chips (and the toggle morph) become instant. Only <code
+            >--dur-fade</code
+          > (opacity-only, 120ms) survives.
+        </p>
+      </section>
+    </main>
+  </body>
+</html>
+
+<style>
+  main {
+    max-width: var(--container-cover);
+    margin: 0 auto;
+    padding: var(--space-8) var(--space-6) var(--space-24);
+  }
+
+  .page-head {
+    display: flex;
+    align-items: start;
+    justify-content: space-between;
+    gap: var(--space-6);
+  }
+
+  h1 {
+    font-family: var(--font-display);
+    font-size: var(--step-3);
+    font-weight: 500;
+    line-height: 1.1;
+    margin: 0 0 var(--space-3);
+  }
+
+  /* Museum label (docs/02 §1.2). */
+  .label {
+    font-family: var(--font-sans);
+    font-size: var(--step--1);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: var(--tracking-label);
+    color: var(--ink-soft);
+    margin: 0 0 var(--space-3);
+  }
+
+  .note {
+    font-family: var(--font-sans);
+    font-size: var(--step--1);
+    color: var(--ink-soft);
+    max-width: var(--measure-prose);
+    margin: var(--space-3) 0 0;
+  }
+
+  section {
+    margin-block-start: var(--space-16);
+    padding-block-start: var(--space-8);
+    border-block-start: var(--hairline) solid var(--ink-faint);
+  }
+
+  /* Colour panes — each carries its own data-theme, so the same tokens
+   * resolve per pane and the two themes render side by side. */
+  .panes {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-6);
+  }
+
+  @media (min-width: 640px) {
+    /* --bp-sm */
+    .panes {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .pane {
+    background: var(--paper);
+    color: var(--ink);
+    border: var(--hairline) solid var(--ink-faint);
+    border-radius: var(--radius-card);
+    padding: var(--space-6);
+  }
+
+  .swatches {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .swatches li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    font-family: var(--font-sans);
+    font-size: var(--step--1);
+  }
+
+  .swatch {
+    flex: none;
+    inline-size: var(--space-8);
+    block-size: var(--space-6);
+    border-radius: var(--radius-card);
+    border: var(--hairline) solid var(--ink-faint);
+  }
+
+  .use {
+    color: var(--ink-soft);
+  }
+
+  .pane-text {
+    font-size: var(--step-0);
+    line-height: var(--leading-body);
+    margin: var(--space-6) 0 0;
+  }
+
+  .soft {
+    color: var(--ink-soft);
+  }
+
+  .scale-row {
+    font-family: var(--font-display);
+    line-height: 1.15;
+    margin: var(--space-2) 0;
+    overflow-wrap: anywhere;
+  }
+
+  .scale-row .use {
+    font-family: var(--font-sans);
+    font-size: var(--step--1);
+    letter-spacing: normal;
+  }
+
+  .spaces {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-2);
+    font-family: var(--font-sans);
+    font-size: var(--step--1);
+  }
+
+  .spaces li {
+    display: grid;
+    grid-template-columns: var(--space-24) 1fr;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .bar {
+    display: block;
+    block-size: var(--space-3);
+    background: var(--accent);
+    border-radius: var(--radius-card);
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+
+  .chip {
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    color: var(--ink);
+    background: var(--paper-raised);
+    border: var(--hairline) solid var(--ink-faint);
+    border-radius: var(--radius-card);
+    padding: var(--space-2) var(--space-4);
+    cursor: pointer;
+    transition: transform var(--demo-dur) var(--demo-ease);
+  }
+
+  .chip:hover,
+  .chip:focus-visible {
+    transform: translateY(calc(-1 * var(--space-1)));
+  }
+</style>
