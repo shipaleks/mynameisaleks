@@ -1,0 +1,39 @@
+{
+  "_comment": "Declarative data for the /about composition (docs/03 §2: presentation reads data, content stays markdown). Figures fact-checked 2026-07-07 — see shipulin-about-content.md §3; citations live in the about.md prose. TODO(owner): Telegram handle + LinkedIn URL.",
+  "en": {
+    "role": "Head of Product Research · Yandex Search / AI",
+    "facts": [
+      { "label": "City", "value": "Paris" },
+      { "label": "Languages", "value": "Russian · English · French (basic)" },
+      { "label": "Domain", "value": "HCI · Human–AI interaction" }
+    ],
+    "linksLabel": "Links",
+    "links": [
+      { "label": "shipaleks@gmail.com", "href": "mailto:shipaleks@gmail.com" },
+      { "label": "GitHub", "href": "https://github.com/shipaleks" }
+    ],
+    "stats": [
+      { "value": "110M+", "label": "people use Yandex Search monthly" },
+      { "value": "~30%", "label": "of queries get an AI answer" },
+      { "value": "6", "label": "researchers on the team" }
+    ]
+  },
+  "ru": {
+    "role": "Head of Product Research · Поиск Яндекса / AI",
+    "facts": [
+      { "label": "Город", "value": "Париж" },
+      { "label": "Языки", "value": "русский · английский · французский (базовый)" },
+      { "label": "Домен", "value": "HCI · взаимодействие человека и ИИ" }
+    ],
+    "linksLabel": "Ссылки",
+    "links": [
+      { "label": "shipaleks@gmail.com", "href": "mailto:shipaleks@gmail.com" },
+      { "label": "GitHub", "href": "https://github.com/shipaleks" }
+    ],
+    "stats": [
+      { "value": "110 млн+", "label": "пользователей Поиска в месяц" },
+      { "value": "~30%", "label": "запросов получают AI-ответ" },
+      { "value": "6", "label": "исследователей в команде" }
+    ]
+  }
+}
