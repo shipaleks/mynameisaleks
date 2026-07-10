@@ -64,6 +64,9 @@
   --step-5: clamp(3.24rem, 2.4rem + 4.2vw, 6.5rem); /* home hero */
 
   --leading-body: 1.55; /* docs/02 §1.2 */
+  --leading-heading: 1.2; /* h3+ headings */
+  --leading-tight: 1.1; /* display h1/h2 */
+  --leading-none: 1; /* large ordinals, hero numerals */
   --tracking-label: 0.09em; /* museum labels, docs/02 §1.2 */
 
   /* ---------------------------------------------------------------- *

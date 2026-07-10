@@ -1,0 +1,181 @@
+---
+/**
+ * EssayLayout — the Tufte reading shell for posts, essays and experiment
+ * write-ups (docs/05 §4, docs/02 §5).
+ *
+ * A 34rem text column with an ~18rem right margin reserved for Phase-2
+ * sidenotes (single column below 1080px). Header: rubric label + date,
+ * Cormorant --step-4 title, Literata-italic subtitle, reading time,
+ * translation badge, the visible "View as Markdown" link (docs/05 §4.4).
+ * Footer: the ◆ end dingbat (READ-10), then whatever the page passes into the
+ * `footer` slot (prev/next, tags; backlinks arrive in Phase 3).
+ *
+ * The reading zone loads ZERO JS beyond the theme script (docs/03 §6) —
+ * micro-interactions here are CSS only (level A).
+ */
+import BaseLayout from './BaseLayout.astro';
+import Label from '../components/Label.astro';
+import Dingbat from '../components/Dingbat.astro';
+import { isLocale } from '../i18n/config';
+import { t } from '../i18n/ui';
+
+// Props (plain JS frontmatter — checked by astro check):
+//   lang, title, description?, switcherUrls?, switcherSection?, mdUrl?, jsonLd?
+//     — forwarded to BaseLayout (ogType is fixed to 'article').
+//   rubric          — kicker label ("Blog" / "Essay" / "Experiment").
+//   subtitle?       — Literata italic lead line.
+//   date            — Date; rendered as the dated museum label.
+//   readingMinutes? — number; rendered as "N min read".
+//   machine?        — true renders the machine-translation badge.
+const {
+  lang,
+  title,
+  subtitle,
+  rubric,
+  date,
+  readingMinutes,
+  machine = false,
+  ...baseProps
+} = Astro.props;
+if (!isLocale(lang)) throw new Error(`EssayLayout: unknown locale "${lang}"`);
+
+const isoDate = date ? date.toISOString().slice(0, 10) : undefined;
+const displayDate = date
+  ? date.toLocaleDateString(lang === 'ru' ? 'ru-RU' : 'en-US', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    })
+  : undefined;
+---
+
+<BaseLayout lang={lang} title={title} ogType="article" {...baseProps}>
+  <slot name="head" slot="head" />
+  <article class="essay">
+    <header class="essay-header">
+      <p class="essay-kicker">
+        {rubric && <Label as="span">{rubric}</Label>}
+        {
+          isoDate && (
+            <Label as="time" datetime={isoDate}>
+              {displayDate}
+            </Label>
+          )
+        }
+        {
+          typeof readingMinutes === 'number' && (
+            <Label as="span">{`${readingMinutes} ${t(lang, 'post.minRead')}`}</Label>
+          )
+        }
+      </p>
+      <h1 class="essay-title">{title}</h1>
+      {subtitle && <p class="essay-subtitle">{subtitle}</p>}
+      <p class="essay-tools">
+        {machine && <span class="badge">{t(lang, 'badge.machineTranslation')}</span>}
+        {
+          baseProps.mdUrl && (
+            <a class="md-link" href={baseProps.mdUrl}>
+              {t(lang, 'post.viewAsMarkdown')}
+            </a>
+          )
+        }
+      </p>
+    </header>
+
+    <div class="essay-body prose">
+      <slot />
+    </div>
+
+    <footer class="essay-footer">
+      {/* READ-10 — the essay closes with the engraved diamond. */}
+      <p class="essay-end" aria-hidden="true">
+        <Dingbat name="diamond" size={16} />
+      </p>
+      <slot name="footer" />
+    </footer>
+  </article>
+</BaseLayout>
+
+<style>
+  /*
+   * Reading grid (docs/02 §5): text column 34rem, right margin ~18rem held
+   * for sidenotes (Phase 2). Below 1080px — one column.
+   */
+  .essay {
+    max-width: calc(var(--measure-prose) + var(--gutter-sidenote));
+    margin: 0 auto;
+    padding: var(--space-12) var(--space-6) 0;
+  }
+
+  .essay-header,
+  .essay-body,
+  .essay-footer {
+    max-width: var(--measure-prose);
+  }
+
+  .essay-kicker {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin: 0 0 var(--space-4);
+  }
+
+  .essay-title {
+    margin: 0 0 var(--space-3);
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: var(--step-4);
+    line-height: var(--leading-tight);
+  }
+
+  .essay-subtitle {
+    margin: 0 0 var(--space-4);
+    font-family: var(--font-body);
+    font-style: italic;
+    font-size: var(--step-1);
+    line-height: var(--leading-heading);
+    color: var(--ink-soft);
+  }
+
+  .essay-tools {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+    margin: 0 0 var(--space-8);
+  }
+
+  .essay-tools:empty {
+    margin: 0 0 var(--space-6);
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 0 var(--space-2);
+    font-family: var(--font-sans);
+    font-size: var(--step--1);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    border: var(--hairline) solid var(--ink-faint);
+    border-radius: var(--radius-card);
+  }
+
+  .md-link {
+    font-family: var(--font-sans);
+    font-size: var(--step--1);
+    letter-spacing: var(--tracking-label);
+    color: var(--ink-soft);
+    text-decoration-thickness: var(--hairline);
+    text-underline-offset: 0.2em;
+  }
+
+  .md-link:hover {
+    color: var(--accent);
+  }
+
+  .essay-end {
+    margin: var(--space-12) 0 var(--space-4);
+    text-align: center;
+    color: var(--ink-soft);
+  }
+</style>

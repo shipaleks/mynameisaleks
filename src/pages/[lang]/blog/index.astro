@@ -1,13 +1,17 @@
 ---
 /**
- * `/en/blog/` and `/ru/blog/` — section index (T1.1 scaffold).
+ * `/{lang}/blog/` — the feed (docs/05 §3).
  *
- * Lists this locale's published posts and hosts the "this page exists only in …"
- * notice used by the language switcher's fallback (docs/06 §5). The real feed
- * (year dividers, tag pills, RSS) is T1.5. Each locale's index only ever
- * receives the OTHER locale's `only` param, so a single notice variant suffices.
+ * Serif title + count label; the merged blog + essays stream of this locale,
+ * split by year with large oldstyle serif dividers. Each row: date label,
+ * title, one-line description, tags. Essays are marked with the ◆ dingbat.
+ * The tag-pill FILTER row waits for tag pages (Phase 3) — dead controls are
+ * worse than absent ones. Also hosts the "exists only in …" notice used by
+ * the language switcher's fallback (docs/06 §5).
  */
-import ScaffoldLayout from '../../../layouts/ScaffoldLayout.astro';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Label from '../../../components/Label.astro';
+import Dingbat from '../../../components/Dingbat.astro';
 import { isLocale, locales } from '../../../i18n/config';
 import { t } from '../../../i18n/ui';
 import { getEntryUrl, getPublishedEntries } from '../../../lib/content';
@@ -19,54 +23,83 @@ export function getStaticPaths() {
 const { lang } = Astro.params;
 if (!isLocale(lang)) throw new Error(`Unknown locale: ${lang}`);
 
-const posts = await getPublishedEntries('blog', lang);
-posts.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+const [posts, essays] = await Promise.all([
+  getPublishedEntries('blog', lang),
+  getPublishedEntries('essays', lang),
+]);
+const entries = [...posts, ...essays].sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+
+// Year buckets, newest first (docs/05 §3: год как крупный серифный разделитель).
+const years = [...new Set(entries.map((entry) => entry.data.date.getFullYear()))];
 
 const blogUrls = { en: '/en/blog/', ru: '/ru/blog/' };
-
-// English index shows "only in Russian"; Russian index shows "only in English".
 const noticeKey = lang === 'en' ? 'notice.onlyInRussian' : 'notice.onlyInEnglish';
+const dateLocale = lang === 'ru' ? 'ru-RU' : 'en-US';
 ---
 
-<ScaffoldLayout
+<BaseLayout
   lang={lang}
   title={t(lang, 'blog.title')}
   switcherUrls={blogUrls}
   switcherSection="blog"
 >
-  <h1>{t(lang, 'blog.title')}</h1>
-  <p class="count">{posts.length} {t(lang, 'blog.itemsLabel')}</p>
+  <div class="feed">
+    <header class="feed-header">
+      <h1>{t(lang, 'blog.title')}</h1>
+      <Label as="p">{`${entries.length} ${t(lang, 'blog.itemsLabel')}`}</Label>
+    </header>
 
-  <aside id="missing-translation" class="notice" hidden>
-    <span>{t(lang, noticeKey)}</span>
-    <a id="missing-translation-link" href="#">{t(lang, 'notice.readOriginal')} →</a>
-  </aside>
+    <aside id="missing-translation" class="notice" hidden>
+      <span>{t(lang, noticeKey)}</span>
+      <a id="missing-translation-link" href="#">{t(lang, 'notice.readOriginal')} →</a>
+    </aside>
 
-  {
-    posts.length === 0 ? (
-      <p class="empty">{t(lang, 'blog.empty')}</p>
-    ) : (
-      <ul class="post-list">
-        {posts.map((post) => (
-          <li>
-            <a class="post-title" href={getEntryUrl(post)}>
-              {post.data.title}
-            </a>
-            {post.data.draft && <span class="badge">{t(lang, 'badge.draft')}</span>}
-            {post.data.translationStatus === 'machine' && (
-              <span class="badge">{t(lang, 'badge.machineTranslation')}</span>
-            )}
-          </li>
-        ))}
-      </ul>
-    )
-  }
-</ScaffoldLayout>
+    {entries.length === 0 && <p class="empty">{t(lang, 'blog.empty')}</p>}
+
+    {
+      years.map((year) => (
+        <section class="feed-year">
+          <h2 class="year-divider" aria-label={String(year)}>
+            {year}
+          </h2>
+          <ul class="feed-list">
+            {entries
+              .filter((entry) => entry.data.date.getFullYear() === year)
+              .map((entry) => (
+              <li class="feed-row">
+                <Label as="time" class="row-date" datetime={entry.data.date.toISOString().slice(0, 10)}>
+                  {entry.data.date.toLocaleDateString(dateLocale, {
+                    day: 'numeric',
+                    month: 'short',
+                  })}
+                </Label>
+                <div class="row-main">
+                  <a class="row-title" href={getEntryUrl(entry)}>
+                    {entry.collection === 'essays' && <Dingbat name="diamond" size={12} />}
+                    {entry.data.title}
+                  </a>
+                  <p class="row-description">{entry.data.description}</p>
+                  {entry.data.tags.length > 0 && (
+                    <p class="row-tags">
+                      {entry.data.tags.map((tag) => (
+                        <span class="tag">{tag}</span>
+                      ))}
+                    </p>
+                  )}
+                </div>
+                {entry.data.draft && <span class="row-badge">{t(lang, 'badge.draft')}</span>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+  </div>
+</BaseLayout>
 
 <script is:inline>
   // Reveal the "exists only in …" notice when arriving from the switcher's
-  // fallback link. Progressive enhancement: without JS the index still renders,
-  // just without the notice.
+  // fallback link. Progressive enhancement: without JS the index still renders.
   (() => {
     const params = new URLSearchParams(location.search);
     if (!params.get('only')) return;
@@ -82,20 +115,22 @@ const noticeKey = lang === 'en' ? 'notice.onlyInRussian' : 'notice.onlyInEnglish
 </script>
 
 <style>
-  h1 {
-    font-family: var(--font-display);
-    font-weight: 500;
-    font-size: var(--step-3);
-    margin: 0 0 var(--space-2);
-    color: var(--ink);
+  .feed {
+    max-width: calc(var(--measure-prose) + var(--gutter-sidenote));
+    margin: 0 auto;
+    padding: var(--space-12) var(--space-6) 0;
   }
 
-  .count {
-    font-family: var(--font-sans);
-    font-size: var(--step--1);
-    letter-spacing: var(--tracking-label);
-    color: var(--ink-soft);
-    margin: 0 0 var(--space-8);
+  .feed-header {
+    margin-bottom: var(--space-12);
+  }
+
+  .feed-header h1 {
+    margin: 0 0 var(--space-2);
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: var(--step-4);
+    line-height: var(--leading-tight);
   }
 
   .notice {
@@ -112,31 +147,68 @@ const noticeKey = lang === 'en' ? 'notice.onlyInRussian' : 'notice.onlyInEnglish
     margin-inline-start: var(--space-2);
   }
 
-  .post-list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
+  .empty {
+    color: var(--ink-soft);
   }
 
-  .post-list li {
-    padding-block: var(--space-3);
+  /* Year divider — big quiet oldstyle serif (docs/05 §3). */
+  .year-divider {
+    margin: var(--space-12) 0 var(--space-4);
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: var(--step-3);
+    line-height: var(--leading-none);
+    color: var(--ink-faint);
+    font-variant-numeric: oldstyle-nums;
+  }
+
+  .feed-year:first-of-type .year-divider {
+    margin-top: 0;
+  }
+
+  .feed-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .feed-row {
+    display: grid;
+    grid-template-columns: 5.5rem 1fr auto;
+    gap: var(--space-4);
+    align-items: baseline;
+    padding-block: var(--space-4);
     border-bottom: var(--hairline) solid var(--ink-faint);
   }
 
-  .post-title {
+  .row-title {
     font-family: var(--font-display);
+    font-weight: 500;
     font-size: var(--step-1);
     color: var(--ink);
     text-decoration: none;
+    transition: color var(--dur-micro) var(--ease-inout);
   }
 
-  .post-title:hover {
+  .row-title:hover {
     color: var(--accent);
   }
 
-  .badge {
-    display: inline-block;
-    margin-inline-start: var(--space-2);
+  .row-description {
+    margin: var(--space-1) 0 0;
+    font-size: var(--step--1);
+    color: var(--ink-soft);
+  }
+
+  .row-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: var(--space-2) 0 0;
+  }
+
+  /* CARD-3 tag pill (non-interactive until tag pages, Phase 3). */
+  .tag {
     padding: 0 var(--space-2);
     font-family: var(--font-sans);
     font-size: var(--step--1);
@@ -145,5 +217,23 @@ const noticeKey = lang === 'en' ? 'notice.onlyInRussian' : 'notice.onlyInEnglish
     color: var(--ink-soft);
     border: var(--hairline) solid var(--ink-faint);
     border-radius: var(--radius-card);
+  }
+
+  .row-badge {
+    font-family: var(--font-sans);
+    font-size: var(--step--1);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    border: var(--hairline) solid var(--ink-faint);
+    border-radius: var(--radius-card);
+    padding: 0 var(--space-2);
+  }
+
+  @media (max-width: 640px) {
+    .feed-row {
+      grid-template-columns: 1fr;
+      gap: var(--space-1);
+    }
   }
 </style>

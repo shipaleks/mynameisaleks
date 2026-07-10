@@ -31,11 +31,16 @@ export default defineConfig({
       // Exclude the temporary sample pages (T0.3/T0.4; noindex, deleted before
       // launch) and the agent-facade artefacts (.md twins, llms.txt/llms-full):
       // the sitemap is for canonical HTML pages, not their machine mirrors.
+      // The root `/` picker is excluded too: the sitemap i18n grouping would
+      // classify it as `en` and emit two hreflang="en" alternates per cluster
+      // (review finding, 07.07.2026); the picker declares its own x-default.
       filter: (page) =>
+        page !== 'https://shipulin.md/' &&
         !page.includes('/font-sample') &&
         !page.includes('/tokens-sample') &&
         !page.endsWith('.md') &&
-        !page.includes('/llms'),
+        !page.includes('/llms') &&
+        !page.endsWith('/404/'),
     }),
   ],
 });

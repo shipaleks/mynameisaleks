@@ -1,0 +1,68 @@
+---
+/**
+ * `/404` — one page for both locales, two lines (docs/05 §8). The engraving
+ * fragment (a lost cupid / ruin) arrives with the art pipeline in Phase 2;
+ * until then the dingbat cross stands watch. Pre-locale page, like the root
+ * picker: no header/footer chrome.
+ */
+import '../styles/global.css';
+import ThemeInit from '../components/ThemeInit.astro';
+import Dingbat from '../components/Dingbat.astro';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <ThemeInit />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>404 — shipulin.md</title>
+  </head>
+  <body>
+    <main class="lost">
+      <p class="mark" aria-hidden="true"><Dingbat name="cross" size={16} /></p>
+      <p class="code" aria-hidden="true">404</p>
+      <p class="line">Page not found. <a href="/en/">Home →</a></p>
+      <p class="line" lang="ru">Страница не найдена. <a href="/ru/">На главную →</a></p>
+    </main>
+  </body>
+</html>
+
+<style>
+  .lost {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    padding: var(--space-6);
+    text-align: center;
+  }
+
+  .mark {
+    margin: 0;
+    color: var(--ink-soft);
+  }
+
+  .code {
+    margin: 0 0 var(--space-4);
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: var(--step-5);
+    line-height: var(--leading-none);
+    color: var(--ink-faint);
+    font-variant-numeric: oldstyle-nums;
+  }
+
+  .line {
+    margin: 0;
+    font-family: var(--font-body);
+    color: var(--ink-soft);
+  }
+
+  .line a {
+    color: var(--accent);
+  }
+</style>

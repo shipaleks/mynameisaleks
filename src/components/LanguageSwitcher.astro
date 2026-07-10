@@ -36,12 +36,14 @@ const fallbackUrl = `${indexBase}?only=${lang}&from=${encodeURIComponent(from)}`
 const href = directUrl ?? fallbackUrl;
 ---
 
+{/* The endonym itself is the accessible name (a11y: the visible text must be
+    part of the name); title carries the "switch language" hint instead. */}
 <a
   class="lang-switch"
   href={href}
   hreflang={target}
   lang={target}
-  aria-label={t(lang, 'lang.switch')}
+  title={t(lang, 'lang.switch')}
   data-pair={hasPair ? 'true' : 'false'}
 >
   {localeNames[target]}

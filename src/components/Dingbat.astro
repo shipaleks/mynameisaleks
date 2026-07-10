@@ -1,0 +1,69 @@
+---
+/**
+ * Dingbat — small engraving-style SVG glyphs (docs/02 §3.4).
+ *
+ * Drawn as fine strokes (vignette manner, not solid symbol fonts):
+ *   asterisk — six-ray star ✳        cross — maltese cross
+ *   leaf     — single leaf w/ vein   diamond — double diamond ◆ (essay end)
+ *
+ * 12–16px, stroke = currentColor, so the glyph inherits the ink of its
+ * context (typically --ink-soft set by Hairline / essay footer / labels).
+ * Decorative by contract: aria-hidden.
+ */
+// Props (plain JS frontmatter — checked by astro check):
+//   name? — 'asterisk' | 'cross' | 'leaf' | 'diamond' (default 'diamond').
+//   size? — rendered box in px, 12–16 (default 14).
+const { name = 'diamond', size = 14 } = Astro.props;
+---
+
+<svg
+  class="dingbat"
+  width={size}
+  height={size}
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+>
+  {
+    name === 'asterisk' && (
+      <>
+        <path d="M8 1.8v12.4" />
+        <path d="m2.6 4.9 10.8 6.2" />
+        <path d="M13.4 4.9 2.6 11.1" />
+      </>
+    )
+  }
+  {
+    name === 'cross' && (
+      <path d="M8 8 6 1.8 8 3.4l2-1.6zm0 0 6.2-2L12.6 8l1.6 2zm0 0 2 6.2-2-1.6-2 1.6zm0 0-6.2 2L3.4 8 1.8 6z" />
+    )
+  }
+  {
+    name === 'leaf' && (
+      <>
+        <path d="M2.6 13.4C2.6 7.2 7.2 2.6 13.4 2.6c0 6.2-4.6 10.8-10.8 10.8Z" />
+        <path d="M2.6 13.4C5.8 11.2 9.6 8.4 13.4 2.6" />
+      </>
+    )
+  }
+  {
+    name === 'diamond' && (
+      <>
+        <path d="M8 1.6 14.4 8 8 14.4 1.6 8Z" />
+        <path d="M8 4.8 11.2 8 8 11.2 4.8 8Z" />
+      </>
+    )
+  }
+</svg>
+
+<style>
+  .dingbat {
+    display: inline-block;
+    flex-shrink: 0;
+    vertical-align: -0.08em; /* optical baseline alignment next to text */
+  }
+</style>

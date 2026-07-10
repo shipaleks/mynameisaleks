@@ -1,0 +1,27 @@
+---
+/**
+ * Ordinal — large serif section number (docs/02 §3.2).
+ *
+ * Cormorant Light at --step-3 in --ink-faint: a big, quiet engraving numeral
+ * for home sections and long lists. Decorative — hidden from the a11y tree.
+ * The "printed shift" entrance (COV-6) arrives with the reveal script (T1.7).
+ */
+// Props (plain JS frontmatter — checked by astro check):
+//   n      — number (zero-padded to two digits) or a preformatted string.
+//   class? — extra classes.
+const { n, class: className } = Astro.props;
+const value = typeof n === 'number' ? String(n).padStart(2, '0') : n;
+---
+
+<span class:list={['ordinal', className]} aria-hidden="true">{value}</span>
+
+<style>
+  .ordinal {
+    display: block;
+    font-family: var(--font-display);
+    font-size: var(--step-3);
+    font-weight: 300;
+    line-height: var(--leading-none);
+    color: var(--ink-faint);
+  }
+</style>

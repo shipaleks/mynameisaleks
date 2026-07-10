@@ -1,23 +1,24 @@
 ---
 /**
- * `/{lang}/blog/{slug}/` — post page (T1.1 scaffold).
- *
- * Renders a blog entry and hosts the language switcher with the real
- * translation pair (via `getLocalizedUrls`), so a paired post links straight to
- * its counterpart and an unpaired post falls back to the other locale's index.
- * The Tufte reading layout (sidenotes, drop cap, TOC) is Phase 2.
+ * `/{lang}/blog/{slug}/` — post page (docs/05 §4), rendered through
+ * EssayLayout. Sidenotes, drop caps, TOC and the progress hairline are
+ * Phase 2; backlinks are Phase 3. The post footer carries prev/next within
+ * this locale's blog stream and the tag labels.
  */
 import { render } from 'astro:content';
-import ScaffoldLayout from '../../../layouts/ScaffoldLayout.astro';
+import EssayLayout from '../../../layouts/EssayLayout.astro';
+import Label from '../../../components/Label.astro';
 import { isLocale } from '../../../i18n/config';
 import { t } from '../../../i18n/ui';
 import {
   getEntryMarkdownPath,
+  getEntryUrl,
   getLocaleFromId,
   getLocalizedUrls,
   getPublishedEntries,
   getSlugFromId,
 } from '../../../lib/content';
+import { readingMinutes } from '../../../lib/reading-time';
 
 export async function getStaticPaths() {
   const posts = await getPublishedEntries('blog');
@@ -33,85 +34,88 @@ if (!isLocale(lang)) throw new Error(`Unknown locale: ${lang}`);
 
 const { Content } = await render(entry);
 const switcherUrls = await getLocalizedUrls(entry);
-// `.md` twin of this post (docs/03 §5, docs/05 §4.4): advertised in <head> and
-// surfaced as a visible "View as Markdown" link in the post metadata.
 const mdUrl = getEntryMarkdownPath(entry);
-const dateLabel = entry.data.date.toISOString().slice(0, 10);
+
+// Prev/next within this locale's blog stream, by date (docs/05 §4.3).
+const siblings = (await getPublishedEntries('blog', lang)).sort(
+  (a, b) => a.data.date.getTime() - b.data.date.getTime(),
+);
+const index = siblings.findIndex((sibling) => sibling.id === entry.id);
+const prev = index > 0 ? siblings[index - 1] : undefined;
+const next = index >= 0 && index < siblings.length - 1 ? siblings[index + 1] : undefined;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: entry.data.title,
+  description: entry.data.description,
+  datePublished: entry.data.date.toISOString().slice(0, 10),
+  ...(entry.data.updated && { dateModified: entry.data.updated.toISOString().slice(0, 10) }),
+  inLanguage: lang,
+  url: new URL(getEntryUrl(entry), Astro.site).href,
+  author: { '@type': 'Person', name: 'Aleksei Shipulin', url: 'https://shipulin.md/en/about/' },
+};
 ---
 
-<ScaffoldLayout
+<EssayLayout
   lang={lang}
   title={entry.data.title}
   description={entry.data.description}
+  rubric={t(lang, 'nav.blog')}
+  date={entry.data.date}
+  readingMinutes={readingMinutes(entry.body, lang)}
+  machine={entry.data.translationStatus === 'machine'}
   switcherUrls={switcherUrls}
   switcherSection="blog"
   mdUrl={mdUrl}
+  jsonLd={jsonLd}
 >
-  <article>
-    <p class="kicker">{t(lang, 'nav.blog')}</p>
-    <h1>{entry.data.title}</h1>
-    <p class="post-meta">
-      <time datetime={dateLabel}>{dateLabel}</time>
-      <span class="sep" aria-hidden="true">·</span>
-      <a class="md-link" href={mdUrl}>{t(lang, 'post.viewAsMarkdown')}</a>
-    </p>
+  <Content />
+
+  <Fragment slot="footer">
     {
-      entry.data.translationStatus === 'machine' && (
-        <p class="badge">{t(lang, 'badge.machineTranslation')}</p>
+      entry.data.tags.length > 0 && (
+        <p class="post-tags">
+          {entry.data.tags.map((tag) => (
+            <span class="tag">{tag}</span>
+          ))}
+        </p>
       )
     }
-    <div class="prose">
-      <Content />
-    </div>
-  </article>
-</ScaffoldLayout>
+    {
+      (prev || next) && (
+        <nav class="post-siblings" aria-label="prev / next">
+          <div>
+            {prev && (
+              <>
+                <Label as="span">← {t(lang, 'post.previous')}</Label>
+                <a href={getEntryUrl(prev)}>{prev.data.title}</a>
+              </>
+            )}
+          </div>
+          <div class="sibling-next">
+            {next && (
+              <>
+                <Label as="span">{t(lang, 'post.next')} →</Label>
+                <a href={getEntryUrl(next)}>{next.data.title}</a>
+              </>
+            )}
+          </div>
+        </nav>
+      )
+    }
+  </Fragment>
+</EssayLayout>
 
 <style>
-  .kicker {
-    font-family: var(--font-sans);
-    font-size: var(--step--1);
-    letter-spacing: var(--tracking-label);
-    text-transform: uppercase;
-    color: var(--ink-soft);
-    margin: 0 0 var(--space-2);
-  }
-
-  h1 {
-    font-family: var(--font-display);
-    font-weight: 500;
-    font-size: var(--step-4);
-    line-height: 1.1;
-    margin: 0 0 var(--space-3);
-    color: var(--ink);
-  }
-
-  .post-meta {
+  .post-tags {
     display: flex;
-    align-items: baseline;
+    flex-wrap: wrap;
     gap: var(--space-2);
     margin: 0 0 var(--space-6);
-    font-family: var(--font-sans);
-    font-size: var(--step--1);
-    letter-spacing: var(--tracking-label);
-    color: var(--ink-soft);
   }
 
-  .post-meta .sep {
-    color: var(--ink-faint);
-  }
-
-  .post-meta .md-link {
-    color: var(--ink-soft);
-    text-decoration-thickness: var(--hairline);
-    text-underline-offset: 0.2em;
-  }
-
-  .post-meta .md-link:hover {
-    color: var(--accent);
-  }
-
-  .badge {
-    display: inline-block;
+  .tag {
     padding: 0 var(--space-2);
     font-family: var(--font-sans);
     font-size: var(--step--1);
@@ -122,7 +126,34 @@ const dateLabel = entry.data.date.toISOString().slice(0, 10);
     border-radius: var(--radius-card);
   }
 
-  .prose :global(p) {
-    line-height: var(--leading-body);
+  .post-siblings {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-6);
+    padding-block: var(--space-6) var(--space-12);
+    border-top: var(--hairline) solid var(--ink-faint);
+    font-size: var(--step--1);
+  }
+
+  .post-siblings div {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    max-width: 45%;
+  }
+
+  .sibling-next {
+    text-align: end;
+    margin-inline-start: auto;
+  }
+
+  .post-siblings a {
+    font-family: var(--font-body);
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .post-siblings a:hover {
+    color: var(--accent);
   }
 </style>

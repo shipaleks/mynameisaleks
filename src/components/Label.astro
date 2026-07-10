@@ -1,0 +1,27 @@
+---
+/**
+ * Label — the "museum label" micro-element (docs/02 §1.2, §3.3).
+ *
+ * Golos Text, --step--1, uppercase, letter-spacing 0.09em, muted ink.
+ * Used for rubrics, dates, section numbers, figure captions.
+ */
+// Props (plain JS frontmatter — no TS parser in ESLint; checked by astro check):
+//   as?    — element tag ('span' default; 'h2', 'p', 'time', 'figcaption'…).
+//   class? — extra classes; the rest of the props pass through (datetime, id…).
+const { as: Tag = 'span', class: className, ...rest } = Astro.props;
+---
+
+<Tag class:list={['label', className]} {...rest}><slot /></Tag>
+
+<style>
+  .label {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: var(--step--1);
+    font-weight: 400;
+    line-height: var(--leading-body);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+</style>

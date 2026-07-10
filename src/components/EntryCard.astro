@@ -1,0 +1,111 @@
+---
+/**
+ * EntryCard — the card used by the home sections and section landings
+ * (docs/02 §3.5, docs/04 §3.4 CARD-1/CARD-2).
+ *
+ * Frame: --paper-raised on a 1px --ink-faint border, 6px radius. Shadow is
+ * banned at rest; a micro-shadow appears on hover together with a -2px lift
+ * and the border deepening to --ink-soft. The whole card is one link target
+ * (the title anchor stretches over the frame).
+ */
+import Label from './Label.astro';
+import Dingbat from './Dingbat.astro';
+
+// Props (plain JS frontmatter — checked by astro check):
+//   href        — target URL.
+//   title       — entry title (serif).
+//   description — 1–2 lines of supporting copy.
+//   meta?       — small label line (date, year…).
+//   status?     — experiments status label (live / in progress / archived).
+//   dingbat?    — glyph name marking the kind (essays get 'diamond').
+const { href, title, description, meta, status, dingbat } = Astro.props;
+---
+
+<article class="card">
+  {
+    (meta || status) && (
+      <p class="card-meta">
+        {meta && <Label as="span">{meta}</Label>}
+        {status && <Label as="span" class="card-status">{status}</Label>}
+      </p>
+    )
+  }
+  <h3 class="card-title">
+    <a href={href}>
+      {dingbat && <Dingbat name={dingbat} size={12} />}
+      {title}
+    </a>
+  </h3>
+  <p class="card-description">{description}</p>
+</article>
+
+<style>
+  .card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-6);
+    background-color: var(--paper-raised);
+    border: var(--hairline) solid var(--ink-faint);
+    border-radius: var(--radius-card);
+    /* CARD-1 — lift, border deepen, micro-shadow; tokens only. */
+    transition:
+      transform var(--dur-small) var(--ease-inout),
+      border-color var(--dur-small) var(--ease-inout),
+      box-shadow var(--dur-small) var(--ease-inout);
+  }
+
+  .card:hover {
+    transform: translateY(-2px);
+    border-color: var(--ink-soft);
+    box-shadow: 0 2px 8px var(--ink-faint);
+  }
+
+  .card-meta {
+    display: flex;
+    gap: var(--space-3);
+    margin: 0;
+  }
+
+  .card-status {
+    color: var(--accent);
+  }
+
+  .card-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    font-weight: 500;
+    line-height: var(--leading-heading);
+  }
+
+  .card-title a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  /* Stretch the single link over the whole card frame. */
+  .card-title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .card-title a:hover {
+    color: var(--accent);
+  }
+
+  .card-description {
+    margin: 0;
+    font-size: var(--step--1);
+    color: var(--ink-soft);
+
+    /* Two lines of supporting copy, then an ellipsis. */
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+  }
+</style>

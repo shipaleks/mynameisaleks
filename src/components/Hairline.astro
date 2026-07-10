@@ -1,0 +1,56 @@
+---
+/**
+ * Hairline — 1px --ink-faint rule (docs/02 §3.1).
+ *
+ * Plain: a semantic <hr>. With `dingbat`, the rule gains the spec's centre
+ * "reinforcement" (⟡ / ✳ → the diamond / asterisk glyphs from Dingbat.astro).
+ * Vertical side-of-layout lines are CoverLayout's job, not this component's.
+ */
+import Dingbat from './Dingbat.astro';
+
+// Props (plain JS frontmatter — checked by astro check):
+//   dingbat? — 'asterisk' | 'cross' | 'leaf' | 'diamond'; centred 12px glyph.
+//   class?   — extra classes (spacing overrides).
+const { dingbat, class: className } = Astro.props;
+---
+
+{
+  dingbat ? (
+    <div
+      class:list={['hairline', 'hairline-marked', className]}
+      role="separator"
+      aria-orientation="horizontal"
+    >
+      <span class="line" aria-hidden="true" />
+      <Dingbat name={dingbat} size={12} />
+      <span class="line" aria-hidden="true" />
+    </div>
+  ) : (
+    <hr class:list={['hairline', className]} />
+  )
+}
+
+<style>
+  .hairline {
+    margin-block: var(--space-8);
+    border: 0;
+  }
+
+  hr.hairline {
+    block-size: var(--hairline);
+    background-color: var(--ink-faint);
+  }
+
+  .hairline-marked {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    color: var(--ink-soft); /* the dingbat picks this up via currentColor */
+  }
+
+  .line {
+    flex: 1;
+    block-size: var(--hairline);
+    background-color: var(--ink-faint);
+  }
+</style>

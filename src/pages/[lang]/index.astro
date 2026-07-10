@@ -1,13 +1,25 @@
 ---
 /**
- * `/en/` and `/ru/` — home placeholder (T1.1 scaffold).
+ * `/{lang}/` — the home, version 1 (docs/05 §1, roadmap T1.7).
  *
- * Proves per-locale routing and the language switcher on an always-paired page.
- * The real Editions-layer home (hero, choreography, section cards) is T1.7.
+ * Typographic hero WITHOUT the engraving collage and GSAP (those are T2.5):
+ * COV-1 line mask-reveal, COV-2 script word last, COV-6 section ordinals,
+ * COV-7 section reveals, COV-8 card cascades, NAV-1/NAV-3 via CoverLayout,
+ * CARD-1…3 on the entry cards. Zero third-party JS; the reveal chunk is the
+ * only script beyond the theme init.
+ *
+ * The hero honours the docs/04 §5 LCP rule: its own data-reveal variant
+ * ("hero") uses a mask (overflow clip + translate), NOT container opacity.
  */
-import ScaffoldLayout from '../../layouts/ScaffoldLayout.astro';
+import CoverLayout from '../../layouts/CoverLayout.astro';
+import EntryCard from '../../components/EntryCard.astro';
+import Label from '../../components/Label.astro';
+import Ordinal from '../../components/Ordinal.astro';
+import ArrowLink from '../../components/ArrowLink.astro';
+import Hairline from '../../components/Hairline.astro';
 import { authorName, isLocale, locales } from '../../i18n/config';
 import { t } from '../../i18n/ui';
+import { getEntryUrl, getPublishedEntries } from '../../lib/content';
 
 export function getStaticPaths() {
   return locales.map((lang) => ({ params: { lang } }));
@@ -16,23 +28,316 @@ export function getStaticPaths() {
 const { lang } = Astro.params;
 if (!isLocale(lang)) throw new Error(`Unknown locale: ${lang}`);
 
-// The home exists in both locales, so the switcher always has a direct target.
 const homeUrls = { en: '/en/', ru: '/ru/' };
+
+// Latest writing: merged blog + essays, three freshest (docs/05 §1.3).
+const [posts, essays, experiments] = await Promise.all([
+  getPublishedEntries('blog', lang),
+  getPublishedEntries('essays', lang),
+  getPublishedEntries('experiments', lang),
+]);
+const writing = [...posts, ...essays]
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
+  .slice(0, 3);
+const lab = experiments.sort((a, b) => b.data.date.getTime() - a.data.date.getTime()).slice(0, 3);
+
+// The personal aside next to the name — "in life, just Lyosha" (COV-2 script).
+const scriptWord = lang === 'ru' ? 'Лёша' : 'Lyosha';
+
+// Intro — the short positioning (docs/05 §1.2; source: about-content §2).
+// Each locale written as an original. Drafts of the owner's voice: the page
+// copy below is short enough to review at the preview stage.
+const intro =
+  lang === 'ru'
+    ? 'Я уверен, что ИИ изменит мир глубже, чем мы привыкли думать, — и что LLM здесь не последняя глава. Я изучаю не только то, как люди пользуются ИИ, но и то, как ИИ встречается с людьми и миром вокруг. Следующий рубеж — взаимодействие, которое работает в обе стороны.'
+    : 'I believe AI will shape the world more deeply than we are used to thinking — and that LLMs are far from the final chapter. I study not only how people use AI, but how AI meets people and the world around it. The next frontier is interaction that runs both ways.';
+
+const dateLocale = lang === 'ru' ? 'ru-RU' : 'en-US';
+
+const STATUS_LABEL = {
+  idea: 'idea',
+  'in-progress': 'in progress',
+  live: 'live',
+  archived: 'archived',
+};
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'shipulin.md',
+  url: 'https://shipulin.md/',
+  inLanguage: lang,
+  author: { '@type': 'Person', name: 'Aleksei Shipulin', url: 'https://shipulin.md/en/about/' },
+};
 ---
 
-<ScaffoldLayout lang={lang} title={authorName[lang]} switcherUrls={homeUrls}>
-  <h1>{authorName[lang]}</h1>
-  <p>
-    <a href={`/${lang}/blog/`}>{t(lang, 'nav.blog')} →</a>
-  </p>
-</ScaffoldLayout>
+<CoverLayout
+  lang={lang}
+  title={authorName[lang]}
+  description={intro}
+  switcherUrls={homeUrls}
+  jsonLd={jsonLd}
+>
+  {/* HERO — COV-1 mask reveal, COV-2 script word last. */}
+  <section class="hero" data-reveal="hero">
+    <h1 class="hero-name">
+      <span class="hero-line"><span class="hero-line-inner">{authorName[lang]}</span></span>
+    </h1>
+    <p class="hero-script" aria-hidden="true">{scriptWord}</p>
+    <p class="hero-label">
+      <span class="hero-line"
+        ><span class="hero-line-inner hero-line-late">{t(lang, 'home.heroLabel')}</span></span
+      >
+    </p>
+    <a class="hero-scroll" href="#intro" aria-label={t(lang, 'home.scrollHint')}>
+      <svg
+        width="14"
+        height="28"
+        viewBox="0 0 14 28"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M7 1v25" />
+        <path d="m2 21.5 5 5 5-5" />
+      </svg>
+    </a>
+  </section>
+
+  {/* INTRO — docs/05 §1.2. */}
+  <section class="cover-section intro" id="intro" data-reveal="">
+    <p class="intro-text">{intro}</p>
+  </section>
+
+  {/* WRITING — docs/05 §1.3, cards CARD-1…3, cascade COV-8. */}
+  {
+    writing.length > 0 && (
+      <section class="cover-section">
+        <header class="section-head" data-reveal="">
+          <Ordinal n={1} />
+          <Label as="h2">{t(lang, 'home.writing')}</Label>
+        </header>
+        <div class="section-grid" data-reveal="stagger">
+          {writing.map((entry) => (
+            <EntryCard
+              href={getEntryUrl(entry)}
+              title={entry.data.title}
+              description={entry.data.description}
+              meta={entry.data.date.toLocaleDateString(dateLocale, {
+                month: 'short',
+                year: 'numeric',
+              })}
+              dingbat={entry.collection === 'essays' ? 'diamond' : undefined}
+            />
+          ))}
+        </div>
+        <p class="section-more" data-reveal="">
+          <ArrowLink href={`/${lang}/blog/`}>{t(lang, 'nav.blog')}</ArrowLink>
+        </p>
+      </section>
+    )
+  }
+
+  {/* EXPERIMENTS — the ink section (COV-9 static form: local dark theme). */}
+  {
+    lab.length > 0 && (
+      <section class="cover-section">
+        <div class="ink-panel" data-theme="dark">
+          <header class="section-head" data-reveal="">
+            <Ordinal n={2} />
+            <Label as="h2">{t(lang, 'home.experiments')}</Label>
+          </header>
+          <div class="section-grid" data-reveal="stagger">
+            {lab.map((entry) => (
+              <EntryCard
+                href={getEntryUrl(entry)}
+                title={entry.data.title}
+                description={entry.data.description}
+                meta={String(entry.data.date.getFullYear())}
+                status={STATUS_LABEL[entry.data.status]}
+              />
+            ))}
+          </div>
+          <p class="section-more" data-reveal="">
+            <ArrowLink href={`/${lang}/experiments/`}>{t(lang, 'nav.experiments')}</ArrowLink>
+          </p>
+        </div>
+      </section>
+    )
+  }
+
+  {/* ABOUT teaser — docs/05 §1.5. */}
+  <section class="cover-section about-teaser" data-reveal="">
+    <Hairline dingbat="asterisk" />
+    <p class="teaser-text">{t(lang, 'home.aboutTeaser')}</p>
+    <ArrowLink href={`/${lang}/about/`}>{t(lang, 'home.aboutLink')}</ArrowLink>
+  </section>
+</CoverLayout>
 
 <style>
-  h1 {
+  /* ------------------------------------------------------------------ *
+   * HERO
+   * ------------------------------------------------------------------ */
+  .hero {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: calc(100vh - 6rem);
+    padding-block: var(--space-16);
+  }
+
+  .hero-name {
+    margin: 0;
     font-family: var(--font-display);
-    font-weight: 500;
-    font-size: var(--step-4);
-    margin: 0 0 var(--space-6);
+    font-weight: 300;
+    font-size: var(--step-5);
+    line-height: var(--leading-tight);
+    letter-spacing: -0.01em;
+  }
+
+  /* COV-2 — the personal aside, script, appears last with a settle from -2°. */
+  .hero-script {
+    margin: var(--space-2) 0 0;
+    font-family: var(--font-script);
+    font-size: var(--step-2);
+    color: var(--accent);
+    transform: rotate(-2deg);
+    transform-origin: left bottom;
+  }
+
+  .hero-label {
+    margin: var(--space-6) 0 0;
+    font-family: var(--font-sans);
+    font-size: var(--step--1);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+
+  /* COV-1 — the mask: lines clip, inners rise from under the fold line. */
+  .hero-line {
+    display: block;
+    overflow: hidden;
+  }
+
+  .hero-line-inner {
+    display: block;
+  }
+
+  :global(:root.js) .hero-line-inner {
+    transform: translateY(110%);
+    transition: transform var(--dur-large) var(--ease-out);
+  }
+
+  :global(:root.js) .hero.is-in .hero-line-inner {
+    transform: none;
+  }
+
+  :global(:root.js) .hero .hero-line-late {
+    transition-delay: calc(3 * var(--stagger));
+  }
+
+  :global(:root.js) .hero .hero-script {
+    opacity: 0;
+    transform: rotate(-4deg) translateY(6px);
+    transition:
+      opacity var(--dur-med) var(--ease-out),
+      transform var(--dur-med) var(--ease-out);
+    transition-delay: calc(var(--dur-large) - var(--stagger));
+  }
+
+  :global(:root.js) .hero.is-in .hero-script {
+    opacity: 1;
+    transform: rotate(-2deg);
+  }
+
+  .hero-scroll {
+    position: absolute;
+    bottom: var(--space-8);
+    left: 50%;
+    transform: translateX(-50%);
+    color: var(--ink-soft);
+    transition: color var(--dur-micro) var(--ease-inout);
+  }
+
+  .hero-scroll:hover {
+    color: var(--accent);
+  }
+
+  :global(:root.js) .hero .hero-scroll {
+    opacity: 0;
+    transition: opacity var(--dur-med) var(--ease-out);
+    transition-delay: var(--dur-large);
+  }
+
+  :global(:root.js) .hero.is-in .hero-scroll {
+    opacity: 1;
+  }
+
+  /* ------------------------------------------------------------------ *
+   * SECTIONS
+   * ------------------------------------------------------------------ */
+  .intro {
+    padding-block: var(--space-16);
+  }
+
+  .intro-text {
+    max-width: 38rem;
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: var(--step-1);
+    line-height: var(--leading-body);
+  }
+
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-4);
+    margin-bottom: var(--space-8);
+  }
+
+  .section-head :global(h2) {
+    margin: 0;
+  }
+
+  .section-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+    gap: var(--space-6);
+  }
+
+  .section-more {
+    margin: var(--space-8) 0 0;
+  }
+
+  /* The "ink" plate — same tokens, locally dark (docs/02 §2 rules). */
+  .ink-panel {
+    background-color: var(--paper);
     color: var(--ink);
+    border-radius: var(--radius-card);
+    padding: var(--space-12) var(--space-8);
+  }
+
+  .about-teaser {
+    text-align: center;
+  }
+
+  .teaser-text {
+    max-width: 34rem;
+    margin: var(--space-8) auto var(--space-4);
+    font-family: var(--font-body);
+    font-style: italic;
+    font-size: var(--step-1);
+    color: var(--ink-soft);
+  }
+
+  @media (max-width: 640px) {
+    .hero {
+      min-height: calc(100svh - 8rem);
+    }
   }
 </style>

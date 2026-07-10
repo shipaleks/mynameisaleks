@@ -1,0 +1,90 @@
+---
+/**
+ * ArrowLink — "read on" / external link with a thin long SVG arrow
+ * (docs/02 §3.6). The arrow is drawn, not a font glyph, so its stroke stays
+ * hairline-thin at any size. CARD-2: on hover (own or a parent `.card`'s) the
+ * arrow slides 4px to the right; the duration/easing read motion tokens, so
+ * reduced motion collapses the slide via the central token block.
+ */
+// Props (plain JS frontmatter — checked by astro check):
+//   href      — target URL.
+//   external? — true renders the ↗ variant with target/rel and no locale styling.
+//   class?    — extra classes; other props pass through to the anchor.
+const { href, external = false, class: className, ...rest } = Astro.props;
+---
+
+<a
+  class:list={['arrow-link', className]}
+  href={href}
+  {...external ? { target: '_blank', rel: 'noopener' } : {}}
+  {...rest}
+>
+  <span class="arrow-label"><slot /></span>
+  {
+    external ? (
+      <svg
+        class="arrow"
+        width="14"
+        height="14"
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M4.5 11.5 11.5 4.5" />
+        <path d="M6 4.5h5.5V10" />
+      </svg>
+    ) : (
+      <svg
+        class="arrow"
+        width="24"
+        height="12"
+        viewBox="0 0 28 12"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M1 6h25" />
+        <path d="m21.5 1.5 4.5 4.5-4.5 4.5" />
+      </svg>
+    )
+  }
+</a>
+
+<style>
+  .arrow-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: var(--step--1);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+
+  .arrow {
+    flex: none;
+    /* CARD-2 — arrow nudges right on hover. */
+    transition: transform var(--dur-small) var(--ease-inout);
+  }
+
+  .arrow-link:hover,
+  .arrow-link:focus-visible {
+    color: var(--accent);
+  }
+
+  /* Own hover, or the enclosing card's (CARD-2). */
+  .arrow-link:hover .arrow,
+  .arrow-link:focus-visible .arrow,
+  :global(.card:hover) .arrow {
+    transform: translateX(4px);
+  }
+</style>

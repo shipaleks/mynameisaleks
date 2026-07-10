@@ -1,0 +1,285 @@
+---
+/**
+ * BaseLayout — the site shell every page renders through (T1.2).
+ *
+ * Head (docs/03 §5.4, §4): SEO basics, canonical, hreflang alternates for the
+ * translation pair (+ x-default → the root language picker), OpenGraph,
+ * optional JSON-LD payload, per-locale RSS alternates, the `.md` twin link for
+ * agents, font preloads for the critical trio, and the anti-flicker ThemeInit.
+ *
+ * Body: header (brand, primary nav, language switcher, theme toggle — NAV-3
+ * underline on hover) and footer (contacts, RSS, the llms.txt line).
+ * OG images arrive with the art pipeline (Phase 2, satori) — no og:image yet.
+ */
+import '../styles/global.css';
+import ThemeInit from '../components/ThemeInit.astro';
+import ThemeToggle from '../components/ThemeToggle.astro';
+import LanguageSwitcher from '../components/LanguageSwitcher.astro';
+import { authorName, isLocale, locales } from '../i18n/config';
+import { t } from '../i18n/ui';
+
+// Props (plain JS frontmatter — no TS parser in ESLint; checked by astro check):
+//   lang, title, description? — page basics.
+//   switcherUrls?             — counterpart URLs by locale (switcher + hreflang).
+//   switcherSection?          — section segment for the switcher fallback.
+//   mdUrl?                    — `.md` twin path (docs/03 §5).
+//   ogType?                   — 'website' (default) or 'article'.
+//   jsonLd?                   — object serialised into a ld+json script.
+const {
+  lang,
+  title,
+  description,
+  switcherUrls = {},
+  switcherSection = '',
+  mdUrl,
+  ogType = 'website',
+  jsonLd,
+  // NAV-1: cover pages pass navShrink so their reveal script can condense the
+  // header on scroll. Reading pages stay static (0 KB JS budget, docs/03 §6).
+  navShrink = false,
+} = Astro.props;
+if (!isLocale(lang)) throw new Error(`BaseLayout: unknown locale "${lang}"`);
+
+const siteName = 'shipulin.md';
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogLocale = lang === 'en' ? 'en_US' : 'ru_RU';
+const ogLocaleAlt = lang === 'en' ? 'ru_RU' : 'en_US';
+
+// hreflang cluster (docs/03 §4): one URL per locale of the pair, plus
+// x-default → the root language picker. Only existing counterparts are listed.
+const alternates = locales
+  .filter((locale) => switcherUrls[locale])
+  .map((locale) => ({ locale, url: new URL(switcherUrls[locale], Astro.site) }));
+
+const currentYear = new Date().getFullYear();
+
+// Active nav section for aria-current (NAV-3 standing line). Labels resolved
+// here so `t` receives literal keys (typed union in plain-JS frontmatter).
+const path = Astro.url.pathname;
+const navItems = [
+  { href: `/${lang}/blog/`, label: t(lang, 'nav.blog') },
+  { href: `/${lang}/experiments/`, label: t(lang, 'nav.experiments') },
+  { href: `/${lang}/about/`, label: t(lang, 'nav.about') },
+];
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <ThemeInit />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} — {siteName}</title>
+    {description && <meta name="description" content={description} />}
+    <link rel="canonical" href={canonical} />
+    {alternates.map(({ locale, url }) => <link rel="alternate" hreflang={locale} href={url} />)}
+    {alternates.length > 0 && (
+      <link rel="alternate" hreflang="x-default" href={new URL('/', Astro.site)} />
+    )}
+
+    <meta property="og:site_name" content={siteName} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:title" content={title} />
+    {description && <meta property="og:description" content={description} />}
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={ogLocale} />
+    <meta property="og:locale:alternate" content={ogLocaleAlt} />
+
+    {mdUrl && <link rel="alternate" type="text/markdown" href={mdUrl} />}
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={`${siteName} (${lang})`}
+      href={`/${lang}/rss.xml`}
+    />
+
+    {/* Critical trio (docs/03 §6): display + body + sans. */}
+    <link rel="preload" href="/fonts/cormorant.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/literata.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/golos-text.woff2" as="font" type="font/woff2" crossorigin />
+
+    {jsonLd && <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+    <slot name="head" />
+  </head>
+  <body>
+    <header class="site-header" {...navShrink ? { 'data-nav-shrink': '' } : {}}>
+      <div class="site-header-inner">
+        <a class="brand" href={`/${lang}/`}>{authorName[lang]}</a>
+        <nav class="site-nav" aria-label={t(lang, 'nav.primary')}>
+          {
+            navItems.map((item) => (
+              <a
+                href={item.href}
+                aria-current={path.startsWith(item.href) ? 'page' : undefined}
+              >
+                {item.label}
+              </a>
+            ))
+          }
+        </nav>
+        <div class="site-tools">
+          <LanguageSwitcher lang={lang} urls={switcherUrls} section={switcherSection} />
+          <ThemeToggle label={t(lang, 'theme.toggleDark')} />
+        </div>
+      </div>
+    </header>
+
+    <main class="site-main">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="site-footer-inner">
+        <div class="footer-block">
+          <p class="footer-heading">{t(lang, 'footer.contacts')}</p>
+          <ul class="footer-contacts">
+            <li><a href="mailto:shipaleks@gmail.com">shipaleks@gmail.com</a></li>
+            <li><a href="https://github.com/shipaleks" rel="me">GitHub</a></li>
+            {/* TODO(owner): Telegram handle and LinkedIn URL — decision of
+                2026-07-07 publishes both; links land here and in about.md. */}
+          </ul>
+        </div>
+        <div class="footer-block footer-meta">
+          <p>
+            <a href={`/${lang}/rss.xml`}>{t(lang, 'footer.rss')}</a>
+          </p>
+          <p>{t(lang, 'footer.agentReadable')} <a href="/llms.txt">llms.txt</a></p>
+          <p class="footer-copy">© {currentYear} {authorName[lang]}</p>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
+
+<style>
+  .site-header {
+    border-bottom: var(--hairline) solid var(--ink-faint);
+  }
+
+  .site-header-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4) var(--space-6);
+    max-width: var(--container-cover);
+    margin: 0 auto;
+    padding: var(--space-4) var(--space-6);
+  }
+
+  .brand {
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    font-weight: 500;
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .site-nav {
+    display: flex;
+    gap: var(--space-6);
+    font-family: var(--font-sans);
+    font-size: var(--step--1);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+  }
+
+  /*
+   * NAV-3 — hover underline slides in from the left; the active page keeps a
+   * standing hairline. The line is a background gradient so text never shifts.
+   */
+  .site-nav a {
+    color: var(--ink-soft);
+    text-decoration: none;
+    padding-block: var(--space-1);
+    background-image: linear-gradient(var(--ink), var(--ink));
+    background-repeat: no-repeat;
+    background-position: 0 100%;
+    background-size: 0 var(--hairline);
+    transition:
+      color var(--dur-micro) var(--ease-inout),
+      background-size var(--dur-small) var(--ease-inout);
+  }
+
+  .site-nav a:hover,
+  .site-nav a:focus-visible {
+    color: var(--ink);
+    background-size: 100% var(--hairline);
+  }
+
+  .site-nav a[aria-current='page'] {
+    color: var(--ink);
+    background-size: 100% var(--hairline);
+  }
+
+  .site-tools {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin-inline-start: auto;
+  }
+
+  .site-main {
+    min-height: 60vh;
+  }
+
+  .site-footer {
+    margin-top: var(--space-24);
+    border-top: var(--hairline) solid var(--ink-faint);
+    color: var(--ink-soft);
+    font-family: var(--font-sans);
+    font-size: var(--step--1);
+  }
+
+  .site-footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-8);
+    max-width: var(--container-cover);
+    margin: 0 auto;
+    padding: var(--space-12) var(--space-6);
+  }
+
+  .footer-heading {
+    margin: 0 0 var(--space-2);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+  }
+
+  .footer-contacts {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  .footer-contacts a,
+  .footer-meta a {
+    color: var(--ink-soft);
+  }
+
+  .footer-contacts a:hover,
+  .footer-meta a:hover {
+    color: var(--accent);
+  }
+
+  .footer-meta {
+    text-align: end;
+  }
+
+  .footer-meta p {
+    margin: 0 0 var(--space-1);
+  }
+
+  .footer-copy {
+    color: var(--ink-soft);
+  }
+
+  @media (max-width: 640px) {
+    .footer-meta {
+      text-align: start;
+    }
+  }
+</style>
