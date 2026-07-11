@@ -1,16 +1,19 @@
 ---
 /**
- * Marginalia — a margin note as a paper slip (--paper-raised) with a
- * statically dog-eared bottom-right corner (gradient cut + ::after flap +
- * a soft drop-shadow at the fold) and a manicule ☞ — the classic mark of
- * old-print marginalia (inline SVG: no font on the site carries the glyph).
+ * Marginalia — a margin note as CLEAN TEXT (or an image) sitting directly
+ * on the page, bent toward the page edge like a curling leaf (owner review
+ * 11.07.2026: no slips, no plaques — just the geometry). The bend is a
+ * static perspective distortion hinged on the inner edge; the outer edge
+ * falls away and dims into the curl (mask fade). No hover, no animation —
+ * reduced-motion is satisfied by construction.
  *
- * No hover animation (owner review 11.07.2026 dropped the un-bending
- * effect); the geometry is static, so reduced-motion is satisfied by
- * construction. The component is a context-neutral block: no floats, no
- * absolute positioning, no media queries inside — placement is the
- * consumer's job (grid column on the home page; the Tufte gutter float
- * arrives with the sidenote pipeline, Phase 2).
+ * The manicule ☞ — the classic mark of old-print marginalia — stays flat
+ * beside the bent text (inline SVG: no font on the site carries the glyph).
+ *
+ * The component is a context-neutral block: no floats, no absolute
+ * positioning, no media queries inside — placement is the consumer's job
+ * (grid column on the home page; the Tufte gutter float arrives with the
+ * sidenote pipeline, Phase 2).
  *
  * Props:
  *   class — extra class for context-specific placement.
@@ -39,18 +42,10 @@ const { class: className } = Astro.props;
 
 <style>
   .marginalia {
-    --fold: 1.15rem;
-    --fold-cut: calc(var(--fold) * 0.7071); /* 45° diagonal cut distance */
-    position: relative;
     display: flex;
     align-items: flex-start;
     gap: var(--space-3);
     max-width: 26rem;
-    padding: var(--space-4) var(--space-4) var(--space-6);
-    border-radius: var(--radius-inner);
-    /* The sheet itself, with the corner sliced off by a gradient stop —
-       unlike clip-path this keeps the other rounded corners intact. */
-    background: linear-gradient(315deg, transparent var(--fold-cut), var(--paper-raised) 0);
     font-family: var(--font-smallcaps);
     font-weight: 500;
     font-size: var(--step--1);
@@ -59,24 +54,20 @@ const { class: className } = Astro.props;
     color: var(--ink-soft);
   }
 
-  /* The turned-back underside of the leaf: shaded at the fold, catching
-     light toward the tip; the drop-shadow follows the flap's alpha and
-     falls onto the page seen through the cut — physically honest. */
-  .marginalia::after {
-    content: '';
-    position: absolute;
-    inset-block-end: 0;
-    inset-inline-end: 0;
-    inline-size: var(--fold);
-    block-size: var(--fold);
-    background: linear-gradient(
-      315deg,
-      transparent 50%,
-      var(--paper-deep) 0,
-      var(--paper-raised) 88%
-    );
-    border-start-start-radius: 4px; /* the one visible hint of paper curl */
-    filter: drop-shadow(0 2px 3px rgba(16, 14, 23, 0.25));
+  /* The static curl: hinged on the inner edge, the outer edge recedes
+     toward the page edge and sinks into a slight shade — geometry only,
+     nothing animates and nothing is drawn under the text. */
+  .marginalia-body {
+    transform: perspective(30rem) rotateY(-18deg);
+    transform-origin: 0 50%;
+    -webkit-mask-image: linear-gradient(to right, #000 50%, rgba(0, 0, 0, 0.45) 100%);
+    mask-image: linear-gradient(to right, #000 50%, rgba(0, 0, 0, 0.45) 100%);
+  }
+
+  /* Images ride the same curl. */
+  .marginalia-body :global(img) {
+    display: block;
+    max-width: 100%;
   }
 
   .marginalia-mark {
@@ -85,7 +76,4 @@ const { class: className } = Astro.props;
     block-size: auto;
     margin-block-start: 0.18em; /* optical: align with the first line's caps */
   }
-
-  /* Owner option, off by default: a gilded manicule.
-  .marginalia--gild .marginalia-mark { color: var(--gild); } */
 </style>
