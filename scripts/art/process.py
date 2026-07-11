@@ -39,15 +39,18 @@ def level(im, lo=0.06, hi=0.94):
 
 
 def radial_fade(size, hold=0.62):
-    """Alpha that holds full strength to `hold` radius, then falls to 0."""
+    """Alpha that holds full strength to `hold`, then falls to 0.
+
+    Elliptical: x/y are normalised by their own half-axes, so non-square
+    images (headpiece bands) get an oval vignette instead of a cut circle.
+    """
     w, h = size
     fade = Image.new('L', size, 0)
     px = fade.load()
     cx, cy = (w - 1) / 2, (h - 1) / 2
-    rmax = min(cx, cy)
     for y in range(h):
         for x in range(w):
-            r = ((x - cx) ** 2 + (y - cy) ** 2) ** 0.5 / rmax
+            r = (((x - cx) / cx) ** 2 + ((y - cy) / cy) ** 2) ** 0.5
             if r <= hold:
                 px[x, y] = 255
             elif r >= 1:
@@ -122,3 +125,13 @@ save_webp(duotone(e3, INK_DARK_PAPER, CHALK), 'ezek-03-dark.webp')
 # into a medallion for the who-I-am tier. Mask mode.
 h2 = gray('hier-02.jpg', crop=(63, 1000, 1423, 2360), size=800)
 save_webp(mask(h2, fade_hold=0.7), 'hier-02-mask.webp', 72)
+
+# MAP-02 — the starred hemisphere with constellation figures: a headpiece
+# band (заставка) over reading-page headers. Oval feather baked in.
+m2 = gray('map-02.jpg', crop=(500, 950, 2380, 1480), size=1800)
+save_webp(mask(m2, fade_hold=0.5, gamma=1.7), 'map-02-band.webp', 72)
+
+# MAP-01 (detail) — the inner planetary circle as the colophon stamp under
+# the closing ◆ of every text.
+m1s = gray('map-01.jpg', crop=(847, 595, 2087, 1835), size=700)
+save_webp(mask(m1s, fade_hold=0.62, gamma=1.5), 'map-01-stamp.webp', 72)

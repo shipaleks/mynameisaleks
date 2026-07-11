@@ -27,8 +27,8 @@
       "license": "PD",
       "credit": "Andreas Cellarius, 1660 · Wikimedia Commons · PD",
       "status": "placed",
-      "files": { "duoDark": "/art/map-01-dark.webp" },
-      "placements": ["home-lab-panel"]
+      "files": { "duoDark": "/art/map-01-dark.webp", "maskStamp": "/art/map-01-stamp.webp" },
+      "placements": ["home-lab-panel", "essay-colophon-stamp"]
     },
     {
       "id": "ezek-03",
@@ -84,9 +84,9 @@
       "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cellarius_Harmonia_Macrocosmica_-_Haemisphaerium_Stellatum_Boreale_Antiquum.jpg",
       "license": "PD",
       "credit": "Andreas Cellarius, 1660 · Wikimedia Commons · PD",
-      "status": "approved",
-      "files": {},
-      "placements": []
+      "status": "placed",
+      "files": { "maskBand": "/art/map-02-band.webp" },
+      "placements": ["essay-headpiece"]
     }
   ]
 }

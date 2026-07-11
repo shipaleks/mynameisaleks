@@ -56,6 +56,11 @@ const mdPath = mdUrl ? new URL(mdUrl, Astro.url).pathname : undefined;
 <BaseLayout lang={lang} title={title} ogType="article" {...baseProps}>
   <slot name="head" slot="head" />
   <article class="essay">
+    {
+      /* Headpiece (заставка): the starred hemisphere with constellation
+        figures (docs/09 MAP-02), an engraved band painted with --ink. */
+    }
+    <div class="essay-headpiece" aria-hidden="true"></div>
     <header class="essay-header">
       <p class="essay-kicker">
         {
@@ -188,11 +193,34 @@ const mdPath = mdUrl ? new URL(mdUrl, Astro.url).pathname : undefined;
     max-width: var(--measure-prose);
   }
 
+  /* The engraved headpiece above the header. */
+  .essay-headpiece {
+    max-width: var(--measure-prose);
+    block-size: 5.5rem;
+    margin-block-end: var(--space-8);
+    background-color: color-mix(in srgb, var(--ink) 36%, transparent);
+    -webkit-mask-image: url('/art/map-02-band.webp');
+    mask-image: url('/art/map-02-band.webp');
+    -webkit-mask-size: cover;
+    mask-size: cover;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+    pointer-events: none;
+  }
+
+  /* Small caps rows must NOT inherit the prose strut: without their own
+     font-size the rubric anchor's 19px line box pushes its label below
+     the neighbouring ones (owner screenshot, 11.07). */
   .essay-kicker {
     display: flex;
     flex-wrap: wrap;
+    align-items: baseline;
     gap: var(--space-3);
     margin: 0 0 var(--space-4);
+    font-size: var(--step--1);
+    line-height: var(--leading-body);
   }
 
   .essay-title {
@@ -217,6 +245,8 @@ const mdPath = mdUrl ? new URL(mdUrl, Astro.url).pathname : undefined;
     align-items: baseline;
     gap: var(--space-3);
     margin: 0 0 var(--space-8);
+    font-size: var(--step--1); /* kill the prose strut (see .essay-kicker) */
+    line-height: var(--leading-body);
   }
 
   .essay-tools:empty {
@@ -288,9 +318,31 @@ const mdPath = mdUrl ? new URL(mdUrl, Astro.url).pathname : undefined;
     border-radius: var(--radius-inner);
   }
 
+  /* READ-10 v2: the closing ◆ sits at the centre of an engraved colophon
+     stamp — the planetary circle of Cellarius' planisphere (docs/09). */
   .essay-end {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-block-size: 9rem;
     margin: var(--space-12) 0 var(--space-4);
     text-align: center;
     color: var(--ink-soft);
+  }
+
+  .essay-end::before {
+    content: '';
+    position: absolute;
+    inline-size: 9rem;
+    aspect-ratio: 1;
+    background-color: color-mix(in srgb, var(--ink) 48%, transparent);
+    -webkit-mask-image: url('/art/map-01-stamp.webp');
+    mask-image: url('/art/map-01-stamp.webp');
+    -webkit-mask-size: contain;
+    mask-size: contain;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
   }
 </style>

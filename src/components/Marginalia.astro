@@ -1,35 +1,42 @@
 ---
 /**
  * Marginalia — a margin note as CLEAN TEXT (or an image) sitting directly
- * on the page, bent toward the page edge like a curling leaf (owner review
- * 11.07.2026: no slips, no plaques — just the geometry). The bend is a
- * static perspective distortion hinged on the inner edge; the outer edge
- * falls away and dims into the curl (mask fade). No hover, no animation —
- * reduced-motion is satisfied by construction.
+ * on the page, curling toward the page edge (owner review 11.07.2026: no
+ * slips, no plaques — just the geometry, and it must read as a CURL, not
+ * a flat tilt).
+ *
+ * The curl is built from two planes in one 3D space (perspective on the
+ * container, preserve-3d on the body): the base plane leans gently away,
+ * and the outer strip of the SAME content — a second slot render, clipped
+ * past the fold line and aria-hidden — swings further around that line.
+ * The crease between the two planes is what makes it a fold. A mask fade
+ * sinks the strip into the shade. Static by construction: no hover, no
+ * animation, reduced-motion needs nothing.
  *
  * The manicule ☞ — the classic mark of old-print marginalia — stays flat
  * beside the bent text (inline SVG: no font on the site carries the glyph).
  *
- * The component is a context-neutral block: no floats, no absolute
- * positioning, no media queries inside — placement is the consumer's job
- * (grid column on the home page; the Tufte gutter float arrives with the
- * sidenote pipeline, Phase 2).
+ * Placement is the consumer's job (grid column on the home page; the Tufte
+ * gutter float arrives with the sidenote pipeline, Phase 2): no floats,
+ * no absolute positioning, no media queries inside.
  *
  * Props:
  *   class — extra class for context-specific placement.
  */
 const { class: className } = Astro.props;
+
+/* Fold line, % of the note's width: the strip beyond it turns deeper. */
+const FOLD = 72;
 ---
 
-<aside class:list={['marginalia', className]}>
+<aside class:list={['marginalia', className]} style={`--fold: ${FOLD}%`}>
   <svg class="marginalia-mark" viewBox="0 0 34 20" fill="currentColor" aria-hidden="true">
     {/* cuff with a curved seam */}
     <path
       d="M9.4 2.6H2.5C1.7 2.6 1 3.3 1 4.1v11.8c0 .8.7 1.5 1.5 1.5h6.9c.5 0 .8-.5.7-1-.6-3-.6-9.8 0-12.8.1-.5-.2-1-.7-1Z"
     ></path>
     {/* thumb */}
-    <path
-      d="M16.7 7.2c-.8-2.6-2.2-4.6-3.8-5.5-1-.6-2.3-.1-2.5 1-.2 1 .4 1.9 1.3 2.7l2.2 1.8Z"
+    <path d="M16.7 7.2c-.8-2.6-2.2-4.6-3.8-5.5-1-.6-2.3-.1-2.5 1-.2 1 .4 1.9 1.3 2.7l2.2 1.8Z"
     ></path>
     {/* index finger, then the three folded fingers in steps */}
     <rect x="11" y="7" width="22.5" height="3.2" rx="1.6"></rect>
@@ -37,7 +44,10 @@ const { class: className } = Astro.props;
     <rect x="11" y="14" width="12" height="2.6" rx="1.3"></rect>
     <rect x="11" y="16.9" width="11" height="2.4" rx="1.2"></rect>
   </svg>
-  <span class="marginalia-body"><slot /></span>
+  <span class="marginalia-body">
+    <span class="fold-base"><slot /></span>
+    <span class="fold-edge" aria-hidden="true"><slot /></span>
+  </span>
 </aside>
 
 <style>
@@ -46,6 +56,7 @@ const { class: className } = Astro.props;
     align-items: flex-start;
     gap: var(--space-3);
     max-width: 26rem;
+    perspective: 26rem; /* one 3D space for both planes of the leaf */
     font-family: var(--font-smallcaps);
     font-weight: 500;
     font-size: var(--step--1);
@@ -54,14 +65,41 @@ const { class: className } = Astro.props;
     color: var(--ink-soft);
   }
 
-  /* The static curl: hinged on the inner edge, the outer edge recedes
-     toward the page edge and sinks into a slight shade — geometry only,
-     nothing animates and nothing is drawn under the text. */
+  /* The leaf: leans gently from its inner edge… */
   .marginalia-body {
-    transform: perspective(30rem) rotateY(-18deg);
+    position: relative;
+    transform: rotateY(-9deg);
     transform-origin: 0 50%;
-    -webkit-mask-image: linear-gradient(to right, #000 50%, rgba(0, 0, 0, 0.45) 100%);
-    mask-image: linear-gradient(to right, #000 50%, rgba(0, 0, 0, 0.45) 100%);
+    transform-style: preserve-3d;
+  }
+
+  .fold-base {
+    display: block;
+    clip-path: inset(0 calc(100% - var(--fold, 72%)) 0 0);
+    -webkit-mask-image: linear-gradient(to right, #000 60%, rgba(0, 0, 0, 0.72) 100%);
+    mask-image: linear-gradient(to right, #000 60%, rgba(0, 0, 0, 0.72) 100%);
+  }
+
+  /* …and past the fold line the SAME text turns deeper around it: the
+     crease between the planes is the curl. The strip dims into the turn. */
+  .fold-edge {
+    position: absolute;
+    inset: 0;
+    clip-path: inset(0 0 0 var(--fold, 72%));
+    transform: rotateY(-34deg);
+    transform-origin: var(--fold, 72%) 50%;
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent calc(var(--fold, 72%) - 1%),
+      rgba(0, 0, 0, 0.8) var(--fold, 72%),
+      rgba(0, 0, 0, 0.3) 100%
+    );
+    mask-image: linear-gradient(
+      to right,
+      transparent calc(var(--fold, 72%) - 1%),
+      rgba(0, 0, 0, 0.8) var(--fold, 72%),
+      rgba(0, 0, 0, 0.3) 100%
+    );
   }
 
   /* Images ride the same curl. */
