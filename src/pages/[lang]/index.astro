@@ -1,16 +1,23 @@
 ---
 /**
- * `/{lang}/` — the home, version 3 (docs/08 §3, owner sketch 10.07.2026).
+ * `/{lang}/` — the home, version 4: home × about merged (owner review
+ * 11.07.2026 — «первая страница и резюме — про одно и то же»).
  *
- * The masthead (sign + wordmark) comes from BaseLayout; the page itself is a
- * centered column: the owner's name in display italic, the museum label, the
- * positioning lead set in small caps with a bending marginalia note off the
- * right edge, then the three doors — white adjoining cards (About / Blog /
- * Experiments, same order as the side menu) — and the two content sections.
+ * One page-«я», composed as iconostasis tiers (docs/08 §2):
+ *   I   hero — the name in display italic + the role label;
+ *   II  intro — the positioning lead (about.json) + the marginalia slip
+ *       in the right margin (grid column, never overlaps — task #3);
+ *   III stats — the large Cormorant figures (about.json);
+ *   IV  doors — TWO adjoining cards (Blog / Experiments): the About door
+ *       is gone, you are standing on it;
+ *   V   who-I-am — the `pages/index` prose (owner-editable markdown,
+ *       draft-guarded) + the facts/links aside;
+ *   VI  writing / VII lab — the freshest entries, adjoining card grids.
  *
- * Reveal machinery is CoverLayout's (COV-7/8); the hero keeps its mask
- * variant. Zero third-party JS.
+ * /{lang}/about/ 301-redirects here (astro.config + public/_redirects).
+ * Reveal machinery is CoverLayout's (COV-7/8). Zero third-party JS.
  */
+import { render } from 'astro:content';
 import CoverLayout from '../../layouts/CoverLayout.astro';
 import EntryCard from '../../components/EntryCard.astro';
 import Label from '../../components/Label.astro';
@@ -19,7 +26,13 @@ import ArrowLink from '../../components/ArrowLink.astro';
 import Marginalia from '../../components/Marginalia.astro';
 import { authorName, isLocale, locales } from '../../i18n/config';
 import { t } from '../../i18n/ui';
-import { getEntryUrl, getPublishedEntries } from '../../lib/content';
+import {
+  getEntryMarkdownPath,
+  getEntryUrl,
+  getPublishedEntries,
+  getSlugFromId,
+} from '../../lib/content';
+import aboutData from '../../data/about.json';
 
 export function getStaticPaths() {
   return locales.map((lang) => ({ params: { lang } }));
@@ -29,6 +42,14 @@ const { lang } = Astro.params;
 if (!isLocale(lang)) throw new Error(`Unknown locale: ${lang}`);
 
 const homeUrls = { en: '/en/', ru: '/ru/' };
+const data = aboutData[lang];
+
+// The «who I am» prose — the pages/index entry (draft-guarded: while the
+// owner hasn't cleared `draft`, prod builds simply skip tier V).
+const pages = await getPublishedEntries('pages', lang);
+const aboutEntry = pages.find((entry) => getSlugFromId(entry.id) === 'index');
+const AboutContent = aboutEntry ? (await render(aboutEntry)).Content : null;
+const mdUrl = aboutEntry ? getEntryMarkdownPath(aboutEntry) : undefined;
 
 // Latest writing: merged blog + essays, three freshest (docs/05 §1.3).
 const [posts, essays, experiments] = await Promise.all([
@@ -41,12 +62,6 @@ const writing = [...posts, ...essays]
   .slice(0, 3);
 const lab = experiments.sort((a, b) => b.data.date.getTime() - a.data.date.getTime()).slice(0, 3);
 
-// Intro — the short positioning (docs/05 §1.2; source: about-content §2).
-const intro =
-  lang === 'ru'
-    ? 'Я уверен, что ИИ изменит мир глубже, чем мы привыкли думать, — и что LLM здесь не последняя глава. Я изучаю не только то, как люди пользуются ИИ, но и то, как ИИ встречается с людьми и миром вокруг. Следующий рубеж — взаимодействие, которое работает в обе стороны.'
-    : 'I believe AI will shape the world more deeply than we are used to thinking — and that LLMs are far from the final chapter. I study not only how people use AI, but how AI meets people and the world around it. The next frontier is interaction that runs both ways.';
-
 const dateLocale = lang === 'ru' ? 'ru-RU' : 'en-US';
 
 const STATUS_LABEL = {
@@ -56,9 +71,8 @@ const STATUS_LABEL = {
   archived: 'archived',
 };
 
-// The three doors — same labels and order as the side menu (docs/08 §3).
+// Two doors — the side-menu order minus «you are here» (docs/08 §3 v2).
 const doors = [
-  { href: `/${lang}/about/`, title: t(lang, 'nav.about'), desc: t(lang, 'home.doorAbout') },
   { href: `/${lang}/blog/`, title: t(lang, 'nav.blog'), desc: t(lang, 'home.doorBlog') },
   {
     href: `/${lang}/experiments/`,
@@ -67,44 +81,81 @@ const doors = [
   },
 ];
 
+// WebSite + Person in one @graph: the home page IS the person page now.
 const jsonLd = {
   '@context': 'https://schema.org',
-  '@type': 'WebSite',
-  name: 'seraphimodality',
-  url: 'https://shipulin.md/',
-  inLanguage: lang,
-  author: { '@type': 'Person', name: 'Aleksei Shipulin', url: 'https://shipulin.md/en/about/' },
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': 'https://shipulin.md/#website',
+      name: 'seraphimodality',
+      url: 'https://shipulin.md/',
+      inLanguage: lang,
+      author: { '@id': 'https://shipulin.md/#person' },
+    },
+    {
+      '@type': 'Person',
+      '@id': 'https://shipulin.md/#person',
+      name: 'Aleksei Shipulin',
+      alternateName: 'Алексей Шипулин',
+      jobTitle: 'Head of Product Research',
+      worksFor: { '@type': 'Organization', name: 'Yandex' },
+      url: `https://shipulin.md/${lang}/`,
+      email: 'mailto:shipaleks@gmail.com',
+      sameAs: ['https://github.com/shipaleks'],
+      address: { '@type': 'PostalAddress', addressLocality: 'Paris', addressCountry: 'FR' },
+    },
+  ],
 };
 ---
 
 <CoverLayout
   lang={lang}
   title={authorName[lang]}
-  description={intro}
+  description={data.positioning}
   switcherUrls={homeUrls}
+  mdUrl={mdUrl}
   jsonLd={jsonLd}
 >
-  {/* HERO — the italic name over the label; compact, the masthead already
-      carries the sign (COV-1 mask reveal kept for the lines). */}
+  {/* I. HERO — the italic name over the role label (COV-1 mask reveal). */}
   <section class="hero home-col" data-reveal="hero">
     <h1 class="hero-name">
       <span class="hero-line"><span class="hero-line-inner">{authorName[lang]}</span></span>
     </h1>
     <p class="hero-label">
       <span class="hero-line"
-        ><span class="hero-line-inner hero-line-late">{t(lang, 'home.heroLabel')}</span></span
+        ><span class="hero-line-inner hero-line-late">{data.role}</span></span
       >
     </p>
   </section>
 
-  {/* INTRO — small caps lead + the bending marginalia off the right edge. */}
+  {/* II. INTRO — positioning lead + the marginalia slip in its own grid
+      column on wide screens (in flow: overlap is impossible by construction). */}
   <section class="intro home-col" id="intro">
-    <p class="intro-text" data-reveal="">{intro}</p>
+    <p class="intro-text" data-reveal="">{data.positioning}</p>
     <Marginalia class="home-note">{t(lang, 'home.marginalia')}</Marginalia>
   </section>
 
-  {/* DOORS — white adjoining cards (docs/02 §3.5 v2). */}
-  <nav class="doors" aria-label={t(lang, 'nav.primary')} data-reveal="stagger">
+  {/* III. STATS — the instant résumé: large Cormorant figures. */}
+  <section class="stats home-col">
+    <dl class="stats-row" data-reveal="stagger">
+      {
+        data.stats.map((stat) => (
+          <div class="stat">
+            <dd>{stat.value}</dd>
+            <dt>{stat.label}</dt>
+          </div>
+        ))
+      }
+    </dl>
+  </section>
+
+  {/* IV. DOORS — two adjoining cards (docs/02 §3.5 corner law). */}
+  <nav
+    class="doors card-group card-group--band"
+    aria-label={t(lang, 'nav.primary')}
+    data-reveal="stagger"
+  >
     {
       doors.map((door) => (
         <a class="door" href={door.href}>
@@ -130,15 +181,53 @@ const jsonLd = {
     }
   </nav>
 
-  {/* WRITING — docs/05 §1.3, cards CARD-1…3, cascade COV-8. */}
+  {/* V. WHO I AM — the résumé prose + the facts aside (draft-guarded). */}
+  {
+    AboutContent && (
+      <section class="cover-section" id="about">
+        <div class="about-wrap">
+          <header class="section-head" data-reveal="">
+            <Ordinal n={1} />
+            <Label as="h2">{t(lang, 'nav.about')}</Label>
+          </header>
+          <div class="about-body" data-reveal="">
+            <div class="about-prose prose">
+              <AboutContent />
+            </div>
+            <aside class="about-facts">
+              {data.facts.map((fact) => (
+                <div class="fact">
+                  <Label as="p">{fact.label}</Label>
+                  <p class="fact-value">{fact.value}</p>
+                </div>
+              ))}
+              <div class="fact">
+                <Label as="p">{data.linksLabel}</Label>
+                <ul class="fact-links">
+                  {data.links.map((link) => (
+                    <li>
+                      <a href={link.href}>{link.label}</a>
+                    </li>
+                  ))}
+                  {/* TODO(owner): Telegram + LinkedIn (decision of 2026-07-07). */}
+                </ul>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  {/* VI. WRITING — docs/05 §1.3, adjoining card grid. */}
   {
     writing.length > 0 && (
       <section class="cover-section">
         <header class="section-head" data-reveal="">
-          <Ordinal n={1} />
+          <Ordinal n={2} />
           <Label as="h2">{t(lang, 'home.writing')}</Label>
         </header>
-        <div class="section-grid" data-reveal="stagger">
+        <div class="card-group card-group--grid" data-cols="3" data-reveal="stagger">
           {writing.map((entry) => (
             <EntryCard
               href={getEntryUrl(entry)}
@@ -159,16 +248,16 @@ const jsonLd = {
     )
   }
 
-  {/* EXPERIMENTS — the ink section (COV-9 static form: local dark theme). */}
+  {/* VII. LAB — the ink section (COV-9 static form: local dark theme). */}
   {
     lab.length > 0 && (
       <section class="cover-section">
         <div class="ink-panel" data-theme="dark">
           <header class="section-head" data-reveal="">
-            <Ordinal n={2} />
+            <Ordinal n={3} />
             <Label as="h2">{t(lang, 'home.experiments')}</Label>
           </header>
-          <div class="section-grid" data-reveal="stagger">
+          <div class="card-group card-group--grid" data-cols="3" data-reveal="stagger">
             {lab.map((entry) => (
               <EntryCard
                 href={getEntryUrl(entry)}
@@ -198,7 +287,7 @@ const jsonLd = {
   }
 
   /* ------------------------------------------------------------------ *
-   * HERO — italic display name, then the museum label.
+   * I. HERO — italic display name, then the role label.
    * ------------------------------------------------------------------ */
   .hero {
     padding-block: var(--space-12) var(--space-8);
@@ -247,11 +336,16 @@ const jsonLd = {
   }
 
   /* ------------------------------------------------------------------ *
-   * INTRO — small caps lead + marginalia off the right edge.
+   * II. INTRO — the lead + the marginalia slip.
+   * Narrow: the slip is an inset block below the lead (in flow).
+   * Wide (>=1280): a grid whose first column reproduces the home-col
+   * auto margin, so the lead stays on axis and the slip gets its own
+   * column IN FLOW — vertical overlap is impossible by construction.
+   * Breakpoint math: cover content cc = V − 15rem(rail) − 6rem(padding);
+   * need (cc−44)/2 ≥ 7rem → V ≥ 79rem ≈ 1264px → 1280px with margin.
    * ------------------------------------------------------------------ */
   .intro {
-    position: relative;
-    padding-block: var(--space-8) var(--space-12);
+    padding-block: var(--space-8) var(--space-8);
   }
 
   .intro-text {
@@ -264,26 +358,79 @@ const jsonLd = {
     color: var(--ink);
   }
 
-  /* Wide screens: the note hangs past the column, book-margin style. */
+  .intro :global(.home-note) {
+    margin-block-start: var(--space-6);
+  }
+
   @media (min-width: 1280px) {
+    .intro {
+      display: grid;
+      max-width: none; /* the grid takes over the centering */
+      grid-template-columns:
+        [margin] calc((100% - 44rem) / 2)
+        [text] minmax(0, 36rem)
+        [gutter] var(--space-8)
+        [note] 13rem
+        [rest] 1fr;
+      align-items: start;
+    }
+
+    .intro-text {
+      grid-row: 1;
+      grid-column: text;
+    }
+
     .intro :global(.home-note) {
-      position: absolute;
-      left: calc(50% + 20rem);
-      top: var(--space-8);
-      max-width: 13rem;
-      float: none;
-      margin: 0;
+      grid-row: 1;
+      grid-column: note;
+      margin-block-start: -0.5rem; /* optics: slip caps ≈ lead's first line */
+    }
+
+    /* In the right margin the hand points back at the text, as in MSS. */
+    .intro :global(.home-note .marginalia-mark) {
+      transform: scaleX(-1);
     }
   }
 
   /* ------------------------------------------------------------------ *
-   * DOORS — white adjoining cards: big outer radii, tight inner seams.
+   * III. STATS — large oldstyle figures with museum-label captions.
+   * ------------------------------------------------------------------ */
+  .stats {
+    padding-block: var(--space-4) var(--space-8);
+  }
+
+  .stats-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-8) var(--space-12);
+    margin: 0;
+  }
+
+  .stat dd {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: var(--step-3);
+    line-height: var(--leading-none);
+    font-variant-numeric: oldstyle-nums;
+  }
+
+  .stat dt {
+    max-width: 11rem;
+    margin-top: var(--space-2);
+    font-family: var(--font-sans);
+    font-size: var(--step--1);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+
+  /* ------------------------------------------------------------------ *
+   * IV. DOORS — two adjoining cards on the same 44rem axis.
+   * Corner geometry comes from .card-group (docs/02 §3.5).
    * ------------------------------------------------------------------ */
   .doors {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--space-2);
-    max-width: 60rem;
+    max-width: 44rem;
     margin-inline: auto;
     padding-block: var(--space-8);
   }
@@ -293,28 +440,26 @@ const jsonLd = {
     flex-direction: column;
     gap: var(--space-3);
     padding: var(--space-8);
-    border-radius: var(--radius-inner);
+    border-start-start-radius: var(--card-radius-ss, var(--radius-card));
+    border-start-end-radius: var(--card-radius-se, var(--radius-card));
+    border-end-end-radius: var(--card-radius-ee, var(--radius-card));
+    border-end-start-radius: var(--card-radius-es, var(--radius-card));
     background-color: var(--paper-raised);
+    box-shadow: inset 0 0 0 var(--hairline) var(--card-edge, transparent);
     text-decoration: none;
     transition:
       transform var(--dur-small) var(--ease-inout),
-      box-shadow var(--dur-small) var(--ease-inout);
-  }
-
-  .door:first-child {
-    border-start-start-radius: var(--radius-card);
-    border-end-start-radius: var(--radius-card);
-  }
-
-  .door:last-child {
-    border-start-end-radius: var(--radius-card);
-    border-end-end-radius: var(--radius-card);
+      box-shadow var(--dur-small) var(--ease-inout),
+      background-color var(--dur-small) var(--ease-inout);
   }
 
   .door:hover,
   .door:focus-visible {
     transform: translateY(-2px);
-    box-shadow: 0 14px 36px rgba(29, 26, 46, 0.09);
+    background-color: var(--paper-raised-hover, var(--paper-raised));
+    box-shadow:
+      inset 0 0 0 var(--hairline) var(--card-edge, transparent),
+      var(--shadow-card-hover, 0 14px 36px rgba(29, 26, 46, 0.09));
   }
 
   .door-title {
@@ -346,23 +491,67 @@ const jsonLd = {
     transform: translateX(6px);
   }
 
-  @media (max-width: 900px) {
-    .doors {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
-    /* Vertical stack: the outer radii move to the top and bottom edges. */
-    .door:first-child {
-      border-radius: var(--radius-card) var(--radius-card) var(--radius-inner) var(--radius-inner);
-    }
-
-    .door:last-child {
-      border-radius: var(--radius-inner) var(--radius-inner) var(--radius-card) var(--radius-card);
+  @media (max-width: 639px) {
+    .door {
+      padding: var(--space-6);
     }
   }
 
   /* ------------------------------------------------------------------ *
-   * SECTIONS
+   * V. WHO I AM — prose + facts, on the reading measure.
+   * ------------------------------------------------------------------ */
+  #about {
+    padding-block: var(--space-12) var(--space-section);
+  }
+
+  .about-wrap {
+    max-width: calc(var(--measure-prose) + var(--gutter-sidenote));
+    margin-inline: auto;
+  }
+
+  .about-body {
+    display: grid;
+    grid-template-columns: minmax(0, var(--measure-prose)) 1fr;
+    gap: var(--space-12);
+  }
+
+  .about-facts {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    font-size: var(--step--1);
+  }
+
+  .fact-value {
+    margin: var(--space-1) 0 0;
+    color: var(--ink);
+  }
+
+  .fact-links {
+    list-style: none;
+    margin: var(--space-1) 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  @media (max-width: 1080px) {
+    .about-body {
+      grid-template-columns: 1fr;
+    }
+
+    .about-facts {
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: var(--space-8);
+      padding-top: var(--space-6);
+      border-top: var(--hairline) solid var(--ink-faint);
+    }
+  }
+
+  /* ------------------------------------------------------------------ *
+   * VI–VII. SECTIONS
    * ------------------------------------------------------------------ */
   .section-head {
     display: flex;
@@ -373,12 +562,6 @@ const jsonLd = {
 
   .section-head :global(h2) {
     margin: 0;
-  }
-
-  .section-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
-    gap: var(--space-4);
   }
 
   .section-more {

@@ -43,6 +43,9 @@ export function getLocaleFromId(id: string): Locale {
  * `about`.
  */
 export function getSlugFromId(id: string): string {
+  // The glob loader collapses `index.md` into its parent directory, so the
+  // home entry's id is the bare locale ('en' / 'ru') — normalise it back.
+  if (isLocale(id)) return 'index';
   const file = id.split('/').pop() ?? id;
   return file.replace(/^\d{4}(-\d{2}){0,2}-/, '');
 }
@@ -52,9 +55,19 @@ export function isDraftVisible(entry: AnyEntry): boolean {
   return import.meta.env.PROD ? entry.data.draft !== true : true;
 }
 
-/** Canonical URL for an entry, e.g. `/ru/blog/iat-rlhf/` or `/en/about/`. */
+/**
+ * The `pages/index` entry IS the locale home (home × about merge, owner
+ * review 11.07.2026): its URL is the locale root, and its `.md` twin keeps
+ * the explicit `index` segment (the generic rule would yield `/en.md`).
+ */
+function isHomeEntry(entry: AnyEntry): boolean {
+  return entry.collection === 'pages' && getSlugFromId(entry.id) === 'index';
+}
+
+/** Canonical URL for an entry, e.g. `/ru/blog/iat-rlhf/` or `/en/` (home). */
 export function getEntryUrl(entry: AnyEntry): string {
   const lang = getLocaleFromId(entry.id);
+  if (isHomeEntry(entry)) return `/${lang}/`;
   const slug = getSlugFromId(entry.id);
   const section = SECTION_BY_COLLECTION[entry.collection];
   return section ? `/${lang}/${section}/${slug}/` : `/${lang}/${slug}/`;
@@ -62,14 +75,17 @@ export function getEntryUrl(entry: AnyEntry): string {
 
 /**
  * Path of the `.md` twin for an entry (docs/03 §5.1): the page URL with the
- * trailing slash replaced by a `.md` extension, e.g. `/ru/blog/iat-rlhf.md`.
+ * trailing slash replaced by a `.md` extension, e.g. `/ru/blog/iat-rlhf.md`;
+ * the home page gets `/{lang}/index.md`.
  */
 export function getEntryMarkdownPath(entry: AnyEntry): string {
+  if (isHomeEntry(entry)) return `/${getLocaleFromId(entry.id)}/index.md`;
   return getEntryUrl(entry).replace(/\/$/, '') + '.md';
 }
 
 /** Rest-param slug for the `.md` endpoint, e.g. `ru/blog/iat-rlhf` (no slashes at the ends). */
 export function getEntryMarkdownSlug(entry: AnyEntry): string {
+  if (isHomeEntry(entry)) return `${getLocaleFromId(entry.id)}/index`;
   return getEntryUrl(entry).replace(/^\/+|\/+$/g, '');
 }
 

@@ -29,7 +29,8 @@ if (!isLocale(lang)) throw new Error(`SpatialNav: unknown locale "${lang}"`);
 // Scattered like blown pages: uneven heights, depths and turns.
 const doors = [
   {
-    href: `/${lang}/about/`,
+    // About IS the home page (home × about merge, 11.07.2026).
+    href: `/${lang}/`,
     title: t(lang, 'nav.about'),
     desc: t(lang, 'home.doorAbout'),
     pos: '--nx: -1.08; --ny: -0.52; --nz: -90; --nry: 20; --d: 1',

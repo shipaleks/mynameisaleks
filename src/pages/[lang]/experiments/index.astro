@@ -47,7 +47,7 @@ const STATUS_LABEL = {
 
     {experiments.length === 0 && <p class="empty">{t(lang, 'experiments.empty')}</p>}
 
-    <div class="experiments-grid">
+    <div class="card-group card-group--grid" data-cols="3">
       {
         experiments.map((entry) => (
           <EntryCard
@@ -84,11 +84,5 @@ const STATUS_LABEL = {
 
   .empty {
     color: var(--ink-soft);
-  }
-
-  .experiments-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
-    gap: var(--space-6);
   }
 </style>

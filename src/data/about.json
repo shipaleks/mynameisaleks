@@ -2,6 +2,7 @@
   "_comment": "Declarative data for the /about composition (docs/03 §2: presentation reads data, content stays markdown). Figures fact-checked 2026-07-07 — see shipulin-about-content.md §3; citations live in the about.md prose. TODO(owner): Telegram handle + LinkedIn URL.",
   "en": {
     "role": "Head of Product Research · Yandex Search / AI",
+    "positioning": "I believe AI will shape the world more deeply than we are used to thinking — and that LLMs are far from the final chapter. I study not only how people use AI, but how AI meets people and the world around it. The next frontier is interaction that runs both ways.",
     "facts": [
       { "label": "City", "value": "Paris" },
       { "label": "Languages", "value": "Russian · English · French (basic)" },
@@ -20,6 +21,7 @@
   },
   "ru": {
     "role": "Head of Product Research · Поиск Яндекса / AI",
+    "positioning": "Я уверен, что ИИ изменит мир глубже, чем мы привыкли думать, — и что LLM здесь не последняя глава. Я изучаю не только то, как люди пользуются ИИ, но и то, как ИИ встречается с людьми и миром вокруг. Следующий рубеж — взаимодействие, которое работает в обе стороны.",
     "facts": [
       { "label": "Город", "value": "Париж" },
       { "label": "Языки", "value": "русский · английский · французский (базовый)" },

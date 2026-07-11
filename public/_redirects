@@ -1,0 +1,8 @@
+# Cloudflare Pages edge redirects.
+# Home × about merge (11.07.2026): the résumé lives on the locale home.
+/en/about/ /en/ 301
+/ru/about/ /ru/ 301
+/en/about /en/ 301
+/ru/about /ru/ 301
+/en/about.md /en/index.md 301
+/ru/about.md /ru/index.md 301

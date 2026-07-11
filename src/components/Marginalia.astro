@@ -1,15 +1,16 @@
 ---
 /**
- * Marginalia — a margin note with the page-curve effect (docs/08, owner
- * sketch 10.07.2026): the note sits in the right margin, set in small caps
- * with a violet asterisk mark, and the "paper" bends slightly at the edge —
- * perspective + rotateY + an edge shade, like a book page lifting. Hovering
- * flattens the page. Reduced motion keeps the transition instant (tokens).
+ * Marginalia — a margin note as a paper slip (--paper-raised) with a
+ * statically dog-eared bottom-right corner (gradient cut + ::after flap +
+ * a soft drop-shadow at the fold) and a manicule ☞ — the classic mark of
+ * old-print marginalia (inline SVG: no font on the site carries the glyph).
  *
- * Positioning is contextual: the component itself only floats right on wide
- * screens (into the .essay gutter or past a cover column) and falls back to
- * an inset block on narrow ones. MDX degradation for the .md export arrives
- * with the sidenote pipeline (Phase 2 of docs/07).
+ * No hover animation (owner review 11.07.2026 dropped the un-bending
+ * effect); the geometry is static, so reduced-motion is satisfied by
+ * construction. The component is a context-neutral block: no floats, no
+ * absolute positioning, no media queries inside — placement is the
+ * consumer's job (grid column on the home page; the Tufte gutter float
+ * arrives with the sidenote pipeline, Phase 2).
  *
  * Props:
  *   class — extra class for context-specific placement.
@@ -18,60 +19,73 @@ const { class: className } = Astro.props;
 ---
 
 <aside class:list={['marginalia', className]}>
-  <span class="marginalia-mark" aria-hidden="true">✳</span>
+  <svg class="marginalia-mark" viewBox="0 0 34 20" fill="currentColor" aria-hidden="true">
+    {/* cuff with a curved seam */}
+    <path
+      d="M9.4 2.6H2.5C1.7 2.6 1 3.3 1 4.1v11.8c0 .8.7 1.5 1.5 1.5h6.9c.5 0 .8-.5.7-1-.6-3-.6-9.8 0-12.8.1-.5-.2-1-.7-1Z"
+    ></path>
+    {/* thumb */}
+    <path
+      d="M16.7 7.2c-.8-2.6-2.2-4.6-3.8-5.5-1-.6-2.3-.1-2.5 1-.2 1 .4 1.9 1.3 2.7l2.2 1.8Z"
+    ></path>
+    {/* index finger, then the three folded fingers in steps */}
+    <rect x="11" y="7" width="22.5" height="3.2" rx="1.6"></rect>
+    <rect x="11" y="10.8" width="13" height="2.8" rx="1.4"></rect>
+    <rect x="11" y="14" width="12" height="2.6" rx="1.3"></rect>
+    <rect x="11" y="16.9" width="11" height="2.4" rx="1.2"></rect>
+  </svg>
   <span class="marginalia-body"><slot /></span>
 </aside>
 
 <style>
   .marginalia {
+    --fold: 1.15rem;
+    --fold-cut: calc(var(--fold) * 0.7071); /* 45° diagonal cut distance */
+    position: relative;
     display: flex;
     align-items: flex-start;
     gap: var(--space-3);
-    max-width: 15rem;
+    max-width: 26rem;
+    padding: var(--space-4) var(--space-4) var(--space-6);
+    border-radius: var(--radius-inner);
+    /* The sheet itself, with the corner sliced off by a gradient stop —
+       unlike clip-path this keeps the other rounded corners intact. */
+    background: linear-gradient(315deg, transparent var(--fold-cut), var(--paper-raised) 0);
     font-family: var(--font-smallcaps);
     font-weight: 500;
     font-size: var(--step--1);
     line-height: 1.5;
+    letter-spacing: 0.015em;
     color: var(--ink-soft);
+  }
+
+  /* The turned-back underside of the leaf: shaded at the fold, catching
+     light toward the tip; the drop-shadow follows the flap's alpha and
+     falls onto the page seen through the cut — physically honest. */
+  .marginalia::after {
+    content: '';
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-end: 0;
+    inline-size: var(--fold);
+    block-size: var(--fold);
+    background: linear-gradient(
+      315deg,
+      transparent 50%,
+      var(--paper-deep) 0,
+      var(--paper-raised) 88%
+    );
+    border-start-start-radius: 4px; /* the one visible hint of paper curl */
+    filter: drop-shadow(0 2px 3px rgba(16, 14, 23, 0.25));
   }
 
   .marginalia-mark {
     flex: none;
-    color: var(--accent);
-    font-family: var(--font-sans);
-    font-size: var(--step-1);
-    line-height: 1;
+    inline-size: 1.8em;
+    block-size: auto;
+    margin-block-start: 0.18em; /* optical: align with the first line's caps */
   }
 
-  /* The bending page: hinged on its left edge, curling away on the right,
-     with a soft shade deepening toward the curl. Hover flattens it. */
-  .marginalia-body {
-    position: relative;
-    transform: perspective(50rem) rotateY(-14deg);
-    transform-origin: 0 50%;
-    background-image: linear-gradient(to right, transparent 55%, var(--ink-faint) 130%);
-    border-radius: 2px;
-    transition: transform var(--dur-med) var(--ease-out);
-  }
-
-  .marginalia:hover .marginalia-body {
-    transform: perspective(50rem) rotateY(0deg);
-  }
-
-  /* Truly wide screens: float into the right margin. */
-  @media (min-width: 1280px) {
-    .marginalia {
-      float: right;
-      clear: right;
-      margin: 0 0 var(--space-6) var(--space-6);
-    }
-  }
-
-  /* Anything narrower: an inset aside between paragraphs. */
-  @media (max-width: 1279px) {
-    .marginalia {
-      max-width: 26rem;
-      margin: var(--space-6) 0 0;
-    }
-  }
+  /* Owner option, off by default: a gilded manicule.
+  .marginalia--gild .marginalia-mark { color: var(--gild); } */
 </style>

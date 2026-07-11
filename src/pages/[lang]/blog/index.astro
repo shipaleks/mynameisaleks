@@ -66,30 +66,34 @@ const dateLocale = lang === 'ru' ? 'ru-RU' : 'en-US';
             {entries
               .filter((entry) => entry.data.date.getFullYear() === year)
               .map((entry) => (
-              <li class="feed-row">
-                <Label as="time" class="row-date" datetime={entry.data.date.toISOString().slice(0, 10)}>
-                  {entry.data.date.toLocaleDateString(dateLocale, {
-                    day: 'numeric',
-                    month: 'short',
-                  })}
-                </Label>
-                <div class="row-main">
-                  <a class="row-title" href={getEntryUrl(entry)}>
-                    {entry.collection === 'essays' && <Dingbat name="diamond" size={12} />}
-                    {entry.data.title}
-                  </a>
-                  <p class="row-description">{entry.data.description}</p>
-                  {entry.data.tags.length > 0 && (
-                    <p class="row-tags">
-                      {entry.data.tags.map((tag) => (
-                        <span class="tag">{tag}</span>
-                      ))}
-                    </p>
-                  )}
-                </div>
-                {entry.data.draft && <span class="row-badge">{t(lang, 'badge.draft')}</span>}
-              </li>
-            ))}
+                <li class="feed-row">
+                  <Label
+                    as="time"
+                    class="row-date"
+                    datetime={entry.data.date.toISOString().slice(0, 10)}
+                  >
+                    {entry.data.date.toLocaleDateString(dateLocale, {
+                      day: 'numeric',
+                      month: 'short',
+                    })}
+                  </Label>
+                  <div class="row-main">
+                    <a class="row-title" href={getEntryUrl(entry)}>
+                      {entry.collection === 'essays' && <Dingbat name="diamond" size={12} />}
+                      {entry.data.title}
+                    </a>
+                    <p class="row-description">{entry.data.description}</p>
+                    {entry.data.tags.length > 0 && (
+                      <p class="row-tags">
+                        {entry.data.tags.map((tag) => (
+                          <span class="tag">{tag}</span>
+                        ))}
+                      </p>
+                    )}
+                  </div>
+                  {entry.data.draft && <span class="row-badge">{t(lang, 'badge.draft')}</span>}
+                </li>
+              ))}
           </ul>
         </section>
       ))
@@ -138,7 +142,7 @@ const dateLocale = lang === 'ru' ? 'ru-RU' : 'en-US';
     margin-bottom: var(--space-8);
     border-inline-start: 2px solid var(--accent);
     background-color: var(--highlight);
-    border-radius: var(--radius-card);
+    border-radius: var(--radius-inner);
     font-family: var(--font-sans);
     font-size: var(--step--1);
   }
@@ -216,7 +220,7 @@ const dateLocale = lang === 'ru' ? 'ru-RU' : 'en-US';
     text-transform: uppercase;
     color: var(--ink-soft);
     border: var(--hairline) solid var(--ink-faint);
-    border-radius: var(--radius-card);
+    border-radius: var(--radius-pill);
   }
 
   .row-badge {
@@ -226,7 +230,7 @@ const dateLocale = lang === 'ru' ? 'ru-RU' : 'en-US';
     text-transform: uppercase;
     color: var(--ink-soft);
     border: var(--hairline) solid var(--ink-faint);
-    border-radius: var(--radius-card);
+    border-radius: var(--radius-pill);
     padding: 0 var(--space-2);
   }
 

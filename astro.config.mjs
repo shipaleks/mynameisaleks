@@ -8,6 +8,13 @@ import { defaultLocale, locales } from './src/i18n/config.ts';
 // https://astro.build/config
 export default defineConfig({
   site: 'https://shipulin.md',
+  // Home × about merge (11.07.2026): the résumé lives on the locale home.
+  // Static build emits meta-refresh stubs (dev/preview parity); the real
+  // 301s for production live in public/_redirects (Cloudflare Pages).
+  redirects: {
+    '/en/about': '/en/',
+    '/ru/about': '/ru/',
+  },
   // i18n routing (docs/03 §4): /en and /ru subpaths, both locales explicit
   // (prefixDefaultLocale). redirectToDefaultLocale is off so the root `/` is
   // served by our language picker (src/pages/index.astro) instead of an

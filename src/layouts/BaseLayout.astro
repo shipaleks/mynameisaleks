@@ -58,9 +58,11 @@ const alternates = locales
 const currentYear = new Date().getFullYear();
 
 // Sidebar menu — the owner's sketch order: About, Blog, Experiments.
+// About IS the home page (home × about merge, 11.07.2026), so it matches
+// exactly — startsWith would light it up on every page of the locale.
 const path = Astro.url.pathname;
 const navItems = [
-  { href: `/${lang}/about/`, label: t(lang, 'nav.about') },
+  { href: `/${lang}/`, label: t(lang, 'nav.about'), exact: true },
   { href: `/${lang}/blog/`, label: t(lang, 'nav.blog') },
   { href: `/${lang}/experiments/`, label: t(lang, 'nav.experiments') },
 ];
@@ -143,7 +145,14 @@ const llmsShort = llmsUrl.replace(/^https?:\/\//, '');
           <nav class="side-nav" aria-label={t(lang, 'nav.primary')}>
             {
               navItems.map((item) => (
-                <a href={item.href} aria-current={path.startsWith(item.href) ? 'page' : undefined}>
+                <a
+                  href={item.href}
+                  aria-current={
+                    (item.exact ? path === item.href : path.startsWith(item.href))
+                      ? 'page'
+                      : undefined
+                  }
+                >
                   {item.label}
                 </a>
               ))

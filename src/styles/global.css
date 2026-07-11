@@ -1,10 +1,12 @@
 /*
  * global.css — base element styles, wired ONLY to tokens (T0.4).
- * Layouts import this single file; it pulls in fonts, tokens and themes.
- * Component- and page-level styling belongs to components/layouts, not here.
+ * Layouts import this single file; it pulls in fonts, tokens, utilities,
+ * themes and typography. Shared utility layers belong here; component- and
+ * page-level styling belongs to components/layouts.
  */
 @import './fonts.css';
 @import './tokens.css';
+@import './card-group.css';
 @import './themes.css';
 @import './typography.css';
 

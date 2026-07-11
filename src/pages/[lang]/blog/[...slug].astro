@@ -53,7 +53,12 @@ const jsonLd = {
   ...(entry.data.updated && { dateModified: entry.data.updated.toISOString().slice(0, 10) }),
   inLanguage: lang,
   url: new URL(getEntryUrl(entry), Astro.site).href,
-  author: { '@type': 'Person', name: 'Aleksei Shipulin', url: 'https://shipulin.md/en/about/' },
+  author: {
+    '@type': 'Person',
+    '@id': 'https://shipulin.md/#person',
+    name: 'Aleksei Shipulin',
+    url: 'https://shipulin.md/en/',
+  },
 };
 ---
 

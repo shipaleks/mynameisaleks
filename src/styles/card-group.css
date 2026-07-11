@@ -1,0 +1,215 @@
+/*
+ * card-group.css — the adjoining-cards system (docs/02 §3.5).
+ *
+ * A group is a grid of raised cards separated by --space-2 "seams" of the
+ * page paper. Corner law: a corner opens to --radius-card only when BOTH of
+ * its meeting sides are outer sides of the group silhouette; any side that
+ * adjoins a sibling keeps the corner at --radius-inner.
+ *
+ * Cards consume the four --card-radius-* vars (EntryCard, .door). Multi-row
+ * groups use FIXED column counts per breakpoint — auto-fill is banned here:
+ * adjoining corners need determinate edges.
+ */
+
+.card-group {
+  display: grid;
+  gap: var(--space-2); /* the seam — единственный узаконенный gap внутри группы */
+}
+
+/* Default: every corner of every child is tightened; shape variants below
+ * re-open the corners that sit on the outer silhouette. */
+.card-group > * {
+  --card-radius-ss: var(--radius-inner);
+  --card-radius-se: var(--radius-inner);
+  --card-radius-ee: var(--radius-inner);
+  --card-radius-es: var(--radius-inner);
+}
+
+/* ------------------------------------------------------------------ *
+ * BAND — one row of equal columns (the doors). Collapses to a stack
+ * below 640px, or below 900px with --collapse-md (three wide doors
+ * need the earlier break).
+ * ------------------------------------------------------------------ */
+.card-group--band {
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 640px) {
+  .card-group--band > :first-child {
+    --card-radius-ss: var(--radius-card);
+    --card-radius-es: var(--radius-card);
+  }
+
+  .card-group--band > :last-child {
+    --card-radius-se: var(--radius-card);
+    --card-radius-ee: var(--radius-card);
+  }
+}
+
+@media (max-width: 639px) {
+  .card-group--band {
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
+  }
+
+  .card-group--band > :first-child {
+    --card-radius-ss: var(--radius-card);
+    --card-radius-se: var(--radius-card);
+  }
+
+  .card-group--band > :last-child {
+    --card-radius-es: var(--radius-card);
+    --card-radius-ee: var(--radius-card);
+  }
+}
+
+/* --collapse-md: must come AFTER the >=640 band rules (cascade override
+ * for the 640–899 range). */
+@media (max-width: 899px) {
+  .card-group--collapse-md {
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
+  }
+
+  .card-group--collapse-md > :first-child {
+    --card-radius-ss: var(--radius-card);
+    --card-radius-se: var(--radius-card);
+    --card-radius-es: var(--radius-inner);
+    --card-radius-ee: var(--radius-inner);
+  }
+
+  .card-group--collapse-md > :last-child {
+    --card-radius-es: var(--radius-card);
+    --card-radius-ee: var(--radius-card);
+    --card-radius-ss: var(--radius-inner);
+    --card-radius-se: var(--radius-inner);
+  }
+
+  .card-group--collapse-md > :first-child:last-child {
+    --card-radius-ss: var(--radius-card);
+    --card-radius-se: var(--radius-card);
+    --card-radius-ee: var(--radius-card);
+    --card-radius-es: var(--radius-card);
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ * STACK — vertical list of cards (feeds, one-column panes).
+ * ------------------------------------------------------------------ */
+.card-group--stack {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.card-group--stack > :first-child {
+  --card-radius-ss: var(--radius-card);
+  --card-radius-se: var(--radius-card);
+}
+
+.card-group--stack > :last-child {
+  --card-radius-es: var(--radius-card);
+  --card-radius-ee: var(--radius-card);
+}
+
+/* ------------------------------------------------------------------ *
+ * GRID — multi-row, fixed columns per breakpoint (data-cols='2'|'3').
+ * The nth-child ladders implement the corner law, including partial
+ * last rows (the "tetris step" gets its outer corner).
+ * ------------------------------------------------------------------ */
+
+/* 3 columns, desktop >= 1080 */
+@media (min-width: 1080px) {
+  .card-group--grid[data-cols='3'] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  /* top-left */
+  .card-group--grid[data-cols='3'] > :first-child {
+    --card-radius-ss: var(--radius-card);
+  }
+
+  /* top-right: 3rd item, or the last one when the group has 1–2 items */
+  .card-group--grid[data-cols='3'] > :nth-child(3),
+  .card-group--grid[data-cols='3'] > :nth-child(-n + 2):last-child {
+    --card-radius-se: var(--radius-card);
+  }
+
+  /* bottom-left: first item of the last row */
+  .card-group--grid[data-cols='3'] > :nth-child(3n + 1):nth-last-child(-n + 3) {
+    --card-radius-es: var(--radius-card);
+  }
+
+  /* bottom-right: the last item; plus the right-column item with an empty
+   * slot below it (the step of a partial last row) */
+  .card-group--grid[data-cols='3'] > :last-child,
+  .card-group--grid[data-cols='3'] > :nth-child(3n):nth-last-child(-n + 3) {
+    --card-radius-ee: var(--radius-card);
+  }
+}
+
+/* data-cols='3' falls to 2 columns on tablet */
+@media (min-width: 640px) and (max-width: 1079px) {
+  .card-group--grid[data-cols='3'] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .card-group--grid[data-cols='3'] > :first-child {
+    --card-radius-ss: var(--radius-card);
+  }
+
+  .card-group--grid[data-cols='3'] > :nth-child(2),
+  .card-group--grid[data-cols='3'] > :first-child:last-child {
+    --card-radius-se: var(--radius-card);
+  }
+
+  .card-group--grid[data-cols='3'] > :nth-child(2n + 1):nth-last-child(-n + 2) {
+    --card-radius-es: var(--radius-card);
+  }
+
+  .card-group--grid[data-cols='3'] > :last-child,
+  .card-group--grid[data-cols='3'] > :nth-child(2n):nth-last-child(-n + 2) {
+    --card-radius-ee: var(--radius-card);
+  }
+}
+
+/* data-cols='2' is 2 columns everywhere >= 640 (same ladder) */
+@media (min-width: 640px) {
+  .card-group--grid[data-cols='2'] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .card-group--grid[data-cols='2'] > :first-child {
+    --card-radius-ss: var(--radius-card);
+  }
+
+  .card-group--grid[data-cols='2'] > :nth-child(2),
+  .card-group--grid[data-cols='2'] > :first-child:last-child {
+    --card-radius-se: var(--radius-card);
+  }
+
+  .card-group--grid[data-cols='2'] > :nth-child(2n + 1):nth-last-child(-n + 2) {
+    --card-radius-es: var(--radius-card);
+  }
+
+  .card-group--grid[data-cols='2'] > :last-child,
+  .card-group--grid[data-cols='2'] > :nth-child(2n):nth-last-child(-n + 2) {
+    --card-radius-ee: var(--radius-card);
+  }
+}
+
+/* every grid is one column on mobile */
+@media (max-width: 639px) {
+  .card-group--grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .card-group--grid > :first-child {
+    --card-radius-ss: var(--radius-card);
+    --card-radius-se: var(--radius-card);
+  }
+
+  .card-group--grid > :last-child {
+    --card-radius-es: var(--radius-card);
+    --card-radius-ee: var(--radius-card);
+  }
+}
