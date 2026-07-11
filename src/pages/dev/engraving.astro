@@ -1,0 +1,52 @@
+---
+/**
+ * /dev/engraving — dev-only preview of the engraved seraph (docs/08 §4-bis
+ * v3). Renders the real SpatialNav overlay and force-opens it on load, so
+ * the owner can art-direct the master splines in src/data/seraph-spec.json
+ * by editing numbers and reloading. Production builds redirect home.
+ */
+import SpatialNav from '../../components/SpatialNav.astro';
+import '../../styles/global.css';
+
+if (!import.meta.env.DEV) return Astro.redirect('/');
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>engraving preview — dev</title>
+  </head>
+  <body>
+    <p class="hint">
+      Dev preview: the spatial overlay opens on load. Art-direct via
+      <code>src/data/seraph-spec.json</code>; Esc closes,
+      <a href="#" data-spatial-open>this link reopens</a>.
+    </p>
+    <SpatialNav lang="en" />
+    <script>
+      // Force-open the portal once the gate script has wired the toggles.
+      window.addEventListener('load', () => {
+        document
+          .querySelector('[data-spatial-open]')
+          ?.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+      });
+    </script>
+    <style>
+      body {
+        min-height: 100vh;
+        margin: 0;
+        background-color: var(--paper);
+        color: var(--ink);
+      }
+
+      .hint {
+        padding: var(--space-8);
+        font-family: var(--font-mono);
+        font-size: 0.8rem;
+      }
+    </style>
+  </body>
+</html>

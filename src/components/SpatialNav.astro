@@ -74,21 +74,35 @@ const dateLocale = lang === 'ru' ? 'ru-RU' : 'en-US';
   aria-label={t(lang, 'spatial.toggle')}
   hidden
 >
+  <div class="sp-nebulae" data-depth="6" aria-hidden="true">
+    <div class="sp-nebula sp-nebula-1"></div>
+    <div class="sp-nebula sp-nebula-2"></div>
+  </div>
   <div class="sp-stars" data-depth="10" data-spatial-stars aria-hidden="true"></div>
   <div class="sp-stars sp-stars-near" data-depth="22" data-spatial-stars aria-hidden="true"></div>
   <div class="sp-flash" data-spatial-flash aria-hidden="true"></div>
 
   <div class="spatial-camera" data-spatial-camera>
     <div class="sp-scene">
-      <div class="sp-orbit sp-orbit-1" aria-hidden="true"></div>
       <div class="sp-orbit sp-orbit-2" aria-hidden="true"></div>
       <div class="sp-orbit sp-orbit-3" aria-hidden="true"></div>
+
+      {
+        /* v3 hosts, populated by spatial-engraving.js on first open:
+          the six-winged seraph (hatched line-art in 3D layers), the ophan
+          wheel-within-a-wheel replacing the old first orbit, and the glory
+          rays IN FRONT of the eye. Empty until then — 0 DOM cost. */
+      }
+      <div class="sp-seraph" data-spatial-seraph aria-hidden="true"></div>
+      <div class="sp-ophan" data-spatial-ophan aria-hidden="true"></div>
 
       <div class="sp-halo" aria-hidden="true"></div>
 
       <button class="sp-eye" type="button" data-spatial-close aria-label={t(lang, 'spatial.close')}>
         <MultiocularLogo size={260} />
       </button>
+
+      <div class="sp-rays" data-spatial-rays aria-hidden="true"></div>
 
       <div class="sp-pages" data-spatial-pages aria-hidden="true"></div>
 
@@ -180,7 +194,12 @@ const dateLocale = lang === 'ru' ? 'ru-RU' : 'en-US';
     perspective: 66rem;
     perspective-origin: 50% 44%;
     opacity: 0;
-    transition: opacity var(--dur-med) var(--ease-inout);
+    /* The iris: the night opens as a circle FROM the clicked sign (vars set
+       by the engine from the toggle's rect) and closes back into it. */
+    clip-path: circle(0px at var(--iris-x, 50%) var(--iris-y, 40%));
+    transition:
+      opacity var(--dur-med) var(--ease-inout),
+      clip-path var(--dur-med) var(--ease-out);
   }
 
   .spatial[hidden] {
@@ -189,6 +208,78 @@ const dateLocale = lang === 'ru' ? 'ru-RU' : 'en-US';
 
   .spatial.is-open {
     opacity: 1;
+    clip-path: circle(150% at var(--iris-x, 50%) var(--iris-y, 40%));
+  }
+
+  /* The mute thunder: one synchronous pulse of both star layers replaces
+     the sound the scene cannot have. Dolly: the whole scene settles from
+     1.07 like a camera pulling back. `scale` is an individual property, so
+     neither fights the engine's inline parallax transforms. */
+  .spatial.is-open .sp-stars {
+    animation: sp-thunder var(--dur-med) var(--ease-out) 1;
+  }
+
+  .spatial.is-open .sp-scene {
+    animation: sp-dolly var(--dur-large) var(--ease-out) 1;
+  }
+
+  @keyframes sp-thunder {
+    from {
+      scale: 1.05;
+    }
+    to {
+      scale: 1;
+    }
+  }
+
+  @keyframes sp-dolly {
+    from {
+      scale: 1.07;
+    }
+    to {
+      scale: 1;
+    }
+  }
+
+  /* ------------------------------------------------------------------ *
+   * NEBULAE — two slow gradient clouds on their own parallax depth:
+   * violet breath upper-left, a faint gilded dust lower-right.
+   * ------------------------------------------------------------------ */
+  .sp-nebulae {
+    position: absolute;
+    inset: -12%;
+    pointer-events: none;
+  }
+
+  .sp-nebula {
+    position: absolute;
+    aspect-ratio: 1;
+    border-radius: 50%;
+  }
+
+  .sp-nebula-1 {
+    width: 58vmax;
+    left: -8%;
+    top: -16%;
+    background: radial-gradient(circle, rgba(95, 46, 229, 0.13), transparent 65%);
+    animation: sp-nebula-drift 52s ease-in-out infinite alternate;
+  }
+
+  .sp-nebula-2 {
+    width: 46vmax;
+    right: -12%;
+    bottom: -18%;
+    background: radial-gradient(circle, rgba(212, 176, 106, 0.06), transparent 62%);
+    animation: sp-nebula-drift 63s ease-in-out infinite alternate-reverse;
+  }
+
+  @keyframes sp-nebula-drift {
+    from {
+      translate: 0 0;
+    }
+    to {
+      translate: 5% 4%;
+    }
   }
 
   /* ------------------------------------------------------------------ *
@@ -309,13 +400,6 @@ const dateLocale = lang === 'ru' ? 'ru-RU' : 'en-US';
     box-shadow: 0 0 12px 2px rgba(157, 123, 255, 0.5);
   }
 
-  .sp-orbit-1 {
-    width: 30rem;
-    height: 30rem;
-    margin: -15rem 0 0 -15rem;
-    animation: sp-orbit 70s linear infinite;
-  }
-
   .sp-orbit-2 {
     width: 44rem;
     height: 44rem;
@@ -339,6 +423,221 @@ const dateLocale = lang === 'ru' ? 'ru-RU' : 'en-US';
     to {
       transform: rotateX(72deg) rotateZ(360deg);
     }
+  }
+
+  /* ------------------------------------------------------------------ *
+   * THE ENGRAVED SERAPH (v3) — six wings of procedural hatching in flat
+   * SVG layers, stacked 14px apart inside the one CSS-3D scene. Hosts are
+   * empty points at the scene centre; spatial-engraving.js fills them on
+   * the first open. Everything here is pointer-events: none — the doors
+   * and cards stay clickable through the figure.
+   * ------------------------------------------------------------------ */
+  .sp-seraph,
+  .sp-ophan,
+  .sp-rays {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform-style: preserve-3d;
+    pointer-events: none;
+  }
+
+  /* The glory sits IN FRONT of the eye — the stroke layer that sells the
+     depth of everything behind it. */
+  .sp-rays {
+    transform: translateZ(40px);
+  }
+
+  .sp-seraph :global(.sp-half) {
+    position: absolute;
+    transform-style: preserve-3d;
+  }
+
+  /* The master wing points up-left; the right half is its mirror. */
+  .sp-seraph :global(.sp-half-r) {
+    transform: scaleX(-1);
+  }
+
+  .sp-seraph :global(.sp-wing) {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: calc(clamp(18rem, 46vmin, 30rem) * var(--wscale, 1));
+    aspect-ratio: 420 / 640;
+    transform-style: preserve-3d;
+    transform-origin: 94% 88%; /* the root, where the wing meets the eye */
+    translate: calc(var(--wx, 0px) - 94%) calc(var(--wy, 0px) - 88%) var(--wz, 0px);
+    rotate: var(--wrot, 0deg);
+    animation: sp-wing-breathe var(--breathe, 8.5s) ease-in-out var(--breathe-delay, 0s) infinite
+      alternate;
+  }
+
+  .sp-seraph :global(.sp-wing svg) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    transform: translateZ(calc(var(--l, 0) * 14px));
+  }
+
+  /* Ribs: thinner and fainter with stack depth — light eats the far
+     stroke. dashoffset 1→0 is the one-shot self-engraving entrance. */
+  .sp-seraph :global(.sp-wing svg > path),
+  .spatial :global(.sp-vignette svg path) {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: calc(1.7px - var(--l, 0) * 0.24px);
+    stroke-linecap: round;
+    opacity: calc(0.9 - var(--l, 0) * 0.15);
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset var(--dur-large) var(--ease-out);
+    transition-delay: calc(var(--d, 0) * var(--stagger) / 5);
+  }
+
+  .sp-seraph :global(svg > path.sp-gild),
+  .sp-ophan :global(svg > path.sp-gild) {
+    stroke: var(--gild);
+    opacity: 0.5;
+  }
+
+  .sp-seraph.is-drawn :global(svg > path),
+  .spatial :global(.sp-vignette.is-drawn svg path) {
+    stroke-dashoffset: 0;
+  }
+
+  @keyframes sp-wing-breathe {
+    from {
+      transform: rotate3d(0.2, 1, 0.12, -2deg);
+    }
+    to {
+      transform: rotate3d(0.2, 1, 0.12, 2.5deg);
+    }
+  }
+
+  /* The ophan: two engraved rims in perpendicular planes, turning like
+     clockwork — slower than any orbit; the wheel outranks the spheres. */
+  .sp-ophan :global(.sp-ring) {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform-style: preserve-3d;
+  }
+
+  .sp-ophan :global(.sp-ring-outer) {
+    animation: sp-ring-outer var(--spin, 140s) linear infinite;
+  }
+
+  .sp-ophan :global(.sp-ring-inner) {
+    animation: sp-ring-inner var(--spin, 90s) linear infinite;
+  }
+
+  .sp-ophan :global(.sp-ring-svg) {
+    position: absolute;
+    width: 32rem;
+    height: 32rem;
+    translate: -50% -50%;
+    overflow: visible;
+  }
+
+  .sp-ophan :global(.sp-ring-svg > path),
+  .sp-ophan :global(.sp-ring-svg > circle) {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1.1px;
+    opacity: 0.6;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset var(--dur-large) var(--ease-out);
+    transition-delay: calc(3 * var(--stagger) + var(--d, 0) * var(--stagger) / 4);
+  }
+
+  .sp-ophan :global(.sp-ring-svg > circle) {
+    stroke-width: 1.4px;
+    opacity: 0.5;
+  }
+
+  .sp-ophan :global(.sp-ring.is-drawn svg > path),
+  .sp-ophan :global(.sp-ring.is-drawn svg > circle) {
+    stroke-dashoffset: 0;
+  }
+
+  @keyframes sp-ring-outer {
+    from {
+      transform: rotateX(72deg) rotateZ(0deg);
+    }
+    to {
+      transform: rotateX(72deg) rotateZ(360deg);
+    }
+  }
+
+  @keyframes sp-ring-inner {
+    from {
+      transform: rotateX(72deg) rotateY(90deg) rotateZ(0deg);
+    }
+    to {
+      transform: rotateX(72deg) rotateY(90deg) rotateZ(-360deg);
+    }
+  }
+
+  /* The glory rays. */
+  .sp-rays :global(.sp-rays-svg) {
+    position: absolute;
+    width: 24rem;
+    height: 24rem;
+    translate: -50% -50%;
+    overflow: visible;
+    opacity: 0.22;
+  }
+
+  .sp-rays :global(.sp-rays-svg path) {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1px;
+    stroke-linecap: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset var(--dur-large) var(--ease-out);
+    transition-delay: calc(var(--d, 0) * var(--stagger) / 3);
+  }
+
+  .sp-rays.is-drawn :global(path) {
+    stroke-dashoffset: 0;
+  }
+
+  /* Eyelets on wings and rims: the sign's anatomy, engine-blinked. The
+     whites read as night through the chalk line — the scene's own logic. */
+  .sp-seraph :global(.mo-eye .mo-white),
+  .sp-ophan :global(.mo-eye .mo-white) {
+    fill: var(--paper);
+    stroke: var(--ink);
+    stroke-width: 1.1px;
+  }
+
+  .sp-seraph :global(.mo-eye .mo-pupil),
+  .sp-ophan :global(.mo-eye .mo-pupil) {
+    fill: var(--ink);
+  }
+
+  .sp-seraph :global(.mo-eye .mo-lid),
+  .sp-ophan :global(.mo-eye .mo-lid) {
+    fill: var(--ink);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* Weak devices / frame-guard verdict: the figure stands still. */
+  .spatial.sp-degraded .sp-seraph :global(.sp-wing) {
+    animation: none;
+  }
+
+  /* Departure: the engraving fades with the orbits. */
+  .spatial.is-leaving .sp-seraph,
+  .spatial.is-leaving .sp-ophan,
+  .spatial.is-leaving .sp-rays {
+    opacity: 0;
+    transition: opacity var(--dur-med) var(--ease-inout);
   }
 
   /* ------------------------------------------------------------------ *
@@ -432,8 +731,7 @@ const dateLocale = lang === 'ru' ? 'ru-RU' : 'en-US';
         calc(var(--ny, 0) * var(--spread-y) * var(--burst)),
         calc(var(--nz, 0) * 1px * var(--burst))
       )
-      rotateY(calc(var(--nry, 0) * 1deg * var(--burst)))
-      scale(calc(0.08 + 0.92 * var(--burst)));
+      rotateY(calc(var(--nry, 0) * 1deg * var(--burst))) scale(calc(0.08 + 0.92 * var(--burst)));
     transition:
       transform var(--dur-large) var(--ease-out),
       opacity var(--dur-med) var(--ease-out);
@@ -457,11 +755,7 @@ const dateLocale = lang === 'ru' ? 'ru-RU' : 'en-US';
   .spatial.is-leaving :global(.is-departing) {
     opacity: 1;
     transform: translate(-50%, -50%)
-      translate3d(
-        calc(var(--nx, 0) * var(--spread-x)),
-        calc(var(--ny, 0) * var(--spread-y)),
-        30rem
-      )
+      translate3d(calc(var(--nx, 0) * var(--spread-x)), calc(var(--ny, 0) * var(--spread-y)), 30rem)
       scale(1.1);
     transition: transform var(--dur-med) var(--ease-inout);
   }
@@ -485,8 +779,11 @@ const dateLocale = lang === 'ru' ? 'ru-RU' : 'en-US';
     outline: none;
   }
 
-  /* The drifting paper itself — visuals only, the anchor stays still. */
+  /* The drifting paper itself — visuals only, the anchor stays still.
+     Hover shadow lives on ::after and transitions OPACITY only: animating
+     box-shadow re-rasterises the layer every frame (v3 review fix). */
   .sp-float {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: var(--space-2);
@@ -497,18 +794,31 @@ const dateLocale = lang === 'ru' ? 'ru-RU' : 'en-US';
       0 4px 14px rgba(0, 0, 0, 0.35);
     transform: rotateZ(calc(var(--nrz, 0) * 1deg));
     animation: sp-float var(--float-dur, 9s) ease-in-out infinite alternate;
-    transition:
-      transform var(--dur-small) var(--ease-inout),
-      box-shadow var(--dur-small) var(--ease-inout);
+    transition: transform var(--dur-small) var(--ease-inout);
+  }
+
+  .sp-float::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow:
+      0 40px 90px rgba(0, 0, 0, 0.55),
+      0 0 0 2px var(--accent);
+    opacity: 0;
+    transition: opacity var(--dur-small) var(--ease-inout);
+    pointer-events: none;
   }
 
   .sp-page:hover .sp-float,
   .sp-page:focus-visible .sp-float {
     animation-play-state: paused;
     transform: rotateZ(0deg) translateZ(2rem);
-    box-shadow:
-      0 40px 90px rgba(0, 0, 0, 0.55),
-      0 0 0 2px var(--accent);
+  }
+
+  .sp-page:hover .sp-float::after,
+  .sp-page:focus-visible .sp-float::after {
+    opacity: 1;
   }
 
   @keyframes sp-float {
@@ -646,12 +956,33 @@ const dateLocale = lang === 'ru' ? 'ru-RU' : 'en-US';
     }
 
     .sp-orbit,
-    .sp-pages {
+    .sp-pages,
+    .sp-seraph,
+    .sp-ophan,
+    .sp-rays {
       display: none;
     }
 
     .sp-halo {
       display: none;
+    }
+
+    /* The flat vignette: the upper wing pair, one engraved sheet behind
+       the shelf eye — the image without the volume, or its cost. */
+    .spatial :global(.sp-vignette) {
+      position: absolute;
+      left: 50%;
+      top: calc(-1 * var(--space-8));
+      width: min(170vw, 42rem);
+      transform: translateX(-50%);
+      pointer-events: none;
+      opacity: 0.85;
+    }
+
+    .spatial :global(.sp-vignette svg) {
+      width: 100%;
+      height: auto;
+      overflow: visible;
     }
 
     .sp-eye {

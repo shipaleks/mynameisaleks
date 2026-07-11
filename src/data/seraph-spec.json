@@ -1,0 +1,32 @@
+{
+  "_comment": "Declarative master splines for the engraved seraph (docs/08 §4-bis, 3D mode v3). One wing is drawn — spine and edge cubic Béziers in the wing viewBox, root at 94%/88% — and the three pairs mirror, scale and rotate it. The generator (src/scripts/spatial-engraving.js) turns this into hatched line-art at runtime, inside the lazy spatial chunk. Art direction = editing these numbers and reloading /dev/engraving.",
+  "wing": {
+    "viewBox": "0 0 420 640",
+    "spine": [
+      [396, 560],
+      [300, 300],
+      [210, 150],
+      [60, 40]
+    ],
+    "edge": [
+      [396, 560],
+      [420, 330],
+      [330, 120],
+      [60, 40]
+    ],
+    "ribs": 42,
+    "sag": 26,
+    "eyes": [0.3, 0.55, 0.78]
+  },
+  "pairs": [
+    { "role": "upper", "scale": 1.02, "z": -150, "breathe": 8.5, "dx": -34, "dy": -42, "rot": 5 },
+    { "role": "mid", "scale": 1.38, "z": -260, "breathe": 9.5, "dx": -58, "dy": 12, "rot": -34 },
+    { "role": "lower", "scale": 0.78, "z": -200, "breathe": 7.5, "dx": -24, "dy": 84, "rot": -104 }
+  ],
+  "rays": { "count": 18, "r1": 96, "r2": 168, "z": 40 },
+  "ophan": {
+    "outer": { "r": 236, "rInner": 196, "ticks": 64, "eyes": 10, "spin": 140 },
+    "inner": { "r": 150, "rInner": 118, "ticks": 40, "eyes": 6, "spin": 90 }
+  },
+  "vignette": { "ribs": 16 }
+}

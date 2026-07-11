@@ -24,6 +24,7 @@ let camera = null;
 let toggle = null;
 let lastFocus = null;
 let built = false;
+let engravingRequested = false;
 let raf = 0;
 let closeTimer = 0;
 
@@ -103,8 +104,8 @@ function buildDecor() {
  * ------------------------------------------------------------------ */
 
 function tick() {
-  tiltX += (targetX - tiltX) * 0.07;
-  tiltY += (targetY - tiltY) * 0.07;
+  tiltX += (targetX - tiltX) * 0.12;
+  tiltY += (targetY - tiltY) * 0.12;
   camera.style.transform = `rotateX(${tiltX.toFixed(3)}deg) rotateY(${tiltY.toFixed(3)}deg)`;
   for (const layer of depthLayers) {
     const depth = Number(layer.dataset.depth) || 0;
@@ -156,6 +157,24 @@ export function openSpatial(overlayEl, toggleEl) {
   lastFocus = document.activeElement;
 
   buildDecor();
+
+  // The iris opens FROM the clicked sign: clip-path circle centred on it.
+  const rect = toggleEl?.getBoundingClientRect?.();
+  if (rect) {
+    overlay.style.setProperty('--iris-x', `${rect.left + rect.width / 2}px`);
+    overlay.style.setProperty('--iris-y', `${rect.top + rect.height / 2}px`);
+  }
+
+  // Second level of laziness: the engraving chunk arrives while the burst
+  // plays, never before it (docs/08 §4-bis v3).
+  if (!engravingRequested) {
+    engravingRequested = true;
+    requestAnimationFrame(() =>
+      import('./spatial-engraving.js')
+        .then((engraving) => engraving.mountEngraving(overlay))
+        .catch(() => {}),
+    );
+  }
 
   window.clearTimeout(closeTimer);
   overlay.hidden = false;
