@@ -1,6 +1,6 @@
 # Font licenses & provenance — shipulin.md
 
-All five families are licensed under the **SIL Open Font License, Version 1.1**
+All six families are licensed under the **SIL Open Font License, Version 1.1**
 (OFL-1.1) and ship with full Cyrillic coverage. The `.woff2` files in this
 directory are **modified versions** of the upstream fonts: subset to Latin-1 +
 Cyrillic + typographic punctuation and, for the variable fonts, clamped in axis
@@ -19,6 +19,8 @@ of this file.
 |---|---|---|---|---|
 | `cormorant.woff2` | Display (roman) | Cormorant | `wght 300–600` | see below |
 | `cormorant-italic.woff2` | Display (italic) | Cormorant | `wght 300–600` | see below |
+| `cormorant-sc-medium.woff2` | Small caps (500) | Cormorant SC | static Medium (500) | see below |
+| `cormorant-sc-semibold.woff2` | Small caps (600) | Cormorant SC | static SemiBold (600) | see below |
 | `literata.woff2` | Body (roman) | Literata | `wght 400–700`, `opsz` pinned 18 | see below |
 | `literata-italic.woff2` | Body (italic) | Literata | `wght 400–700`, `opsz` pinned 18 | see below |
 | `golos-text.woff2` | Sans (UI) | Golos Text | `wght 400–700` | see below |
@@ -35,6 +37,15 @@ of this file.
   - `Cormorant[wght].ttf`, `Cormorant-Italic[wght].ttf`
 - Original project: https://github.com/CatharsisFonts/Cormorant
 - OFL text: https://github.com/google/fonts/blob/main/ofl/cormorant/OFL.txt
+
+### Cormorant SC — Small caps
+- **Copyright 2015 the Cormorant Project Authors** (github.com/CatharsisFonts/Cormorant).
+- License: OFL-1.1.
+- Upstream (Google Fonts mirror, static TTFs):
+  - https://github.com/google/fonts/tree/main/ofl/cormorantsc
+  - `CormorantSC-Medium.ttf`, `CormorantSC-SemiBold.ttf`
+- Original project: https://github.com/CatharsisFonts/Cormorant
+- OFL text: https://github.com/google/fonts/blob/main/ofl/cormorantsc/OFL.txt
 
 ### Literata — Body
 - **Copyright 2017 The Literata Project Authors** (https://github.com/googlefonts/literata).

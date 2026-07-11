@@ -1,0 +1,77 @@
+---
+/**
+ * Marginalia — a margin note with the page-curve effect (docs/08, owner
+ * sketch 10.07.2026): the note sits in the right margin, set in small caps
+ * with a violet asterisk mark, and the "paper" bends slightly at the edge —
+ * perspective + rotateY + an edge shade, like a book page lifting. Hovering
+ * flattens the page. Reduced motion keeps the transition instant (tokens).
+ *
+ * Positioning is contextual: the component itself only floats right on wide
+ * screens (into the .essay gutter or past a cover column) and falls back to
+ * an inset block on narrow ones. MDX degradation for the .md export arrives
+ * with the sidenote pipeline (Phase 2 of docs/07).
+ *
+ * Props:
+ *   class — extra class for context-specific placement.
+ */
+const { class: className } = Astro.props;
+---
+
+<aside class:list={['marginalia', className]}>
+  <span class="marginalia-mark" aria-hidden="true">✳</span>
+  <span class="marginalia-body"><slot /></span>
+</aside>
+
+<style>
+  .marginalia {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    max-width: 15rem;
+    font-family: var(--font-smallcaps);
+    font-weight: 500;
+    font-size: var(--step--1);
+    line-height: 1.5;
+    color: var(--ink-soft);
+  }
+
+  .marginalia-mark {
+    flex: none;
+    color: var(--accent);
+    font-family: var(--font-sans);
+    font-size: var(--step-1);
+    line-height: 1;
+  }
+
+  /* The bending page: hinged on its left edge, curling away on the right,
+     with a soft shade deepening toward the curl. Hover flattens it. */
+  .marginalia-body {
+    position: relative;
+    transform: perspective(50rem) rotateY(-14deg);
+    transform-origin: 0 50%;
+    background-image: linear-gradient(to right, transparent 55%, var(--ink-faint) 130%);
+    border-radius: 2px;
+    transition: transform var(--dur-med) var(--ease-out);
+  }
+
+  .marginalia:hover .marginalia-body {
+    transform: perspective(50rem) rotateY(0deg);
+  }
+
+  /* Truly wide screens: float into the right margin. */
+  @media (min-width: 1280px) {
+    .marginalia {
+      float: right;
+      clear: right;
+      margin: 0 0 var(--space-6) var(--space-6);
+    }
+  }
+
+  /* Anything narrower: an inset aside between paragraphs. */
+  @media (max-width: 1279px) {
+    .marginalia {
+      max-width: 26rem;
+      margin: var(--space-6) 0 0;
+    }
+  }
+</style>

@@ -1,30 +1,31 @@
 ---
 /**
- * `/404` — one page for both locales, two lines (docs/05 §8). The engraving
- * fragment (a lost cupid / ruin) arrives with the art pipeline in Phase 2;
- * until then the dingbat cross stands watch. Pre-locale page, like the root
+ * `/404` — one page for both locales, two lines (docs/05 §8). The ꙮ mark
+ * stands watch (docs/08 §1.2): its pupils keep tracking the pointer — all
+ * seven eyes looked, the page is not here. Pre-locale page, like the root
  * picker: no header/footer chrome.
  */
 import '../styles/global.css';
-import ThemeInit from '../components/ThemeInit.astro';
-import Dingbat from '../components/Dingbat.astro';
+import MultiocularLogo from '../components/MultiocularLogo.astro';
 ---
 
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <ThemeInit />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="robots" content="noindex" />
-    <title>404 — shipulin.md</title>
+    <title>404 — seraphimodality</title>
   </head>
   <body>
     <main class="lost">
-      <p class="mark" aria-hidden="true"><Dingbat name="cross" size={16} /></p>
+      <p class="mark"><MultiocularLogo size={72} label="seraphimodality" /></p>
       <p class="code" aria-hidden="true">404</p>
-      <p class="line">Page not found. <a href="/en/">Home →</a></p>
-      <p class="line" lang="ru">Страница не найдена. <a href="/ru/">На главную →</a></p>
+      <p class="line">All seven eyes have looked — the page is not here. <a href="/en/">Home →</a></p>
+      <p class="line" lang="ru">
+        Все семь глаз искали — этой страницы нет. <a href="/ru/">На главную →</a>
+      </p>
     </main>
   </body>
 </html>
@@ -42,7 +43,7 @@ import Dingbat from '../components/Dingbat.astro';
   }
 
   .mark {
-    margin: 0;
+    margin: 0 0 var(--space-4);
     color: var(--ink-soft);
   }
 

@@ -22,7 +22,8 @@ import { t } from '../i18n/ui';
 // Props (plain JS frontmatter — checked by astro check):
 //   lang, title, description?, switcherUrls?, switcherSection?, mdUrl?, jsonLd?
 //     — forwarded to BaseLayout (ogType is fixed to 'article').
-//   rubric          — kicker label ("Blog" / "Essay" / "Experiment").
+//   rubric          — kicker label ("Writing" / "Essay" / "Lab").
+//   rubricHref?     — section URL; renders the kicker as a breadcrumb link.
 //   subtitle?       — Literata italic lead line.
 //   date            — Date; rendered as the dated museum label.
 //   readingMinutes? — number; rendered as "N min read".
@@ -32,6 +33,7 @@ const {
   title,
   subtitle,
   rubric,
+  rubricHref,
   date,
   readingMinutes,
   machine = false,
@@ -54,7 +56,16 @@ const displayDate = date
   <article class="essay">
     <header class="essay-header">
       <p class="essay-kicker">
-        {rubric && <Label as="span">{rubric}</Label>}
+        {
+          rubric &&
+            (rubricHref ? (
+              <a class="kicker-link" href={rubricHref}>
+                <Label as="span">{rubric}</Label>
+              </a>
+            ) : (
+              <Label as="span">{rubric}</Label>
+            ))
+        }
         {
           isoDate && (
             <Label as="time" datetime={isoDate}>
@@ -74,8 +85,14 @@ const displayDate = date
         {machine && <span class="badge">{t(lang, 'badge.machineTranslation')}</span>}
         {
           baseProps.mdUrl && (
-            <a class="md-link" href={baseProps.mdUrl}>
-              {t(lang, 'post.viewAsMarkdown')}
+            <a
+              class="md-link"
+              href={baseProps.mdUrl}
+              data-copy-md
+              data-copied-label={t(lang, 'post.copied')}
+              aria-live="polite"
+            >
+              {t(lang, 'post.copyMarkdown')}
             </a>
           )
         }
@@ -95,6 +112,36 @@ const displayDate = date
     </footer>
   </article>
 </BaseLayout>
+
+{/*
+  Copy-as-Markdown (docs/08 §7): progressive enhancement over the .md twin.
+  Inline micro-script (docs/03 §6 allows inline ≤ 1 KB, like the theme init);
+  no JS or any failure → the link simply opens the raw markdown.
+*/}
+<script is:inline>
+  (() => {
+    const link = document.querySelector('[data-copy-md]');
+    if (!link || !navigator.clipboard) return;
+    let restore = '';
+    link.addEventListener('click', async (event) => {
+      event.preventDefault();
+      try {
+        const response = await fetch(link.href);
+        if (!response.ok) throw new Error(String(response.status));
+        await navigator.clipboard.writeText(await response.text());
+        if (!restore) restore = link.textContent;
+        link.textContent = link.dataset.copiedLabel;
+        link.classList.add('is-copied');
+        setTimeout(() => {
+          link.textContent = restore;
+          link.classList.remove('is-copied');
+        }, 2000);
+      } catch {
+        location.href = link.href;
+      }
+    });
+  })();
+</script>
 
 <style>
   /*
@@ -160,6 +207,15 @@ const displayDate = date
     border-radius: var(--radius-card);
   }
 
+  .kicker-link {
+    text-decoration: none;
+  }
+
+  .kicker-link:hover :global(*),
+  .kicker-link:focus-visible :global(*) {
+    color: var(--accent);
+  }
+
   .md-link {
     font-family: var(--font-sans);
     font-size: var(--step--1);
@@ -171,6 +227,11 @@ const displayDate = date
 
   .md-link:hover {
     color: var(--accent);
+  }
+
+  /* Confirmation state — leaf is the annotation colour (docs/02 §2.1). */
+  .md-link.is-copied {
+    color: var(--leaf);
   }
 
   .essay-end {

@@ -54,6 +54,7 @@ const jsonLd = {
   title={entry.data.title}
   description={entry.data.description}
   rubric={`${t(lang, 'experiments.title')} · ${entry.data.status}`}
+  rubricHref={`/${lang}/experiments/`}
   date={entry.data.date}
   readingMinutes={readingMinutes(entry.body, lang)}
   machine={entry.data.translationStatus === 'machine'}

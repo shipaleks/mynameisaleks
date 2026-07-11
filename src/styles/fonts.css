@@ -10,6 +10,7 @@
  *
  * Variable ranges (see build-fonts.sh for rationale):
  *   Cormorant       wght 300–600 (roman + italic)
+ *   Cormorant SC    static Medium (500) + SemiBold (600), small caps
  *   Literata        wght 400–700, opsz PINNED to 18 (roman + italic)
  *   Golos Text      wght 400–700
  *   JetBrains Mono  wght 400–700
@@ -55,6 +56,24 @@
   ascent-override: 95.5153%;
   descent-override: 29.6676%;
   line-gap-override: 0%;
+}
+
+/* ------------------------------------------------------------------ *
+ * SMALLCAPS — Cormorant SC (small caps for lead paragraphs and labels)
+ * ------------------------------------------------------------------ */
+@font-face {
+  font-family: 'Cormorant SC';
+  src: url('/fonts/cormorant-sc-medium.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Cormorant SC';
+  src: url('/fonts/cormorant-sc-semibold.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
 }
 
 /* ------------------------------------------------------------------ *
@@ -131,6 +150,7 @@
  * ------------------------------------------------------------------ */
 :root {
   --font-display: 'Cormorant', 'Cormorant Fallback', 'Times New Roman', serif;
+  --font-smallcaps: 'Cormorant SC', 'Cormorant', 'Times New Roman', serif;
   --font-body: 'Literata', 'Literata Fallback', Georgia, serif;
   --font-sans: 'Golos Text', 'Golos Text Fallback', system-ui, -apple-system, Arial, sans-serif;
   --font-script: 'Marck Script', 'Segoe Script', cursive;

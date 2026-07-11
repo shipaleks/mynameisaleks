@@ -99,7 +99,7 @@ const LOCALE_LABEL: Record<Locale, string> = { en: 'EN', ru: 'RU' };
 export async function buildLlmsFull(locale: Locale, site: URL | undefined): Promise<string> {
   const entries = await localeEntries(locale);
   const header = [
-    `# shipulin.md — full content (${LOCALE_LABEL[locale]})`,
+    `# seraphimodality — full content (${LOCALE_LABEL[locale]})`,
     '',
     '> Every published page of this locale, newest first: YAML frontmatter + ' +
       'markdown body. Blocks are separated by an `<!-- page: URL -->` delimiter. ' +

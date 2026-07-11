@@ -21,6 +21,9 @@
 # Rationale for axis choices (see docs/02-design-system.md §1, docs/03 §6):
 #   - Cormorant (display): wght 300:600 — Light/Regular/Medium/SemiBold cover
 #     the "engraving" display range; Bold (700) is not used for display.
+#   - Cormorant SC (small caps): static Medium (500) + SemiBold (600) — chosen
+#     for small caps in lead paragraphs and labels; the two mid weights mirror
+#     the display range. Cormorant SC ships only as static weights (no axes).
 #   - Literata (body): opsz PINNED to 18, wght 400:700. Body text lives in a
 #     narrow 17-25px band where the opsz=18 reading instance is the designed
 #     value; pinning (vs keeping the 7-72 axis) roughly halves the file so a
@@ -73,6 +76,8 @@ mkdir -p "$DEST"
 echo "Downloading upstream variable TTFs..."
 fetch "$BASE/cormorant/Cormorant%5Bwght%5D.ttf"             "$TMP/Cormorant.ttf"
 fetch "$BASE/cormorant/Cormorant-Italic%5Bwght%5D.ttf"      "$TMP/Cormorant-Italic.ttf"
+fetch "$BASE/cormorantsc/CormorantSC-Medium.ttf"           "$TMP/CormorantSC-Medium.ttf"
+fetch "$BASE/cormorantsc/CormorantSC-SemiBold.ttf"         "$TMP/CormorantSC-SemiBold.ttf"
 fetch "$BASE/literata/Literata%5Bopsz%2Cwght%5D.ttf"         "$TMP/Literata.ttf"
 fetch "$BASE/literata/Literata-Italic%5Bopsz%2Cwght%5D.ttf"  "$TMP/Literata-Italic.ttf"
 fetch "$BASE/golostext/GolosText%5Bwght%5D.ttf"             "$TMP/GolosText.ttf"
@@ -82,6 +87,8 @@ fetch "$BASE/marckscript/MarckScript-Regular.ttf"           "$TMP/MarckScript-Re
 echo "Subsetting -> $DEST"
 build "$TMP/Cormorant.ttf"            "$DEST/cormorant.woff2"        wght=300:600
 build "$TMP/Cormorant-Italic.ttf"     "$DEST/cormorant-italic.woff2" wght=300:600
+build "$TMP/CormorantSC-Medium.ttf"   "$DEST/cormorant-sc-medium.woff2"
+build "$TMP/CormorantSC-SemiBold.ttf" "$DEST/cormorant-sc-semibold.woff2"
 build "$TMP/Literata.ttf"            "$DEST/literata.woff2"         wght=400:700 opsz=18
 build "$TMP/Literata-Italic.ttf"     "$DEST/literata-italic.woff2"  wght=400:700 opsz=18
 build "$TMP/GolosText.ttf"           "$DEST/golos-text.woff2"       wght=400:700

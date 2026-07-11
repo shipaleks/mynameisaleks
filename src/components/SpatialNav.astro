@@ -1,0 +1,699 @@
+---
+/**
+ * SpatialNav — the celestial navigation overlay (docs/08 §4, v2 after the
+ * owner review of 10.07.2026: "make it insane").
+ *
+ * The portal opens by clicking the masthead eye. The site becomes a night
+ * sky — ALWAYS dark, whatever the page theme: the giant ꙮ in the centre
+ * (eyes tracking, a gilded halo breathing behind it), three slowly turning
+ * celestial spheres around it, two parallax layers of stars, and the blog
+ * "exploded into book pages": light leaves burst out of the eye — the big
+ * ones are the section doors, the small ones the freshest texts, the rest
+ * loose decor leaves adrift. Content panels are server-rendered anchors
+ * with data-theme="light" (paper pages in the dark); decor is built by the
+ * engine on first open. Click a page → it flies into the camera → travel.
+ * Esc, the eye, or empty space → back to flat.
+ *
+ * Engine: src/scripts/spatial-nav.js, dynamic-imported on first click.
+ * Reduced motion: everything static, instant open/close.
+ */
+import MultiocularLogo from './MultiocularLogo.astro';
+import { isLocale } from '../i18n/config';
+import { t } from '../i18n/ui';
+import { getEntryUrl, getPublishedEntries } from '../lib/content';
+
+const { lang } = Astro.props;
+if (!isLocale(lang)) throw new Error(`SpatialNav: unknown locale "${lang}"`);
+
+// The doors — same order as the side menu (About / Blog / Experiments).
+// Scattered like blown pages: uneven heights, depths and turns.
+const doors = [
+  {
+    href: `/${lang}/about/`,
+    title: t(lang, 'nav.about'),
+    desc: t(lang, 'home.doorAbout'),
+    pos: '--nx: -1.08; --ny: -0.52; --nz: -90; --nry: 20; --d: 1',
+    tilt: -4,
+  },
+  {
+    href: `/${lang}/blog/`,
+    title: t(lang, 'nav.blog'),
+    desc: t(lang, 'home.doorBlog'),
+    pos: '--nx: 0.02; --ny: -1.02; --nz: -170; --nry: -3; --d: 2',
+    tilt: 2,
+  },
+  {
+    href: `/${lang}/experiments/`,
+    title: t(lang, 'nav.experiments'),
+    desc: t(lang, 'home.doorExperiments'),
+    pos: '--nx: 1.08; --ny: -0.48; --nz: -80; --nry: -18; --d: 3',
+    tilt: 3,
+  },
+];
+
+// The lower flock — the freshest texts of this locale.
+const [posts, essays] = await Promise.all([
+  getPublishedEntries('blog', lang),
+  getPublishedEntries('essays', lang),
+]);
+const latest = [...posts, ...essays]
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
+  .slice(0, 4);
+const cardOffsets = latest.map((_, i) => (i - (latest.length - 1) / 2) * 0.92);
+const cardDepths = latest.map((_, i) => -260 + (i % 2) * 70);
+const dateLocale = lang === 'ru' ? 'ru-RU' : 'en-US';
+---
+
+<div
+  class="spatial"
+  data-spatial
+  data-theme="dark"
+  role="dialog"
+  aria-modal="true"
+  aria-label={t(lang, 'spatial.toggle')}
+  hidden
+>
+  <div class="sp-stars" data-depth="10" data-spatial-stars aria-hidden="true"></div>
+  <div class="sp-stars sp-stars-near" data-depth="22" data-spatial-stars aria-hidden="true"></div>
+  <div class="sp-flash" data-spatial-flash aria-hidden="true"></div>
+
+  <div class="spatial-camera" data-spatial-camera>
+    <div class="sp-scene">
+      <div class="sp-orbit sp-orbit-1" aria-hidden="true"></div>
+      <div class="sp-orbit sp-orbit-2" aria-hidden="true"></div>
+      <div class="sp-orbit sp-orbit-3" aria-hidden="true"></div>
+
+      <div class="sp-halo" aria-hidden="true"></div>
+
+      <button class="sp-eye" type="button" data-spatial-close aria-label={t(lang, 'spatial.close')}>
+        <MultiocularLogo size={260} />
+      </button>
+
+      <div class="sp-pages" data-spatial-pages aria-hidden="true"></div>
+
+      {
+        doors.map((door) => (
+          <div class="sp-slot" style={door.pos}>
+            <a
+              class="sp-page sp-door"
+              href={door.href}
+              data-spatial-panel
+              data-theme="light"
+              style={`--nrz: ${door.tilt}`}
+            >
+              {/* The float layer drifts; the anchor itself stays a still,
+                  clickable target (real pointers and test drivers alike). */}
+              <span class="sp-float">
+                <span class="sp-door-title">{door.title}</span>
+                <span class="sp-door-desc">{door.desc}</span>
+              </span>
+            </a>
+          </div>
+        ))
+      }
+
+      {
+        latest.map((entry, i) => (
+          <div
+            class="sp-slot"
+            style={`--nx: ${cardOffsets[i]}; --ny: 1.02; --nz: ${cardDepths[i]}; --nry: ${cardOffsets[i] * -9}; --d: ${i + 4}`}
+          >
+            <a
+              class="sp-page sp-card"
+              href={getEntryUrl(entry)}
+              data-spatial-panel
+              data-theme="light"
+              style={`--nrz: ${(i % 2 === 0 ? -1 : 1) * (2 + i)}`}
+            >
+              <span class="sp-float">
+                <span class="sp-card-date">
+                  {entry.data.date.toLocaleDateString(dateLocale, {
+                    month: 'short',
+                    year: 'numeric',
+                  })}
+                </span>
+                <span class="sp-card-title">{entry.data.title}</span>
+              </span>
+            </a>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+
+  <p class="spatial-hint" aria-hidden="true">{t(lang, 'spatial.hint')}</p>
+</div>
+
+<script>
+  // The portal gate: intercept the masthead eye (a plain link home without
+  // JS) and load the engine only on the first click (docs/08 §4).
+  const overlay = document.querySelector('[data-spatial]');
+  if (overlay instanceof HTMLElement) {
+    document.querySelectorAll('[data-spatial-open]').forEach((toggle) => {
+      toggle.addEventListener('click', async (event) => {
+        event.preventDefault();
+        const { openSpatial } = await import('../scripts/spatial-nav.js');
+        openSpatial(overlay, toggle);
+      });
+    });
+  }
+</script>
+
+<style>
+  /* ------------------------------------------------------------------ *
+   * THE NIGHT — always dark, violet-deep, vignetted.
+   * The [hidden] rule is load-bearing: display:grid would otherwise beat
+   * the UA's [hidden] and the invisible overlay would eat every click.
+   * ------------------------------------------------------------------ */
+  .spatial {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    background:
+      radial-gradient(90% 70% at 50% 44%, rgba(95, 46, 229, 0.14), transparent 60%),
+      radial-gradient(130% 100% at 50% 30%, #241d38 0%, #16131f 48%, #0c0a12 100%);
+    color: var(--ink);
+    perspective: 66rem;
+    perspective-origin: 50% 44%;
+    opacity: 0;
+    transition: opacity var(--dur-med) var(--ease-inout);
+  }
+
+  .spatial[hidden] {
+    display: none !important;
+  }
+
+  .spatial.is-open {
+    opacity: 1;
+  }
+
+  /* ------------------------------------------------------------------ *
+   * STARS — two depth layers; the engine scatters the sparks.
+   * ------------------------------------------------------------------ */
+  .sp-stars {
+    position: absolute;
+    inset: -6%;
+    pointer-events: none;
+  }
+
+  .sp-stars :global(.sp-star) {
+    position: absolute;
+    border-radius: 50%;
+    background-color: rgba(233, 229, 217, 0.8);
+    animation: sp-twinkle var(--tw-dur, 2.2s) ease-in-out var(--tw-delay, 0s) infinite alternate;
+  }
+
+  .sp-stars-near :global(.sp-star) {
+    background-color: rgba(212, 176, 106, 0.7); /* near dust catches the gild */
+  }
+
+  @keyframes sp-twinkle {
+    from {
+      opacity: 0.15;
+    }
+    to {
+      opacity: 0.9;
+    }
+  }
+
+  /* The opening flash out of the eye. */
+  .sp-flash {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(
+      42% 42% at 50% 46%,
+      rgba(233, 229, 217, 0.85),
+      rgba(157, 123, 255, 0.25) 45%,
+      transparent 70%
+    );
+  }
+
+  .sp-flash.is-on {
+    animation: sp-flash 0.7s var(--ease-out) 1;
+  }
+
+  @keyframes sp-flash {
+    0% {
+      opacity: 0;
+      transform: scale(0.25);
+    }
+    28% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: scale(1.5);
+    }
+  }
+
+  /* ------------------------------------------------------------------ *
+   * CAMERA + SCENE
+   * ------------------------------------------------------------------ */
+  .spatial-camera {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    place-items: center;
+    transform-style: preserve-3d;
+    will-change: transform;
+  }
+
+  .sp-scene {
+    position: relative;
+    transform-style: preserve-3d;
+    width: min(96vw, 68rem);
+    height: min(86vh, 44rem);
+    --spread-x: clamp(10rem, 26vw, 23rem);
+    --spread-y: clamp(8rem, 24vh, 13rem);
+  }
+
+  /* ------------------------------------------------------------------ *
+   * CELESTIAL SPHERES — three reclined rings turning at different speeds,
+   * each carrying two satellite sparks. Ptolemaic clockwork for a seraph.
+   * ------------------------------------------------------------------ */
+  .sp-orbit {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    border: 1px solid rgba(233, 229, 217, 0.14);
+    border-radius: 50%;
+    transform-style: preserve-3d;
+  }
+
+  .sp-orbit::before,
+  .sp-orbit::after {
+    content: '';
+    position: absolute;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background-color: var(--gild);
+    box-shadow: 0 0 12px 2px rgba(212, 176, 106, 0.55);
+  }
+
+  .sp-orbit::before {
+    top: -3px;
+    left: 50%;
+  }
+
+  .sp-orbit::after {
+    bottom: -3px;
+    left: 18%;
+    background-color: var(--accent);
+    box-shadow: 0 0 12px 2px rgba(157, 123, 255, 0.5);
+  }
+
+  .sp-orbit-1 {
+    width: 30rem;
+    height: 30rem;
+    margin: -15rem 0 0 -15rem;
+    animation: sp-orbit 70s linear infinite;
+  }
+
+  .sp-orbit-2 {
+    width: 44rem;
+    height: 44rem;
+    margin: -22rem 0 0 -22rem;
+    border-color: rgba(233, 229, 217, 0.09);
+    animation: sp-orbit 110s linear infinite reverse;
+  }
+
+  .sp-orbit-3 {
+    width: 58rem;
+    height: 58rem;
+    margin: -29rem 0 0 -29rem;
+    border-color: rgba(233, 229, 217, 0.06);
+    animation: sp-orbit 160s linear infinite;
+  }
+
+  @keyframes sp-orbit {
+    from {
+      transform: rotateX(72deg) rotateZ(0deg);
+    }
+    to {
+      transform: rotateX(72deg) rotateZ(360deg);
+    }
+  }
+
+  /* ------------------------------------------------------------------ *
+   * THE EYE — the seraph itself, with a breathing gilded halo.
+   * ------------------------------------------------------------------ */
+  .sp-halo {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: clamp(13rem, 36vmin, 21rem);
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    border: 1px solid rgba(212, 176, 106, 0.5);
+    border-radius: 50%;
+    box-shadow:
+      0 0 40px rgba(212, 176, 106, 0.18),
+      inset 0 0 60px rgba(212, 176, 106, 0.1);
+    animation: sp-halo 6.5s ease-in-out infinite alternate;
+    pointer-events: none;
+  }
+
+  @keyframes sp-halo {
+    from {
+      transform: translate(-50%, -50%) scale(0.99);
+      opacity: 0.75;
+    }
+    to {
+      transform: translate(-50%, -50%) scale(1.05);
+      opacity: 1;
+    }
+  }
+
+  .sp-eye {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--ink);
+    cursor: pointer;
+    border-radius: 50%;
+    transition: transform var(--dur-med) var(--ease-spring);
+  }
+
+  .sp-eye :global(.mo-logo) {
+    width: clamp(9rem, 28vmin, 16rem);
+    height: auto;
+    filter: drop-shadow(0 0 34px rgba(233, 229, 217, 0.14));
+  }
+
+  .sp-eye:hover {
+    transform: translate(-50%, -50%) scale(1.04);
+  }
+
+  .sp-eye:focus-visible {
+    outline: var(--hairline) solid var(--accent);
+    outline-offset: 10px;
+  }
+
+  /* Entrance: the eye grows out of the flash. */
+  .spatial:not(.is-open) .sp-eye {
+    transform: translate(-50%, -50%) scale(0.2);
+    opacity: 0;
+  }
+
+  .spatial.is-open .sp-eye {
+    opacity: 1;
+    transition:
+      transform var(--dur-large) var(--ease-spring),
+      opacity var(--dur-med) var(--ease-out);
+  }
+
+  /* ------------------------------------------------------------------ *
+   * SLOTS — one positioning formula for every flying thing. --burst folds
+   * everything into the eye when closed; opening interpolates the whole
+   * transform, so pages ERUPT from the centre in a cascade.
+   * ------------------------------------------------------------------ */
+  .sp-slot,
+  .sp-pages :global(.sp-slot) {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform-style: preserve-3d;
+    --burst: 0;
+    opacity: 0;
+    transform: translate(-50%, -50%)
+      translate3d(
+        calc(var(--nx, 0) * var(--spread-x) * var(--burst)),
+        calc(var(--ny, 0) * var(--spread-y) * var(--burst)),
+        calc(var(--nz, 0) * 1px * var(--burst))
+      )
+      rotateY(calc(var(--nry, 0) * 1deg * var(--burst)))
+      scale(calc(0.08 + 0.92 * var(--burst)));
+    transition:
+      transform var(--dur-large) var(--ease-out),
+      opacity var(--dur-med) var(--ease-out);
+    transition-delay: calc(var(--d, 0) * var(--stagger));
+  }
+
+  .spatial.is-open .sp-slot,
+  .spatial.is-open .sp-pages :global(.sp-slot) {
+    --burst: 1;
+    opacity: 1;
+  }
+
+  /* Departure — the chosen page flies into the camera, the rest dissolve. */
+  .spatial.is-leaving .sp-slot,
+  .spatial.is-leaving .sp-pages :global(.sp-slot) {
+    opacity: 0;
+    transition-delay: 0ms;
+  }
+
+  /* Fly toward the camera FROM the page's own position. */
+  .spatial.is-leaving :global(.is-departing) {
+    opacity: 1;
+    transform: translate(-50%, -50%)
+      translate3d(
+        calc(var(--nx, 0) * var(--spread-x)),
+        calc(var(--ny, 0) * var(--spread-y)),
+        30rem
+      )
+      scale(1.1);
+    transition: transform var(--dur-med) var(--ease-inout);
+  }
+
+  .spatial.is-leaving .sp-eye,
+  .spatial.is-leaving .sp-halo,
+  .spatial.is-leaving .sp-orbit {
+    opacity: 0;
+    transition: opacity var(--dur-med) var(--ease-inout);
+  }
+
+  /* ------------------------------------------------------------------ *
+   * PAGES — light paper leaves in the night (local data-theme="light").
+   * The inner element floats so the position math stays untouched.
+   * ------------------------------------------------------------------ */
+  .sp-page {
+    display: block;
+    color: var(--ink);
+    text-decoration: none;
+    border-radius: var(--radius-inner);
+    outline: none;
+  }
+
+  /* The drifting paper itself — visuals only, the anchor stays still. */
+  .sp-float {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    background-color: var(--paper-raised);
+    border-radius: var(--radius-inner);
+    box-shadow:
+      0 30px 70px rgba(0, 0, 0, 0.5),
+      0 4px 14px rgba(0, 0, 0, 0.35);
+    transform: rotateZ(calc(var(--nrz, 0) * 1deg));
+    animation: sp-float var(--float-dur, 9s) ease-in-out infinite alternate;
+    transition:
+      transform var(--dur-small) var(--ease-inout),
+      box-shadow var(--dur-small) var(--ease-inout);
+  }
+
+  .sp-page:hover .sp-float,
+  .sp-page:focus-visible .sp-float {
+    animation-play-state: paused;
+    transform: rotateZ(0deg) translateZ(2rem);
+    box-shadow:
+      0 40px 90px rgba(0, 0, 0, 0.55),
+      0 0 0 2px var(--accent);
+  }
+
+  @keyframes sp-float {
+    from {
+      translate: 0 -5px;
+    }
+    to {
+      translate: 0 6px;
+    }
+  }
+
+  .sp-door {
+    width: clamp(13rem, 27vw, 17rem);
+  }
+
+  .sp-door .sp-float {
+    padding: var(--space-6) var(--space-6) var(--space-8);
+  }
+
+  .sp-door-title {
+    font-family: var(--font-smallcaps);
+    font-weight: 600;
+    font-size: var(--step-2);
+    line-height: var(--leading-heading);
+  }
+
+  .sp-door-desc {
+    font-family: var(--font-body);
+    font-size: var(--step--1);
+    line-height: 1.45;
+    color: var(--ink-soft);
+  }
+
+  .sp-card {
+    width: clamp(10rem, 21vw, 13rem);
+  }
+
+  .sp-card .sp-float {
+    padding: var(--space-4);
+  }
+
+  .sp-card-date {
+    font-family: var(--font-smallcaps);
+    font-weight: 500;
+    font-size: var(--step--1);
+    letter-spacing: var(--tracking-label);
+    color: var(--ink-soft);
+  }
+
+  .sp-card-title {
+    font-family: var(--font-body);
+    font-size: var(--step-0);
+    line-height: var(--leading-heading);
+  }
+
+  /* Loose decor leaves — ruled paper scraps built by the engine. */
+  .sp-pages {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    pointer-events: none;
+  }
+
+  .sp-pages :global(.sp-leaf) {
+    width: var(--w, 60px);
+    aspect-ratio: 3 / 4.2;
+    background-color: #f6f2e7;
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0 7px,
+      rgba(29, 26, 46, 0.16) 7px 8px
+    );
+    background-size: 68% calc(100% - 30px);
+    background-position: 16% 22px;
+    background-repeat: no-repeat;
+    border-radius: 3px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    transform: rotateZ(calc(var(--nrz, 0) * 1deg));
+    animation: sp-float var(--float-dur, 9s) ease-in-out infinite alternate;
+  }
+
+  .sp-pages :global(.sp-leaf)::before {
+    content: '';
+    position: absolute;
+    top: 9px;
+    left: 16%;
+    width: 42%;
+    height: 5px;
+    background-color: rgba(29, 26, 46, 0.32);
+  }
+
+  /* ------------------------------------------------------------------ *
+   * HINT
+   * ------------------------------------------------------------------ */
+  .spatial-hint {
+    position: absolute;
+    bottom: var(--space-6);
+    left: 50%;
+    transform: translateX(-50%);
+    margin: 0;
+    font-family: var(--font-smallcaps);
+    font-weight: 500;
+    font-size: var(--step--1);
+    letter-spacing: var(--tracking-label);
+    color: var(--ink-soft);
+  }
+
+  /* ------------------------------------------------------------------ *
+   * NARROW SCREENS — a vertical night shelf: no tilt, scrollable column.
+   * ------------------------------------------------------------------ */
+  @media (max-width: 640px) {
+    .spatial {
+      display: block;
+      overflow-y: auto;
+      perspective: 44rem;
+    }
+
+    .spatial-camera {
+      display: block;
+      width: auto;
+      height: auto;
+      min-height: 100%;
+      padding: var(--space-16) var(--space-6) var(--space-24);
+    }
+
+    .sp-scene {
+      width: 100%;
+      height: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-4);
+      transform: rotateX(3deg);
+      transform-origin: 50% 0;
+    }
+
+    .sp-orbit,
+    .sp-pages {
+      display: none;
+    }
+
+    .sp-halo {
+      display: none;
+    }
+
+    .sp-eye {
+      position: static;
+      transform: none;
+      margin-bottom: var(--space-4);
+    }
+
+    .spatial:not(.is-open) .sp-eye {
+      transform: scale(0.4);
+    }
+
+    .spatial.is-open .sp-eye {
+      transform: none;
+    }
+
+    .sp-slot {
+      position: static;
+      transform: none;
+      transition: opacity var(--dur-med) var(--ease-out);
+      transition-delay: calc(var(--d, 0) * var(--stagger));
+      width: 100%;
+    }
+
+    .spatial.is-leaving :global(.is-departing) {
+      transform: none;
+    }
+
+    .sp-door,
+    .sp-card {
+      width: 100%;
+    }
+
+    .spatial-hint {
+      display: none;
+    }
+  }
+
+  /* Reduced motion: the night stands still (covers engine-built decor too). */
+  @media (prefers-reduced-motion: reduce) {
+    .spatial,
+    .spatial :global(*) {
+      animation: none !important;
+    }
+  }
+</style>

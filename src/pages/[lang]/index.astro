@@ -1,22 +1,22 @@
 ---
 /**
- * `/{lang}/` — the home, version 1 (docs/05 §1, roadmap T1.7).
+ * `/{lang}/` — the home, version 3 (docs/08 §3, owner sketch 10.07.2026).
  *
- * Typographic hero WITHOUT the engraving collage and GSAP (those are T2.5):
- * COV-1 line mask-reveal, COV-2 script word last, COV-6 section ordinals,
- * COV-7 section reveals, COV-8 card cascades, NAV-1/NAV-3 via CoverLayout,
- * CARD-1…3 on the entry cards. Zero third-party JS; the reveal chunk is the
- * only script beyond the theme init.
+ * The masthead (sign + wordmark) comes from BaseLayout; the page itself is a
+ * centered column: the owner's name in display italic, the museum label, the
+ * positioning lead set in small caps with a bending marginalia note off the
+ * right edge, then the three doors — white adjoining cards (About / Blog /
+ * Experiments, same order as the side menu) — and the two content sections.
  *
- * The hero honours the docs/04 §5 LCP rule: its own data-reveal variant
- * ("hero") uses a mask (overflow clip + translate), NOT container opacity.
+ * Reveal machinery is CoverLayout's (COV-7/8); the hero keeps its mask
+ * variant. Zero third-party JS.
  */
 import CoverLayout from '../../layouts/CoverLayout.astro';
 import EntryCard from '../../components/EntryCard.astro';
 import Label from '../../components/Label.astro';
 import Ordinal from '../../components/Ordinal.astro';
 import ArrowLink from '../../components/ArrowLink.astro';
-import Hairline from '../../components/Hairline.astro';
+import Marginalia from '../../components/Marginalia.astro';
 import { authorName, isLocale, locales } from '../../i18n/config';
 import { t } from '../../i18n/ui';
 import { getEntryUrl, getPublishedEntries } from '../../lib/content';
@@ -41,12 +41,7 @@ const writing = [...posts, ...essays]
   .slice(0, 3);
 const lab = experiments.sort((a, b) => b.data.date.getTime() - a.data.date.getTime()).slice(0, 3);
 
-// The personal aside next to the name — "in life, just Lyosha" (COV-2 script).
-const scriptWord = lang === 'ru' ? 'Лёша' : 'Lyosha';
-
 // Intro — the short positioning (docs/05 §1.2; source: about-content §2).
-// Each locale written as an original. Drafts of the owner's voice: the page
-// copy below is short enough to review at the preview stage.
 const intro =
   lang === 'ru'
     ? 'Я уверен, что ИИ изменит мир глубже, чем мы привыкли думать, — и что LLM здесь не последняя глава. Я изучаю не только то, как люди пользуются ИИ, но и то, как ИИ встречается с людьми и миром вокруг. Следующий рубеж — взаимодействие, которое работает в обе стороны.'
@@ -61,10 +56,21 @@ const STATUS_LABEL = {
   archived: 'archived',
 };
 
+// The three doors — same labels and order as the side menu (docs/08 §3).
+const doors = [
+  { href: `/${lang}/about/`, title: t(lang, 'nav.about'), desc: t(lang, 'home.doorAbout') },
+  { href: `/${lang}/blog/`, title: t(lang, 'nav.blog'), desc: t(lang, 'home.doorBlog') },
+  {
+    href: `/${lang}/experiments/`,
+    title: t(lang, 'nav.experiments'),
+    desc: t(lang, 'home.doorExperiments'),
+  },
+];
+
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
-  name: 'shipulin.md',
+  name: 'seraphimodality',
   url: 'https://shipulin.md/',
   inLanguage: lang,
   author: { '@type': 'Person', name: 'Aleksei Shipulin', url: 'https://shipulin.md/en/about/' },
@@ -78,39 +84,51 @@ const jsonLd = {
   switcherUrls={homeUrls}
   jsonLd={jsonLd}
 >
-  {/* HERO — COV-1 mask reveal, COV-2 script word last. */}
-  <section class="hero" data-reveal="hero">
+  {/* HERO — the italic name over the label; compact, the masthead already
+      carries the sign (COV-1 mask reveal kept for the lines). */}
+  <section class="hero home-col" data-reveal="hero">
     <h1 class="hero-name">
       <span class="hero-line"><span class="hero-line-inner">{authorName[lang]}</span></span>
     </h1>
-    <p class="hero-script" aria-hidden="true">{scriptWord}</p>
     <p class="hero-label">
       <span class="hero-line"
         ><span class="hero-line-inner hero-line-late">{t(lang, 'home.heroLabel')}</span></span
       >
     </p>
-    <a class="hero-scroll" href="#intro" aria-label={t(lang, 'home.scrollHint')}>
-      <svg
-        width="14"
-        height="28"
-        viewBox="0 0 14 28"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        aria-hidden="true"
-      >
-        <path d="M7 1v25" />
-        <path d="m2 21.5 5 5 5-5" />
-      </svg>
-    </a>
   </section>
 
-  {/* INTRO — docs/05 §1.2. */}
-  <section class="cover-section intro" id="intro" data-reveal="">
-    <p class="intro-text">{intro}</p>
+  {/* INTRO — small caps lead + the bending marginalia off the right edge. */}
+  <section class="intro home-col" id="intro">
+    <p class="intro-text" data-reveal="">{intro}</p>
+    <Marginalia class="home-note">{t(lang, 'home.marginalia')}</Marginalia>
   </section>
+
+  {/* DOORS — white adjoining cards (docs/02 §3.5 v2). */}
+  <nav class="doors" aria-label={t(lang, 'nav.primary')} data-reveal="stagger">
+    {
+      doors.map((door) => (
+        <a class="door" href={door.href}>
+          <span class="door-title">{door.title}</span>
+          <span class="door-desc">{door.desc}</span>
+          <span class="door-arrow" aria-hidden="true">
+            <svg
+              width="28"
+              height="10"
+              viewBox="0 0 28 10"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M0 5h26" />
+              <path d="m22 1 4 4-4 4" />
+            </svg>
+          </span>
+        </a>
+      ))
+    }
+  </nav>
 
   {/* WRITING — docs/05 §1.3, cards CARD-1…3, cascade COV-8. */}
   {
@@ -168,53 +186,40 @@ const jsonLd = {
       </section>
     )
   }
-
-  {/* ABOUT teaser — docs/05 §1.5. */}
-  <section class="cover-section about-teaser" data-reveal="">
-    <Hairline dingbat="asterisk" />
-    <p class="teaser-text">{t(lang, 'home.aboutTeaser')}</p>
-    <ArrowLink href={`/${lang}/about/`}>{t(lang, 'home.aboutLink')}</ArrowLink>
-  </section>
 </CoverLayout>
 
 <style>
   /* ------------------------------------------------------------------ *
-   * HERO
+   * The centered column all reading content aligns to.
+   * ------------------------------------------------------------------ */
+  .home-col {
+    max-width: 44rem;
+    margin-inline: auto;
+  }
+
+  /* ------------------------------------------------------------------ *
+   * HERO — italic display name, then the museum label.
    * ------------------------------------------------------------------ */
   .hero {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    min-height: calc(100vh - 6rem);
-    padding-block: var(--space-16);
+    padding-block: var(--space-12) var(--space-8);
   }
 
   .hero-name {
     margin: 0;
     font-family: var(--font-display);
-    font-weight: 300;
-    font-size: var(--step-5);
+    font-style: italic;
+    font-weight: 500;
+    font-size: var(--step-4);
     line-height: var(--leading-tight);
-    letter-spacing: -0.01em;
-  }
-
-  /* COV-2 — the personal aside, script, appears last with a settle from -2°. */
-  .hero-script {
-    margin: var(--space-2) 0 0;
-    font-family: var(--font-script);
-    font-size: var(--step-2);
-    color: var(--accent);
-    transform: rotate(-2deg);
-    transform-origin: left bottom;
+    letter-spacing: 0.01em;
   }
 
   .hero-label {
-    margin: var(--space-6) 0 0;
-    font-family: var(--font-sans);
+    margin: var(--space-4) 0 0;
+    font-family: var(--font-smallcaps);
+    font-weight: 500;
     font-size: var(--step--1);
     letter-spacing: var(--tracking-label);
-    text-transform: uppercase;
     color: var(--ink-soft);
   }
 
@@ -238,61 +243,127 @@ const jsonLd = {
   }
 
   :global(:root.js) .hero .hero-line-late {
-    transition-delay: calc(3 * var(--stagger));
+    transition-delay: calc(2 * var(--stagger));
   }
 
-  :global(:root.js) .hero .hero-script {
-    opacity: 0;
-    transform: rotate(-4deg) translateY(6px);
+  /* ------------------------------------------------------------------ *
+   * INTRO — small caps lead + marginalia off the right edge.
+   * ------------------------------------------------------------------ */
+  .intro {
+    position: relative;
+    padding-block: var(--space-8) var(--space-12);
+  }
+
+  .intro-text {
+    max-width: 36rem;
+    margin: 0;
+    font-family: var(--font-smallcaps);
+    font-weight: 500;
+    font-size: var(--step-0);
+    line-height: 1.65;
+    color: var(--ink);
+  }
+
+  /* Wide screens: the note hangs past the column, book-margin style. */
+  @media (min-width: 1280px) {
+    .intro :global(.home-note) {
+      position: absolute;
+      left: calc(50% + 20rem);
+      top: var(--space-8);
+      max-width: 13rem;
+      float: none;
+      margin: 0;
+    }
+  }
+
+  /* ------------------------------------------------------------------ *
+   * DOORS — white adjoining cards: big outer radii, tight inner seams.
+   * ------------------------------------------------------------------ */
+  .doors {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-2);
+    max-width: 60rem;
+    margin-inline: auto;
+    padding-block: var(--space-8);
+  }
+
+  .door {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-8);
+    border-radius: var(--radius-inner);
+    background-color: var(--paper-raised);
+    text-decoration: none;
     transition:
-      opacity var(--dur-med) var(--ease-out),
-      transform var(--dur-med) var(--ease-out);
-    transition-delay: calc(var(--dur-large) - var(--stagger));
+      transform var(--dur-small) var(--ease-inout),
+      box-shadow var(--dur-small) var(--ease-inout);
   }
 
-  :global(:root.js) .hero.is-in .hero-script {
-    opacity: 1;
-    transform: rotate(-2deg);
+  .door:first-child {
+    border-start-start-radius: var(--radius-card);
+    border-end-start-radius: var(--radius-card);
   }
 
-  .hero-scroll {
-    position: absolute;
-    bottom: var(--space-8);
-    left: 50%;
-    transform: translateX(-50%);
+  .door:last-child {
+    border-start-end-radius: var(--radius-card);
+    border-end-end-radius: var(--radius-card);
+  }
+
+  .door:hover,
+  .door:focus-visible {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 36px rgba(29, 26, 46, 0.09);
+  }
+
+  .door-title {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: var(--step-2);
+    line-height: var(--leading-heading);
+    color: var(--ink);
+  }
+
+  .door-desc {
+    flex: 1;
+    font-family: var(--font-body);
+    font-size: var(--step--1);
+    line-height: var(--leading-body);
     color: var(--ink-soft);
-    transition: color var(--dur-micro) var(--ease-inout);
   }
 
-  .hero-scroll:hover {
+  .door-arrow {
+    color: var(--ink-soft);
+    transition:
+      color var(--dur-micro) var(--ease-inout),
+      transform var(--dur-small) var(--ease-inout);
+  }
+
+  .door:hover .door-arrow,
+  .door:focus-visible .door-arrow {
     color: var(--accent);
+    transform: translateX(6px);
   }
 
-  :global(:root.js) .hero .hero-scroll {
-    opacity: 0;
-    transition: opacity var(--dur-med) var(--ease-out);
-    transition-delay: var(--dur-large);
-  }
+  @media (max-width: 900px) {
+    .doors {
+      grid-template-columns: minmax(0, 1fr);
+    }
 
-  :global(:root.js) .hero.is-in .hero-scroll {
-    opacity: 1;
+    /* Vertical stack: the outer radii move to the top and bottom edges. */
+    .door:first-child {
+      border-radius: var(--radius-card) var(--radius-card) var(--radius-inner) var(--radius-inner);
+    }
+
+    .door:last-child {
+      border-radius: var(--radius-inner) var(--radius-inner) var(--radius-card) var(--radius-card);
+    }
   }
 
   /* ------------------------------------------------------------------ *
    * SECTIONS
    * ------------------------------------------------------------------ */
-  .intro {
-    padding-block: var(--space-16);
-  }
-
-  .intro-text {
-    max-width: 38rem;
-    margin: 0;
-    font-family: var(--font-body);
-    font-size: var(--step-1);
-    line-height: var(--leading-body);
-  }
-
   .section-head {
     display: flex;
     align-items: baseline;
@@ -307,7 +378,7 @@ const jsonLd = {
   .section-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
-    gap: var(--space-6);
+    gap: var(--space-4);
   }
 
   .section-more {
@@ -320,24 +391,5 @@ const jsonLd = {
     color: var(--ink);
     border-radius: var(--radius-card);
     padding: var(--space-12) var(--space-8);
-  }
-
-  .about-teaser {
-    text-align: center;
-  }
-
-  .teaser-text {
-    max-width: 34rem;
-    margin: var(--space-8) auto var(--space-4);
-    font-family: var(--font-body);
-    font-style: italic;
-    font-size: var(--step-1);
-    color: var(--ink-soft);
-  }
-
-  @media (max-width: 640px) {
-    .hero {
-      min-height: calc(100svh - 8rem);
-    }
   }
 </style>

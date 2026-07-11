@@ -40,7 +40,7 @@ export const GET: APIRoute = async ({ site }) => {
     .join(', ');
 
   const parts: string[] = [
-    '# shipulin.md',
+    '# seraphimodality',
     '',
     '> Personal site of Aleksei Shipulin — research in human–computer interaction ' +
       'and AI, based in Paris. Essays, blog posts, and experiments in English and ' +

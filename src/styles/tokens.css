@@ -20,7 +20,7 @@
 :root,
 [data-theme='light'] {
   --paper: #f2efe6; /* page background */
-  --paper-raised: #faf8f1; /* cards, popups */
+  --paper-raised: #ffffff; /* cards, popups — plain white on the beige field (v2 review 10.07.2026) */
   --paper-deep: #e7e3d6; /* recessed planes, code blocks */
   --ink: #1d1a2e; /* text; violet undertone, not pure black */
   --ink-soft: #55516a; /* secondary text, captions */
@@ -28,6 +28,7 @@
   --accent: #5f2ee5; /* electric violet: links, interactions */
   --accent-hover: #7126ff;
   --leaf: #2e7d5b; /* secondary; data-viz and annotations only */
+  --gild: #8a6d1f; /* mosaic gold; ornament only, never interactive (docs/08 §2) */
   --highlight: rgba(113, 38, 255, 0.08); /* selection wash, footnote hover */
 }
 
@@ -48,6 +49,7 @@
   --accent: #9d7bff;
   --accent-hover: #b299ff;
   --leaf: #7aeb9f;
+  --gild: #d4b06a;
   --highlight: rgba(157, 123, 255, 0.12);
 }
 
@@ -99,9 +101,15 @@
   --bp-md: 1080px;
   --bp-lg: 1440px;
 
-  /* Hairlines and card chrome (docs/02 §3). */
+  /*
+   * Hairlines and card chrome (docs/02 §3, revised 10.07.2026): cards are
+   * borderless white planes with generous outer radii; edges that ADJOIN a
+   * sibling inside the same group tighten to --radius-inner.
+   */
   --hairline: 1px;
-  --radius-card: 6px;
+  --radius-card: 20px;
+  --radius-inner: 8px;
+  --radius-pill: 999px;
 
   /* ---------------------------------------------------------------- *
    * Motion (docs/04 §1). Every duration/easing on the site reads these.

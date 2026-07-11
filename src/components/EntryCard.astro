@@ -3,10 +3,10 @@
  * EntryCard — the card used by the home sections and section landings
  * (docs/02 §3.5, docs/04 §3.4 CARD-1/CARD-2).
  *
- * Frame: --paper-raised on a 1px --ink-faint border, 6px radius. Shadow is
- * banned at rest; a micro-shadow appears on hover together with a -2px lift
- * and the border deepening to --ink-soft. The whole card is one link target
- * (the title anchor stretches over the frame).
+ * Frame (v2, 10.07.2026): a borderless --paper-raised plane (plain white in
+ * the light theme) with the generous --radius-card. Shadow is banned at rest;
+ * a soft shadow + a -2px lift appear on hover. The whole card is one link
+ * target (the title anchor stretches over the frame).
  */
 import Label from './Label.astro';
 import Dingbat from './Dingbat.astro';
@@ -47,19 +47,16 @@ const { href, title, description, meta, status, dingbat } = Astro.props;
     gap: var(--space-2);
     padding: var(--space-6);
     background-color: var(--paper-raised);
-    border: var(--hairline) solid var(--ink-faint);
     border-radius: var(--radius-card);
-    /* CARD-1 — lift, border deepen, micro-shadow; tokens only. */
+    /* CARD-1 — lift + soft shadow on hover; tokens only. */
     transition:
       transform var(--dur-small) var(--ease-inout),
-      border-color var(--dur-small) var(--ease-inout),
       box-shadow var(--dur-small) var(--ease-inout);
   }
 
   .card:hover {
     transform: translateY(-2px);
-    border-color: var(--ink-soft);
-    box-shadow: 0 2px 8px var(--ink-faint);
+    box-shadow: 0 14px 36px rgba(29, 26, 46, 0.09);
   }
 
   .card-meta {

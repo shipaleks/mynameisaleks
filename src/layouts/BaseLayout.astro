@@ -1,20 +1,27 @@
 ---
 /**
- * BaseLayout — the site shell every page renders through (T1.2).
+ * BaseLayout — the site shell every page renders through (v3, docs/08).
  *
  * Head (docs/03 §5.4, §4): SEO basics, canonical, hreflang alternates for the
  * translation pair (+ x-default → the root language picker), OpenGraph,
  * optional JSON-LD payload, per-locale RSS alternates, the `.md` twin link for
- * agents, font preloads for the critical trio, and the anti-flicker ThemeInit.
+ * agents, and font preloads for the critical quartet.
  *
- * Body: header (brand, primary nav, language switcher, theme toggle — NAV-3
- * underline on hover) and footer (contacts, RSS, the llms.txt line).
- * OG images arrive with the art pipeline (Phase 2, satori) — no og:image yet.
+ * Body (v3 layout, owner sketch 10.07.2026):
+ *   - left rail: vertical section menu, language switch, and the AI-welcome
+ *     block with a copyable llms.txt pill; a hairline separates it from the
+ *     page. Off-canvas behind a burger below 900px.
+ *   - centered masthead on every page: the ꙮ sign (click → the spatial mode;
+ *     plain link home without JS) above the small-caps wordmark (link home).
+ *   - main + a compact footer.
+ *
+ * Theme: bound to the browser (prefers-color-scheme) — no toggle, no JS
+ * (themes.css). OG images arrive with the art pipeline (Phase 3R).
  */
 import '../styles/global.css';
-import ThemeInit from '../components/ThemeInit.astro';
-import ThemeToggle from '../components/ThemeToggle.astro';
 import LanguageSwitcher from '../components/LanguageSwitcher.astro';
+import MultiocularLogo from '../components/MultiocularLogo.astro';
+import SpatialNav from '../components/SpatialNav.astro';
 import { authorName, isLocale, locales } from '../i18n/config';
 import { t } from '../i18n/ui';
 
@@ -34,13 +41,10 @@ const {
   mdUrl,
   ogType = 'website',
   jsonLd,
-  // NAV-1: cover pages pass navShrink so their reveal script can condense the
-  // header on scroll. Reading pages stay static (0 KB JS budget, docs/03 §6).
-  navShrink = false,
 } = Astro.props;
 if (!isLocale(lang)) throw new Error(`BaseLayout: unknown locale "${lang}"`);
 
-const siteName = 'shipulin.md';
+const siteName = 'seraphimodality';
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogLocale = lang === 'en' ? 'en_US' : 'ru_RU';
 const ogLocaleAlt = lang === 'en' ? 'ru_RU' : 'en_US';
@@ -53,22 +57,24 @@ const alternates = locales
 
 const currentYear = new Date().getFullYear();
 
-// Active nav section for aria-current (NAV-3 standing line). Labels resolved
-// here so `t` receives literal keys (typed union in plain-JS frontmatter).
+// Sidebar menu — the owner's sketch order: About, Blog, Experiments.
 const path = Astro.url.pathname;
 const navItems = [
+  { href: `/${lang}/about/`, label: t(lang, 'nav.about') },
   { href: `/${lang}/blog/`, label: t(lang, 'nav.blog') },
   { href: `/${lang}/experiments/`, label: t(lang, 'nav.experiments') },
-  { href: `/${lang}/about/`, label: t(lang, 'nav.about') },
 ];
+
+const llmsUrl = new URL('/llms.txt', Astro.site).href;
+const llmsShort = llmsUrl.replace(/^https?:\/\//, '');
 ---
 
 <!doctype html>
 <html lang={lang}>
   <head>
     <meta charset="utf-8" />
-    <ThemeInit />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>{title} — {siteName}</title>
     {description && <meta name="description" content={description} />}
     <link rel="canonical" href={canonical} />
@@ -93,135 +99,348 @@ const navItems = [
       href={`/${lang}/rss.xml`}
     />
 
-    {/* Critical trio (docs/03 §6): display + body + sans. */}
+    {/* Critical quartet (docs/03 §6): display + body + sans + small caps. */}
     <link rel="preload" href="/fonts/cormorant.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/literata.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/golos-text.woff2" as="font" type="font/woff2" crossorigin />
+    <link
+      rel="preload"
+      href="/fonts/cormorant-sc-medium.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
 
     {jsonLd && <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
     <slot name="head" />
   </head>
   <body>
-    <header class="site-header" {...navShrink ? { 'data-nav-shrink': '' } : {}}>
-      <div class="site-header-inner">
-        <a class="brand" href={`/${lang}/`}>{authorName[lang]}</a>
-        <nav class="site-nav" aria-label={t(lang, 'nav.primary')}>
-          {
-            navItems.map((item) => (
-              <a
-                href={item.href}
-                aria-current={path.startsWith(item.href) ? 'page' : undefined}
+    <button
+      class="side-burger"
+      type="button"
+      data-side-toggle
+      aria-expanded="false"
+      aria-controls="site-menu"
+      aria-label={t(lang, 'side.menu')}
+    >
+      <svg
+        width="20"
+        height="20"
+        viewBox="0 0 20 20"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.4"
+        stroke-linecap="round"
+        aria-hidden="true"
+      >
+        <path d="M2.5 6h15M2.5 10h15M2.5 14h15"></path>
+      </svg>
+    </button>
+
+    <div class="frame">
+      <aside class="side" id="site-menu" data-side>
+        <div class="side-inner">
+          <nav class="side-nav" aria-label={t(lang, 'nav.primary')}>
+            {
+              navItems.map((item) => (
+                <a href={item.href} aria-current={path.startsWith(item.href) ? 'page' : undefined}>
+                  {item.label}
+                </a>
+              ))
+            }
+          </nav>
+
+          <div class="side-lang">
+            <LanguageSwitcher lang={lang} urls={switcherUrls} section={switcherSection} />
+          </div>
+
+          <div class="side-ai">
+            <p class="side-ai-text">{t(lang, 'side.ai')}</p>
+            <button
+              class="side-ai-pill"
+              type="button"
+              data-copy-llms
+              data-copied-label={t(lang, 'post.copied')}
+              data-url={llmsUrl}
+            >
+              <span class="side-ai-url">{llmsShort}</span>
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 14 14"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.1"
+                stroke-linejoin="round"
+                aria-hidden="true"
               >
-                {item.label}
-              </a>
-            ))
-          }
-        </nav>
-        <div class="site-tools">
-          <LanguageSwitcher lang={lang} urls={switcherUrls} section={switcherSection} />
-          <ThemeToggle label={t(lang, 'theme.toggleDark')} />
+                <rect x="4.5" y="4.5" width="8" height="8" rx="1.5"></rect>
+                <path d="M9.5 4.5v-2a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2"></path>
+              </svg>
+            </button>
+          </div>
         </div>
-      </div>
-    </header>
+      </aside>
 
-    <main class="site-main">
-      <slot />
-    </main>
+      <div class="page">
+        <header class="masthead">
+          {/* The eye is the portal: click opens the spatial mode (JS), or
+              simply leads home without it. The wordmark is the plain way home. */}
+          <a
+            class="masthead-sign"
+            href={`/${lang}/`}
+            data-spatial-open
+            title={t(lang, 'spatial.toggle')}
+          >
+            <MultiocularLogo size={64} label={t(lang, 'spatial.toggle')} />
+          </a>
+          <a class="masthead-word" href={`/${lang}/`}>{siteName}</a>
+        </header>
 
-    <footer class="site-footer">
-      <div class="site-footer-inner">
-        <div class="footer-block">
-          <p class="footer-heading">{t(lang, 'footer.contacts')}</p>
-          <ul class="footer-contacts">
-            <li><a href="mailto:shipaleks@gmail.com">shipaleks@gmail.com</a></li>
-            <li><a href="https://github.com/shipaleks" rel="me">GitHub</a></li>
-            {/* TODO(owner): Telegram handle and LinkedIn URL — decision of
-                2026-07-07 publishes both; links land here and in about.md. */}
-          </ul>
-        </div>
-        <div class="footer-block footer-meta">
-          <p>
-            <a href={`/${lang}/rss.xml`}>{t(lang, 'footer.rss')}</a>
-          </p>
-          <p>{t(lang, 'footer.agentReadable')} <a href="/llms.txt">llms.txt</a></p>
-          <p class="footer-copy">© {currentYear} {authorName[lang]}</p>
-        </div>
+        <main class="site-main">
+          <slot />
+        </main>
+
+        <footer class="site-footer">
+          <div class="site-footer-inner">
+            <div class="footer-block">
+              <p class="footer-heading">{t(lang, 'footer.contacts')}</p>
+              <ul class="footer-contacts">
+                <li><a href="mailto:shipaleks@gmail.com">shipaleks@gmail.com</a></li>
+                <li><a href="https://github.com/shipaleks" rel="me">GitHub</a></li>
+                {/* TODO(owner): Telegram handle and LinkedIn URL — decision of
+                    2026-07-07 publishes both; links land here and in about.md. */}
+              </ul>
+            </div>
+            <div class="footer-block footer-meta">
+              <p>
+                <a href={`/${lang}/rss.xml`}>{t(lang, 'footer.rss')}</a>
+              </p>
+              <p class="footer-copy">© {currentYear} {authorName[lang]}</p>
+            </div>
+          </div>
+        </footer>
       </div>
-    </footer>
+    </div>
+
+    <SpatialNav lang={lang} />
+
+    {/* Sidebar micro-scripts (docs/03 §6 sanctioned inline ≤ 1 KB):
+        the mobile burger and the llms.txt copy pill. */}
+    <script is:inline>
+      (() => {
+        const burger = document.querySelector('[data-side-toggle]');
+        const side = document.querySelector('[data-side]');
+        if (burger && side) {
+          burger.addEventListener('click', () => {
+            const open = side.classList.toggle('is-open');
+            burger.setAttribute('aria-expanded', String(open));
+            burger.classList.toggle('is-open', open);
+          });
+        }
+
+        const pill = document.querySelector('[data-copy-llms]');
+        if (pill && navigator.clipboard) {
+          const label = pill.querySelector('.side-ai-url');
+          let restore = '';
+          pill.addEventListener('click', async () => {
+            try {
+              await navigator.clipboard.writeText(pill.dataset.url);
+              if (!restore) restore = label.textContent;
+              label.textContent = pill.dataset.copiedLabel;
+              pill.classList.add('is-copied');
+              setTimeout(() => {
+                label.textContent = restore;
+                pill.classList.remove('is-copied');
+              }, 2000);
+            } catch {
+              /* Clipboard unavailable — the URL stays visible to copy by hand. */
+            }
+          });
+        }
+      })();
+    </script>
   </body>
 </html>
 
 <style>
-  .site-header {
-    border-bottom: var(--hairline) solid var(--ink-faint);
+  /* ---------------------------------------------------------------- *
+   * FRAME — left rail + page (owner sketch: hairline between them).
+   * ---------------------------------------------------------------- */
+  .frame {
+    --side-width: 15rem;
+    display: grid;
+    grid-template-columns: var(--side-width) minmax(0, 1fr);
+    min-height: 100vh;
+    transition: transform var(--dur-med) var(--ease-inout);
   }
 
-  .site-header-inner {
+  /* The spatial mode folds the whole page back (docs/08 §4). */
+  :global(body.spatial-lock) .frame {
+    transform: scale(0.96);
+  }
+
+  /* ---------------------------------------------------------------- *
+   * SIDE RAIL
+   * ---------------------------------------------------------------- */
+  .side {
+    border-right: var(--hairline) solid var(--ink-faint);
+  }
+
+  .side-inner {
+    position: sticky;
+    top: 0;
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-4) var(--space-6);
-    max-width: var(--container-cover);
-    margin: 0 auto;
-    padding: var(--space-4) var(--space-6);
+    flex-direction: column;
+    height: 100vh;
+    height: 100svh;
   }
 
-  .brand {
-    font-family: var(--font-display);
-    font-size: var(--step-1);
-    font-weight: 500;
-    color: var(--ink);
-    text-decoration: none;
-  }
-
-  .site-nav {
+  .side-nav {
     display: flex;
-    gap: var(--space-6);
+    flex-direction: column;
+    gap: var(--space-4);
+    padding: 20vh var(--space-6) 0;
     font-family: var(--font-sans);
-    font-size: var(--step--1);
-    letter-spacing: var(--tracking-label);
+    font-size: var(--step-0);
+    letter-spacing: 0.06em;
     text-transform: uppercase;
   }
 
-  /*
-   * NAV-3 — hover underline slides in from the left; the active page keeps a
-   * standing hairline. The line is a background gradient so text never shifts.
-   */
-  .site-nav a {
+  .side-nav a {
     color: var(--ink-soft);
     text-decoration: none;
-    padding-block: var(--space-1);
-    background-image: linear-gradient(var(--ink), var(--ink));
-    background-repeat: no-repeat;
-    background-position: 0 100%;
-    background-size: 0 var(--hairline);
+    transition: color var(--dur-micro) var(--ease-inout);
+  }
+
+  .side-nav a:hover,
+  .side-nav a:focus-visible {
+    color: var(--ink);
+  }
+
+  .side-nav a[aria-current='page'] {
+    color: var(--accent);
+  }
+
+  .side-lang {
+    padding: var(--space-8) var(--space-6) 0;
+  }
+
+  .side-ai {
+    margin-top: auto;
+    padding: 0 var(--space-6) var(--space-8);
+  }
+
+  .side-ai-text {
+    margin: 0 0 var(--space-3);
+    font-family: var(--font-body);
+    font-style: italic;
+    font-size: var(--step--1);
+    line-height: 1.45;
+    color: var(--ink-soft);
+  }
+
+  .side-ai-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    max-width: 100%;
+    padding: var(--space-2) var(--space-4);
+    border: none;
+    border-radius: var(--radius-pill);
+    background-color: var(--paper-raised);
+    color: var(--ink-soft);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    cursor: pointer;
     transition:
       color var(--dur-micro) var(--ease-inout),
-      background-size var(--dur-small) var(--ease-inout);
+      transform var(--dur-small) var(--ease-inout);
   }
 
-  .site-nav a:hover,
-  .site-nav a:focus-visible {
+  .side-ai-pill:hover,
+  .side-ai-pill:focus-visible {
+    color: var(--accent);
+    transform: translateY(-1px);
+  }
+
+  .side-ai-pill.is-copied {
+    color: var(--leaf);
+  }
+
+  .side-ai-url {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .side-ai-pill svg {
+    flex: none;
+  }
+
+  /* ---------------------------------------------------------------- *
+   * BURGER — mobile only.
+   * ---------------------------------------------------------------- */
+  .side-burger {
+    display: none;
+    position: fixed;
+    top: var(--space-4);
+    left: var(--space-4);
+    z-index: 60;
+    place-items: center;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    padding: 0;
+    border: none;
+    border-radius: var(--radius-pill);
+    background-color: var(--paper-raised);
     color: var(--ink);
-    background-size: 100% var(--hairline);
+    cursor: pointer;
   }
 
-  .site-nav a[aria-current='page'] {
-    color: var(--ink);
-    background-size: 100% var(--hairline);
-  }
-
-  .site-tools {
+  /* ---------------------------------------------------------------- *
+   * MASTHEAD — the sign above the word, centered on every page.
+   * ---------------------------------------------------------------- */
+  .masthead {
     display: flex;
+    flex-direction: column;
     align-items: center;
-    gap: var(--space-3);
-    margin-inline-start: auto;
+    gap: var(--space-4);
+    padding: var(--space-12) var(--space-6) var(--space-8);
+  }
+
+  .masthead-sign {
+    display: block;
+    border-radius: 50%;
+    transition: transform var(--dur-small) var(--ease-spring);
+  }
+
+  .masthead-sign:hover {
+    transform: scale(1.05);
+  }
+
+  .masthead-sign:focus-visible {
+    outline: var(--hairline) solid var(--accent);
+    outline-offset: 6px;
+  }
+
+  .masthead-word {
+    font-family: var(--font-smallcaps);
+    font-weight: 600;
+    font-size: var(--step-1);
+    letter-spacing: 0.22em;
+    text-indent: 0.22em; /* optically recenter the tracked line */
+    color: var(--ink);
+    text-decoration: none;
   }
 
   .site-main {
-    min-height: 60vh;
+    min-height: 55vh;
   }
 
+  /* ---------------------------------------------------------------- *
+   * FOOTER
+   * ---------------------------------------------------------------- */
   .site-footer {
     margin-top: var(--space-24);
     border-top: var(--hairline) solid var(--ink-faint);
@@ -273,11 +492,44 @@ const navItems = [
     margin: 0 0 var(--space-1);
   }
 
-  .footer-copy {
-    color: var(--ink-soft);
-  }
+  /* ---------------------------------------------------------------- *
+   * MOBILE — the rail goes off-canvas behind the burger.
+   * ---------------------------------------------------------------- */
+  @media (max-width: 900px) {
+    .frame {
+      grid-template-columns: minmax(0, 1fr);
+    }
 
-  @media (max-width: 640px) {
+    .side-burger {
+      display: grid;
+    }
+
+    .side {
+      position: fixed;
+      inset: 0 30% 0 0;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--paper);
+      border-right: var(--hairline) solid var(--ink-faint);
+      box-shadow: 24px 0 60px rgba(0, 0, 0, 0.18);
+      transform: translateX(-102%);
+      transition: transform var(--dur-med) var(--ease-inout);
+    }
+
+    .side.is-open {
+      transform: none;
+    }
+
+    .side-inner {
+      position: static;
+      height: 100%;
+    }
+
+    .side-nav {
+      padding-top: 6rem;
+    }
+
     .footer-meta {
       text-align: start;
     }

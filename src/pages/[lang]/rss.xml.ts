@@ -33,7 +33,7 @@ export async function GET(context: APIContext) {
   );
 
   return rss({
-    title: `${authorName[lang]} — shipulin.md`,
+    title: `seraphimodality — ${authorName[lang]}`,
     description: FEED_DESCRIPTION[lang],
     site: context.site ?? 'https://shipulin.md',
     items: entries.map((entry) => ({

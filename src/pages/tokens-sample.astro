@@ -7,8 +7,6 @@
 // Unlike font-sample.astro (which predates tokens.css and inlines values),
 // every value on this page comes from tokens — this IS the reference usage.
 import '../styles/global.css';
-import ThemeInit from '../components/ThemeInit.astro';
-import ThemeToggle from '../components/ThemeToggle.astro';
 
 // [token, use] pairs (plain JS — the repo eslint setup has no TS parser).
 const colorTokens = [
@@ -59,7 +57,6 @@ const motionDemos = [
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <ThemeInit />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow" />
     <title>Token sample — shipulin.md (temporary)</title>
@@ -71,12 +68,11 @@ const motionDemos = [
           <p class="label">shipulin.md · design tokens (T0.4)</p>
           <h1>Tokens, themes, toggle</h1>
           <p class="note">
-            Temporary verification page. Toggle the theme (top right) — it must persist across
-            reloads with no flash. System preference is respected on first visit and without JS.
-            Проверка кириллицы: токены работают в обеих локалях.
+            Temporary verification page. The theme follows the browser preference only (v2
+            decision) — no toggle, no storage. Проверка кириллицы: токены работают в обеих
+            локалях.
           </p>
         </div>
-        <ThemeToggle />
       </header>
 
       <!-- Colour — both themes side by side via local data-theme panes. -->

@@ -10,6 +10,7 @@
  * served at `/` instead of an automatic `/` → `/en/` redirect.
  */
 import '../styles/global.css';
+import MultiocularLogo from '../components/MultiocularLogo.astro';
 import { authorName, localeNames } from '../i18n/config';
 
 const site = Astro.site ?? new URL('https://shipulin.md');
@@ -24,7 +25,8 @@ const name = authorName.en;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{name} — shipulin.md</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>seraphimodality — {name}</title>
     <link rel="alternate" hreflang="en" href={enUrl} />
     <link rel="alternate" hreflang="ru" href={ruUrl} />
     <link rel="alternate" hreflang="x-default" href={rootUrl} />
@@ -46,7 +48,9 @@ const name = authorName.en;
   </head>
   <body class="picker">
     <main>
-      <h1>{name}</h1>
+      <p class="mark"><MultiocularLogo size={88} follow={false} label="seraphimodality" /></p>
+      <h1>seraphimodality</h1>
+      <p class="byline">{name}</p>
       <nav aria-label="Language">
         <a href="/en/" hreflang="en" lang="en">{localeNames.en}</a>
         <span class="sep" aria-hidden="true">·</span>
@@ -68,13 +72,28 @@ const name = authorName.en;
     text-align: center;
   }
 
+  .mark {
+    display: flex;
+    justify-content: center;
+    margin: 0 0 var(--space-6);
+  }
+
   h1 {
-    margin: 0 0 var(--space-8);
+    margin: 0 0 var(--space-2);
     font-family: var(--font-display);
     font-weight: 500;
     font-size: var(--step-4);
     line-height: 1.05;
     color: var(--ink);
+  }
+
+  .byline {
+    margin: 0 0 var(--space-8);
+    font-family: var(--font-sans);
+    font-size: var(--step--1);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--ink-soft);
   }
 
   nav {
