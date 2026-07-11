@@ -1,0 +1,92 @@
+{
+  "_comment": "Single source of truth for the art material (docs/09 §5). Deliverables live in public/art/ and are reproduced from the gitignored art/raw/ by scripts/art/process.py. The colophon page (iteration 2) is generated from these credits.",
+  "works": [
+    {
+      "id": "dore-01",
+      "title": { "en": "Rosa Celeste (Paradiso, Canto 31)", "ru": "Небесная роза (Рай, песнь XXXI)" },
+      "artist": "Gustave Doré",
+      "date": "c. 1867",
+      "source": "Wikimedia Commons",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Paradiso_Canto_31.jpg",
+      "license": "PD",
+      "credit": "Gustave Doré, c. 1867 · Wikimedia Commons · PD",
+      "status": "placed",
+      "files": { "mask": "/art/dore-01-mask.webp" },
+      "placements": ["home-masthead-halo"]
+    },
+    {
+      "id": "map-01",
+      "title": {
+        "en": "Planisphaerium Arateum (Harmonia Macrocosmica)",
+        "ru": "Planisphaerium Arateum (Harmonia Macrocosmica)"
+      },
+      "artist": "Andreas Cellarius",
+      "date": "1660",
+      "source": "Wikimedia Commons",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cellarius_Harmonia_Macrocosmica_-_Planisphaerium_Arateum.jpg",
+      "license": "PD",
+      "credit": "Andreas Cellarius, 1660 · Wikimedia Commons · PD",
+      "status": "placed",
+      "files": { "duoDark": "/art/map-01-dark.webp" },
+      "placements": ["home-lab-panel"]
+    },
+    {
+      "id": "ezek-03",
+      "title": { "en": "Ezekiel's Wheels", "ru": "Колёса Иезекииля" },
+      "artist": "William Blake",
+      "date": "c. 1803–1805",
+      "source": "Wikimedia Commons (Boston MFA)",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:William_Blake_Ezekiel%27s_Vision_ca_1803-5_Boston_Museum.jpg",
+      "license": "PD",
+      "credit": "William Blake, c. 1803–05 · Museum of Fine Arts, Boston · PD",
+      "status": "placed",
+      "files": { "duoLight": "/art/ezek-03-light.webp", "duoDark": "/art/ezek-03-dark.webp" },
+      "placements": ["404"]
+    },
+    {
+      "id": "hier-02",
+      "title": {
+        "en": "Utriusque Cosmi… Historia (title engraving, detail)",
+        "ru": "Utriusque Cosmi… Historia (титульная гравюра, фрагмент)"
+      },
+      "artist": "Robert Fludd / Johann Theodor de Bry",
+      "date": "1617",
+      "source": "Wikimedia Commons",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Robert_Fludd_Utriusque_cosmi.jpg",
+      "license": "PD",
+      "credit": "Robert Fludd — J. T. de Bry, 1617 · Wikimedia Commons · PD",
+      "status": "placed",
+      "files": { "mask": "/art/hier-02-mask.webp" },
+      "placements": ["home-about-medallion"]
+    },
+    {
+      "id": "dore-02",
+      "title": { "en": "The Ninth Heaven (Paradiso, Canto 28)", "ru": "Девятое небо (Рай, песнь XXVIII)" },
+      "artist": "Gustave Doré",
+      "date": "c. 1867",
+      "source": "Wikimedia Commons",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Gustove_Dore,_The_Divine_Comedy,_Paradise,_plate_133,_The_Ninth_Heaven.jpg",
+      "license": "PD",
+      "credit": "Gustave Doré, c. 1867 · Wikimedia Commons · PD",
+      "status": "approved",
+      "files": {},
+      "placements": []
+    },
+    {
+      "id": "map-02",
+      "title": {
+        "en": "Haemisphaerium Stellatum Boreale Antiquum (Harmonia Macrocosmica)",
+        "ru": "Haemisphaerium Stellatum Boreale Antiquum (Harmonia Macrocosmica)"
+      },
+      "artist": "Andreas Cellarius",
+      "date": "1660",
+      "source": "Wikimedia Commons",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cellarius_Harmonia_Macrocosmica_-_Haemisphaerium_Stellatum_Boreale_Antiquum.jpg",
+      "license": "PD",
+      "credit": "Andreas Cellarius, 1660 · Wikimedia Commons · PD",
+      "status": "approved",
+      "files": {},
+      "placements": []
+    }
+  ]
+}

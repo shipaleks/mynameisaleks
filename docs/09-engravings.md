@@ -17,7 +17,13 @@
 | `processed` | прошёл пайплайн §4, лежит в `src/assets/art/<id>/`, внесён в registry |
 | `placed` | стоит на странице, скриншоты приняты |
 
-Сейчас все позиции ниже — `candidate`.
+Итерация 1 примерки прошла 11.07.2026 (владелец: «бери любые и примеряй,
+потом поправим»): DORE-01, MAP-01, EZEK-03, HIER-02 — `placed`
+(гало за знаком на главной, фон Lab-панели, 404, медальон яруса «О себе»);
+DORE-02 и MAP-02 скачаны — `approved`. Остальные позиции — `candidate`.
+Реестр — `src/assets/art/registry.json`; деливераблы — `public/art/*.webp`;
+пайплайн — `scripts/art/process.py` (Pillow; мастера НЕ коммитятся —
+воспроизводятся скриптом из gitignored `art/raw/`).
 
 ## 1. Критерии отбора
 
@@ -122,10 +128,15 @@ MAP-01/MAP-03, EZEK-01 (или EZEK-03), MOS-01, MS-01.
 
 ```
 art/raw/<id>.<ext>            # сырьё как скачано — в .gitignore
-src/assets/art/<id>/          # мастера в git: gray.png, mask.png, duo-light.png, duo-dark.png, line.svg
+scripts/art/process.py        # весь пайплайн (Pillow); мастера воспроизводимы
 src/assets/art/registry.json  # реестр (§5)
-public/art/<id>-mask.webp     # маски, на которые ссылается CSS
+public/art/<id>-*.webp        # деливераблы: маски (альфа!) и дуотон-бейки
 ```
+
+⚠ Урок примерки 11.07: CSS `mask-image` с растром по умолчанию работает в
+режиме `match-source` = АЛЬФА-маска; маска без альфа-канала даёт сплошной
+прямоугольник. Пайплайн печёт маски как RGBA-webp с гравюрой в альфе
+(+гамма >1 прореживает полутона) — `mask-mode: luminance` не нужен.
 
 ### 4.1. Нормализация (все кандидаты)
 

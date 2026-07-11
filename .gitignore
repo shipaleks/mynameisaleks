@@ -25,3 +25,6 @@ pnpm-debug.log*
 .vscode/*
 !.vscode/extensions.json
 .idea/
+
+# engraving raw downloads (docs/09) — masters live in src/assets/art
+art/raw/

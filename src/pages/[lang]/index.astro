@@ -116,6 +116,7 @@ const jsonLd = {
   switcherUrls={homeUrls}
   mdUrl={mdUrl}
   jsonLd={jsonLd}
+  mastheadHalo
 >
   {/* I. HERO — the italic name over the role label (COV-1 mask reveal). */}
   <section class="hero home-col" data-reveal="hero">
@@ -195,6 +196,14 @@ const jsonLd = {
               <AboutContent />
             </div>
             <aside class="about-facts">
+              {/* Fludd's mirror of the cosmos (docs/09 HIER-02) — an engraved
+                  medallion in the margin, with its museum label. */}
+              <figure class="about-medallion">
+                <div class="medallion-art" aria-hidden="true" />
+                <figcaption>
+                  <Label as="span">Utriusque Cosmi · 1617</Label>
+                </figcaption>
+              </figure>
               {data.facts.map((fact) => (
                 <div class="fact">
                   <Label as="p">{fact.label}</Label>
@@ -568,11 +577,59 @@ const jsonLd = {
     margin: var(--space-8) 0 0;
   }
 
-  /* The "ink" plate — same tokens, locally dark (docs/02 §2 rules). */
+  /* The "ink" plate — same tokens, locally dark (docs/02 §2 rules).
+     Backdrop: Cellarius' planisphere in candlelight (docs/09 MAP-01),
+     baked to the dark tokens; a wash keeps the cards and labels legible. */
   .ink-panel {
+    position: relative;
+    overflow: hidden;
     background-color: var(--paper);
+    background-image: url('/art/map-01-dark.webp');
+    background-size: cover;
+    background-position: center 32%;
     color: var(--ink);
     border-radius: var(--radius-card);
     padding: var(--space-12) var(--space-8);
+  }
+
+  .ink-panel::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to bottom,
+      rgba(22, 19, 31, 0.55),
+      rgba(22, 19, 31, 0.25) 40%,
+      rgba(22, 19, 31, 0.6)
+    );
+    pointer-events: none;
+  }
+
+  .ink-panel > * {
+    position: relative;
+  }
+
+  /* The engraved medallion in the facts margin. */
+  .about-medallion {
+    margin: 0 0 var(--space-2);
+  }
+
+  .medallion-art {
+    inline-size: 11rem;
+    aspect-ratio: 1;
+    background-color: color-mix(in srgb, var(--ink) 82%, transparent);
+    -webkit-mask-image: url('/art/hier-02-mask.webp');
+    mask-image: url('/art/hier-02-mask.webp');
+    -webkit-mask-size: contain;
+    mask-size: contain;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+  }
+
+  .about-medallion figcaption {
+    margin-top: var(--space-2);
+    color: var(--ink-soft);
   }
 </style>
