@@ -6,12 +6,12 @@
  * A 34rem text column with an ~18rem right margin reserved for Phase-2
  * sidenotes (single column below 1080px). Header: rubric label + date,
  * Cormorant --step-4 title, Literata-italic subtitle, reading time,
- * translation badge, the visible "View as Markdown" link (docs/05 §4.4).
+ * translation badge, the agent-view toggle and raw .md URL (docs/05 §4.4).
  * Footer: the ◆ end dingbat (READ-10), then whatever the page passes into the
  * `footer` slot (prev/next, tags; backlinks arrive in Phase 3).
  *
- * The reading zone loads ZERO JS beyond the theme script (docs/03 §6) —
- * micro-interactions here are CSS only (level A).
+ * The reading zone progressively enhances its .md link with one small inline
+ * script; without JS, the source remains a regular navigable link.
  */
 import BaseLayout from './BaseLayout.astro';
 import Label from '../components/Label.astro';
@@ -49,6 +49,8 @@ const displayDate = date
       year: 'numeric',
     })
   : undefined;
+const mdUrl = baseProps.mdUrl;
+const mdPath = mdUrl ? new URL(mdUrl, Astro.url).pathname : undefined;
 ---
 
 <BaseLayout lang={lang} title={title} ogType="article" {...baseProps}>
@@ -84,16 +86,38 @@ const displayDate = date
       <p class="essay-tools">
         {machine && <span class="badge">{t(lang, 'badge.machineTranslation')}</span>}
         {
-          baseProps.mdUrl && (
-            <a
-              class="md-link"
-              href={baseProps.mdUrl}
-              data-copy-md
-              data-copied-label={t(lang, 'post.copied')}
-              aria-live="polite"
-            >
-              {t(lang, 'post.copyMarkdown')}
-            </a>
+          mdUrl && (
+            <>
+              <a
+                class="md-eye"
+                href={mdUrl}
+                data-md-eye
+                data-label-view={t(lang, 'post.viewMarkdown')}
+                data-label-back={t(lang, 'post.viewRendered')}
+                aria-pressed="false"
+              >
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 20 14"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path
+                    d="M1 7c2.3-3.2 5.2-5 9-5s6.7 1.8 9 5c-2.3 3.2-5.2 5-9 5S3.3 10.2 1 7Z"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linejoin="round"
+                  />
+                  <circle cx="10" cy="7" r="2.5" fill="currentColor" />
+                </svg>
+                <span class="md-eye-label">{t(lang, 'post.viewMarkdown')}</span>
+              </a>
+              <a class="md-url" href={mdUrl}>
+                {mdPath}
+              </a>
+            </>
           )
         }
       </p>
@@ -113,31 +137,35 @@ const displayDate = date
   </article>
 </BaseLayout>
 
-{/*
-  Copy-as-Markdown (docs/08 §7): progressive enhancement over the .md twin.
-  Inline micro-script (docs/03 §6 allows inline ≤ 1 KB, like the theme init);
-  no JS or any failure → the link simply opens the raw markdown.
-*/}
+{/* Agent view: progressively enhance the navigable link to show its .md twin. */}
 <script is:inline>
   (() => {
-    const link = document.querySelector('[data-copy-md]');
-    if (!link || !navigator.clipboard) return;
-    let restore = '';
-    link.addEventListener('click', async (event) => {
+    const toggle = document.querySelector('[data-md-eye]');
+    const body = document.querySelector('.essay-body');
+    if (!toggle || !body) return;
+    const label = toggle.querySelector('.md-eye-label');
+    let source;
+
+    toggle.addEventListener('click', async (event) => {
       event.preventDefault();
       try {
-        const response = await fetch(link.href);
-        if (!response.ok) throw new Error(String(response.status));
-        await navigator.clipboard.writeText(await response.text());
-        if (!restore) restore = link.textContent;
-        link.textContent = link.dataset.copiedLabel;
-        link.classList.add('is-copied');
-        setTimeout(() => {
-          link.textContent = restore;
-          link.classList.remove('is-copied');
-        }, 2000);
+        if (!source) {
+          const response = await fetch(toggle.href);
+          if (!response.ok) throw new Error(String(response.status));
+          source = document.createElement('pre');
+          source.className = 'essay-md';
+          source.tabIndex = 0;
+          source.textContent = await response.text();
+          body.after(source);
+        }
+        const showingSource = !body.hidden;
+        body.hidden = showingSource;
+        source.hidden = !showingSource;
+        toggle.setAttribute('aria-pressed', String(showingSource));
+        label.textContent = showingSource ? toggle.dataset.labelBack : toggle.dataset.labelView;
+        if (showingSource) source.focus();
       } catch {
-        location.href = link.href;
+        location.href = toggle.href;
       }
     });
   })();
@@ -216,22 +244,48 @@ const displayDate = date
     color: var(--accent);
   }
 
-  .md-link {
+  .md-eye {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
     font-family: var(--font-sans);
     font-size: var(--step--1);
     letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
     color: var(--ink-soft);
-    text-decoration-thickness: var(--hairline);
-    text-underline-offset: 0.2em;
+    text-decoration: none;
   }
 
-  .md-link:hover {
+  .md-eye:hover,
+  .md-eye:focus-visible,
+  .md-eye[aria-pressed='true'] {
     color: var(--accent);
   }
 
-  /* Confirmation state — leaf is the annotation colour (docs/02 §2.1). */
-  .md-link.is-copied {
-    color: var(--leaf);
+  .md-url {
+    font-family: var(--font-mono);
+    font-size: calc(var(--step--1) * 0.9);
+    color: var(--ink-soft);
+    text-decoration-thickness: var(--hairline);
+  }
+
+  .md-url:hover,
+  .md-url:focus-visible {
+    color: var(--accent);
+  }
+
+  /* Runtime-created nodes cannot carry Astro's generated scope attribute. */
+  .essay :global(.essay-md) {
+    max-width: var(--measure-prose);
+    padding: var(--space-6);
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    color: var(--ink);
+    background: var(--paper-deep);
+    border-radius: var(--radius-inner);
   }
 
   .essay-end {
