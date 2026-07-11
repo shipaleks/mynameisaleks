@@ -109,7 +109,7 @@ RSS: два фида `/en/rss.xml`, `/ru/rss.xml`. llms-full — тоже по �
 | 1 | About/CV (EN+RU) | pages | материал готов в `shipulin-about-content.md`, нужна редактура и контакты |
 | 2 | «Как устроен этот блог» — мета-пост про стек и Tufte/Gwern/Editions-решения | blog | писать после Фазы 2, когда решения устоятся |
 | 3 | Эссе IAT-for-RLHF («perceivers vs judges») | essays | длинный текст почти готов (заявка AMI Labs) — кандидат на флагман запуска |
-| 4 | Провенанс-расследование Доменикино | essays | материал в Obsidian-vault владельца; идеальный кейс для гравюрной эстетики + Vega-Lite |
+| 4 | Провенанс-расследование барочной картины (объект публично не называем — решение владельца 11.07.2026) | essays | материал в Obsidian-vault владельца; идеальный кейс для гравюрной эстетики + Vega-Lite |
 | 5 | Environmental awareness (Bot Voyage) | blog/experiments | средняя готовность |
 | 6 | «Search as a tool for AI» | essays | тезис сформулирован |
 | — | Карточки экспериментов: Grounded, Crux, AI Craft, Eidetic, Transcribator, Papper | experiments | короткие, по about-контенту §4 |

@@ -26,7 +26,7 @@ One conviction I keep returning to: we shouldn't just add AI to search — searc
 
 ## Interests
 
-European art history — the Bolognese school above all: the Carracci, Domenichino, and my own provenance investigation of a Domenichino *St John the Evangelist*. Philosophy of mind (Dennett, Chalmers, Wittgenstein). Typography — this site is partly an excuse. Cinema. Historical linguistics. Rationalist epistemology and probabilistic forecasting. V60 pour-over coffee.
+European art history — the Bolognese school above all: the Carracci and their circle, and my own provenance investigation of a Baroque painting. Philosophy of mind (Dennett, Chalmers, Wittgenstein). Typography — this site is partly an excuse. Cinema. Historical linguistics. Rationalist epistemology and probabilistic forecasting. V60 pour-over coffee.
 
 <!-- TODO(owner): add Telegram handle and LinkedIn URL — both approved for publication on 2026-07-07. -->
 <!-- Projects (Grounded, IAT for RLHF, AI Craft, Crux, Bot Voyage, Eidetic,
