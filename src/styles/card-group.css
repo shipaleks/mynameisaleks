@@ -13,7 +13,7 @@
 
 .card-group {
   display: grid;
-  gap: var(--space-2); /* the seam — единственный узаконенный gap внутри группы */
+  gap: var(--gap-hairline); /* the seam — единственный узаконенный gap внутри группы */
 }
 
 /* Default: every corner of every child is tightened; shape variants below
