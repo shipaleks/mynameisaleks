@@ -17,7 +17,7 @@
   "src/pages/[lang]/essays/[...slug].astro": 0,
   "src/pages/[lang]/experiments/[...slug].astro": 0,
   "src/pages/[lang]/experiments/index.astro": 0,
-  "src/pages/[lang]/index.astro": 5,
+  "src/pages/[lang]/index.astro": 0,
   "src/pages/404.astro": 0,
   "src/pages/dev/engraving.astro": 1,
   "src/pages/font-sample.astro": 36,

@@ -3,15 +3,16 @@
  * CoverLayout — the Editions-layer shell for cover pages: home and section
  * landings (docs/00 intensity gradient, docs/02 §5).
  *
- * Adds to BaseLayout: the 1200px cover container, generous section spacing,
- * the side-and-lines vertical hairlines (desktop only), and the level-B
- * reveal machinery (docs/04 §4): one IntersectionObserver, `data-reveal` /
- * `data-reveal="stagger"`, `.is-in`, `data-jitter` variable assignment and the
- * NAV-1 shrinking header. Reading pages must NOT use this layout — the reveal
- * chunk would break their 0 KB JS budget (docs/03 §6).
+ * Adds to BaseLayout: the 1200px cover container, single-owner section
+ * rhythm, and the level-B reveal machinery (docs/04 §4, redesign v2 —
+ * blueprint L5): content is visible by default in CSS; `.is-in` triggers a
+ * one-shot rise ANIMATION (never a gated transition), and only for elements
+ * that start below the fold. No JS / no IntersectionObserver / headless
+ * renderer → the page simply stands complete (critique D1: the old
+ * opacity-0 gating shipped invisible sections and phantom scroll voids).
  *
- * No-JS rule (docs/04 §4): hidden pre-reveal states apply only under `.js`
- * on <html>, set below before first paint — without JS everything is visible.
+ * Reading pages must NOT use this layout — the reveal chunk would break
+ * their 0 KB JS budget (docs/03 §6).
  */
 import BaseLayout from './BaseLayout.astro';
 
@@ -25,20 +26,19 @@ const props = Astro.props;
   </div>
 </BaseLayout>
 
-{/* .js gate before first paint, so pre-reveal hiding never flashes. */}
-<script is:inline>
-  document.documentElement.classList.add('js');
-</script>
-
 <script>
   /*
    * reveal.js — level-B animation utility (docs/04 §2, §4). Contract:
-   *   [data-reveal]            → .is-in when entering the viewport, once;
-   *   [data-reveal="stagger"]  → children cascade via CSS delays;
+   *   [data-reveal]            → .is-in on first viewport entry, once —
+   *                              but ONLY for elements starting below the
+   *                              fold; above-the-fold content never animates
+   *                              (visible default, no load flash);
+   *   [data-reveal="stagger"]  → children cascade via CSS animation delays;
    *   [data-jitter]            → amplitude/duration copied to CSS variables
-   *                              (drift itself is pure CSS, docs/04 §0 law 4);
-   *   header[data-nav-shrink]  → .is-scrolled past 24px scroll (NAV-1).
+   *                              (drift itself is pure CSS, docs/04 §0 law 4).
    * One observer, rootMargin -10%, unobserve after the first hit.
+   * The NAV-1 shrinking header is gone with its dead CSS branch (the scroll
+   * listener it needed is banned anyway).
    */
   function init() {
     const io = new IntersectionObserver(
@@ -52,33 +52,20 @@ const props = Astro.props;
       },
       { rootMargin: '-10% 0px' },
     );
-    document.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el));
+
+    const fold = window.innerHeight * 0.9;
+    document.querySelectorAll('[data-reveal]').forEach((el) => {
+      // Already on screen: stays static — entrance animations enhance
+      // content the reader scrolls TO, not content they already see.
+      if (el.getBoundingClientRect().top < fold) return;
+      io.observe(el);
+    });
 
     document.querySelectorAll('[data-jitter]').forEach((el) => {
       if (!(el instanceof HTMLElement)) return;
       el.style.setProperty('--jitter-amp', `${el.dataset.jitterAmp ?? 8}px`);
       el.style.setProperty('--jitter-dur', el.dataset.jitterDur ?? '9s');
     });
-
-    const header = document.querySelector('[data-nav-shrink]');
-    if (header) {
-      let ticking = false;
-      const update = () => {
-        header.classList.toggle('is-scrolled', window.scrollY > 24);
-        ticking = false;
-      };
-      window.addEventListener(
-        'scroll',
-        () => {
-          if (!ticking) {
-            ticking = true;
-            requestAnimationFrame(update);
-          }
-        },
-        { passive: true },
-      );
-      update();
-    }
   }
 
   // Start at idle, after first paint (docs/04 §5 LCP rule).
@@ -96,9 +83,17 @@ const props = Astro.props;
     padding-inline: var(--space-6);
   }
 
-  /* Cover sections breathe at Editions scale (docs/02 §5). */
+  /*
+   * Single-owner rhythm (blueprint L2 / critique D2): the gap between
+   * sections belongs to the NEXT section's margin-block-start alone.
+   * The old padding-block on every section stacked into ~360px voids.
+   */
   .cover-section {
-    padding-block: var(--space-section);
+    margin-block-start: var(--space-section);
+  }
+
+  .cover-section:first-child {
+    margin-block-start: var(--gap-group);
   }
 
   /* v3: the side rail supplies the vertical line; the cover only breathes. */
@@ -109,71 +104,34 @@ const props = Astro.props;
   }
 
   /*
-   * COV-7 — section reveal: opacity + 14px rise, once. Hidden state exists
-   * only under .js (no-JS visitors see everything). Durations/easings are
-   * tokens, so reduced motion collapses them centrally.
-   * NOTE: the empty-value selector is deliberate — custom variants (e.g. the
-   * hero's data-reveal="hero" mask choreography, docs/04 §5 LCP rule) opt out
-   * of the generic opacity hiding and define their own entrance.
+   * COV-7 — section reveal (blueprint L5): a one-shot rise ANIMATION from
+   * the hidden keyframe TO the element's natural state. Without .is-in the
+   * element is simply visible: nothing is ever pre-hidden by CSS. Durations
+   * and easings are tokens, so reduced motion collapses them centrally.
    */
-  :root.js [data-reveal=''] {
-    opacity: 0;
-    transform: translateY(14px);
-    transition:
-      opacity var(--dur-med) var(--ease-out),
-      transform var(--dur-med) var(--ease-out);
+  @keyframes cover-rise {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
   }
 
-  :root.js [data-reveal=''].is-in {
-    opacity: 1;
-    transform: none;
+  [data-reveal].is-in {
+    animation: cover-rise var(--dur-med) var(--ease-out) both;
   }
 
   /* COV-8 — child cascade, capped at 6 (docs/04 §3.1). */
-  :root.js [data-reveal='stagger'] > * {
-    opacity: 0;
-    transform: translateY(14px);
-    transition:
-      opacity var(--dur-med) var(--ease-out),
-      transform var(--dur-med) var(--ease-out);
+  [data-reveal='stagger'].is-in {
+    animation: none; /* the parent frames the cascade; children carry it */
   }
 
-  :root.js [data-reveal='stagger'].is-in > * {
-    opacity: 1;
-    transform: none;
+  [data-reveal='stagger'].is-in > * {
+    animation: cover-rise var(--dur-med) var(--ease-out) both;
   }
 
-  :root.js [data-reveal='stagger'].is-in > :nth-child(1) { transition-delay: 0ms; }
-  :root.js [data-reveal='stagger'].is-in > :nth-child(2) { transition-delay: var(--stagger); }
-  :root.js [data-reveal='stagger'].is-in > :nth-child(3) { transition-delay: calc(2 * var(--stagger)); }
-  :root.js [data-reveal='stagger'].is-in > :nth-child(4) { transition-delay: calc(3 * var(--stagger)); }
-  :root.js [data-reveal='stagger'].is-in > :nth-child(5) { transition-delay: calc(4 * var(--stagger)); }
-  :root.js [data-reveal='stagger'].is-in > :nth-child(6) { transition-delay: calc(5 * var(--stagger)); }
-
-  /*
-   * NAV-1 — the header condenses and gains a translucent blur plate once the
-   * page scrolls. Only cover pages load the script that toggles .is-scrolled;
-   * elsewhere the header simply stays static.
-   */
-  [data-nav-shrink] {
-    position: sticky;
-    top: 0;
-    z-index: 10;
-    background-color: transparent;
-    transition: background-color var(--dur-small) var(--ease-inout);
-  }
-
-  [data-nav-shrink] .site-header-inner {
-    transition: padding var(--dur-small) var(--ease-inout);
-  }
-
-  [data-nav-shrink].is-scrolled {
-    background-color: color-mix(in srgb, var(--paper) 85%, transparent);
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
-  }
-
-  [data-nav-shrink].is-scrolled .site-header-inner {
-    padding-block: var(--space-2);
-  }
+  [data-reveal='stagger'].is-in > :nth-child(2) { animation-delay: var(--stagger); }
+  [data-reveal='stagger'].is-in > :nth-child(3) { animation-delay: calc(2 * var(--stagger)); }
+  [data-reveal='stagger'].is-in > :nth-child(4) { animation-delay: calc(3 * var(--stagger)); }
+  [data-reveal='stagger'].is-in > :nth-child(5) { animation-delay: calc(4 * var(--stagger)); }
+  [data-reveal='stagger'].is-in > :nth-child(6) { animation-delay: calc(5 * var(--stagger)); }
 </style>

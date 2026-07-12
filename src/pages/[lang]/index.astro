@@ -7,7 +7,7 @@
  *   I   hero — the name in display italic + the role label;
  *   II  intro — the positioning lead (about.json) + the marginalia slip
  *       in the right margin (grid column, never overlaps — task #3);
- *   III stats — the large Cormorant figures (about.json);
+ *   III proof — compact sentence-like facts (about.json);
  *   IV  doors — TWO adjoining cards (Blog / Experiments): the About door
  *       is gone, you are standing on it;
  *   V   who-I-am — the `pages/index` prose (owner-editable markdown,
@@ -42,6 +42,13 @@ if (!isLocale(lang)) throw new Error(`Unknown locale: ${lang}`);
 
 const homeUrls = { en: '/en/', ru: '/ru/' };
 const data = aboutData[lang];
+// Split ONLY on the layout separator «·»; the slash inside a segment
+// («Yandex Search / AI») is part of the org name, not our punctuation.
+const roleParts = data.role.split(/\s*·\s*/).filter(Boolean);
+const facts = data.facts.map((fact) => ({
+  ...fact,
+  valueParts: fact.value.split(/\s*·\s*/),
+}));
 
 // The «who I am» prose — the pages/index entry (draft-guarded: while the
 // owner hasn't cleared `draft`, prod builds simply skip tier V).
@@ -75,7 +82,7 @@ const doors = [
   { href: `/${lang}/blog/`, title: t(lang, 'nav.blog'), desc: t(lang, 'home.doorBlog') },
   {
     href: `/${lang}/experiments/`,
-    title: t(lang, 'nav.experiments'),
+    title: t(lang, 'home.lab'),
     desc: t(lang, 'home.doorExperiments'),
   },
 ];
@@ -117,66 +124,58 @@ const jsonLd = {
   jsonLd={jsonLd}
   mastheadHalo
 >
-  {/* I. HERO — the italic name over the role label (COV-1 mask reveal). */}
-  <section class="hero home-col" data-reveal="hero">
+  {/* I. HERO — the name over one role meta-line on the central axis. */}
+  <section class="hero home-col cover-section" data-reveal="hero">
     <h1 class="hero-name">
       <span class="hero-line"><span class="hero-line-inner">{authorName[lang]}</span></span>
     </h1>
-    <p class="hero-label">
-      <span class="hero-line"
-        ><span class="hero-line-inner hero-line-late">{data.role}</span></span
-      >
-    </p>
+    <Label as="p" class="hero-label">
+      <span class="hero-line">
+        <span class="hero-line-inner role-list">
+          {roleParts.map((part) => <span>{part}</span>)}
+        </span>
+      </span>
+    </Label>
   </section>
 
-  {/* II. INTRO — positioning lead + the marginalia slip in its own grid
-      column on wide screens (in flow: overlap is impossible by construction). */}
-  <section class="intro home-col" id="intro">
+  {
+    /* II. INTRO — positioning lead + the marginalia slip in its own grid
+      column on wide screens (in flow: overlap is impossible by construction). */
+  }
+  <section class="intro home-col cover-section" id="intro">
     <p class="intro-text" data-reveal="">{data.positioning}</p>
     <Marginalia class="home-note">{t(lang, 'home.marginalia')}</Marginalia>
   </section>
 
-  {/* III. STATS — the instant résumé: large Cormorant figures. */}
-  <section class="stats home-col">
-    <dl class="stats-row" data-reveal="stagger">
+  {/* III. PROOF — one quiet row of compact, sentence-like facts. */}
+  <section class="proof home-wide cover-section">
+    <ul class="proof-row" data-reveal="stagger">
       {
         data.stats.map((stat) => (
-          <div class="stat">
-            <dd>{stat.value}</dd>
-            <dt>{stat.label}</dt>
-          </div>
+          <li class="proof-fact">
+            <Label as="span" class="proof-copy">
+              <span class="proof-value">{stat.value}</span> <span>{stat.label}</span>
+            </Label>
+          </li>
         ))
       }
-    </dl>
+    </ul>
   </section>
 
   {/* IV. DOORS — two adjoining cards (docs/02 §3.5 corner law). */}
   <nav
-    class="doors card-group card-group--band"
+    class="doors home-wide cover-section card-group card-group--band"
     aria-label={t(lang, 'nav.primary')}
     data-reveal="stagger"
   >
     {
       doors.map((door) => (
-        <a class="door" href={door.href}>
-          <span class="door-title">{door.title}</span>
-          <span class="door-desc">{door.desc}</span>
-          <span class="door-arrow" aria-hidden="true">
-            <svg
-              width="28"
-              height="10"
-              viewBox="0 0 28 10"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <path d="M0 5h26" />
-              <path d="m22 1 4 4-4 4" />
-            </svg>
-          </span>
-        </a>
+        <div class="door">
+          <ArrowLink class="door-link" href={door.href}>
+            <span class="door-title">{door.title}</span>
+          </ArrowLink>
+          <p class="door-desc">{door.desc}</p>
+        </div>
       ))
     }
   </nav>
@@ -193,32 +192,40 @@ const jsonLd = {
             <div class="about-prose prose">
               <AboutContent />
             </div>
-            <aside class="about-facts">
+            <aside class="about-aside">
+              <dl class="about-facts">
+                {facts.map((fact) => (
+                  <div class="fact">
+                    <Label as="dt">{fact.label}</Label>
+                    <dd class="fact-value">
+                      {fact.valueParts.map((part) => (
+                        <span>{part}</span>
+                      ))}
+                    </dd>
+                  </div>
+                ))}
+                <div class="fact">
+                  <Label as="dt">{data.linksLabel}</Label>
+                  <dd>
+                    <ul class="fact-links">
+                      {data.links.map((link) => (
+                        <li>
+                          <a href={link.href}>{link.label}</a>
+                        </li>
+                      ))}
+                      {/* TODO(owner): Telegram + LinkedIn (decision of 2026-07-07). */}
+                    </ul>
+                  </dd>
+                </div>
+              </dl>
               {/* Fludd's mirror of the cosmos (docs/09 HIER-02) — an engraved
-                  medallion in the margin, with its museum label. */}
+                  medallion with its museum-provenance label. */}
               <figure class="about-medallion">
                 <div class="medallion-art" aria-hidden="true" />
                 <figcaption>
                   <Label as="span">Utriusque Cosmi · 1617</Label>
                 </figcaption>
               </figure>
-              {data.facts.map((fact) => (
-                <div class="fact">
-                  <Label as="p">{fact.label}</Label>
-                  <p class="fact-value">{fact.value}</p>
-                </div>
-              ))}
-              <div class="fact">
-                <Label as="p">{data.linksLabel}</Label>
-                <ul class="fact-links">
-                  {data.links.map((link) => (
-                    <li>
-                      <a href={link.href}>{link.label}</a>
-                    </li>
-                  ))}
-                  {/* TODO(owner): Telegram + LinkedIn (decision of 2026-07-07). */}
-                </ul>
-              </div>
             </aside>
           </div>
         </div>
@@ -233,7 +240,13 @@ const jsonLd = {
         <header class="section-head" data-reveal="">
           <h2>{t(lang, 'home.writing')}</h2>
         </header>
-        <div class="card-group card-group--grid" data-cols="3" data-reveal="stagger">
+        {/* A grid has exactly as many cells as it has content: two entries
+            never sit in a three-column frame with a hole at the end. */}
+        <div
+          class="card-group card-group--grid"
+          data-cols={writing.length >= 3 ? '3' : '2'}
+          data-reveal="stagger"
+        >
           {writing.map((entry) => (
             <EntryCard
               href={getEntryUrl(entry)}
@@ -248,7 +261,7 @@ const jsonLd = {
           ))}
         </div>
         <p class="section-more" data-reveal="">
-          <ArrowLink href={`/${lang}/blog/`}>{t(lang, 'nav.blog')}</ArrowLink>
+          <ArrowLink href={`/${lang}/blog/`}>{t(lang, 'home.allWriting')}</ArrowLink>
         </p>
       </section>
     )
@@ -262,7 +275,11 @@ const jsonLd = {
           <header class="section-head" data-reveal="">
             <h2>{t(lang, 'home.experiments')}</h2>
           </header>
-          <div class="card-group card-group--grid" data-cols="3" data-reveal="stagger">
+          <div
+            class="card-group card-group--grid"
+            data-cols={lab.length >= 3 ? '3' : '2'}
+            data-reveal="stagger"
+          >
             {lab.map((entry) => (
               <EntryCard
                 href={getEntryUrl(entry)}
@@ -270,11 +287,12 @@ const jsonLd = {
                 description={entry.data.description}
                 meta={String(entry.data.date.getFullYear())}
                 status={STATUS_LABEL[entry.data.status]}
+                statusTone={entry.data.status === 'live' ? 'live' : undefined}
               />
             ))}
           </div>
           <p class="section-more" data-reveal="">
-            <ArrowLink href={`/${lang}/experiments/`}>{t(lang, 'nav.experiments')}</ArrowLink>
+            <ArrowLink href={`/${lang}/experiments/`}>{t(lang, 'home.allExperiments')}</ArrowLink>
           </p>
         </div>
       </section>
@@ -283,19 +301,21 @@ const jsonLd = {
 </CoverLayout>
 
 <style>
-  /* ------------------------------------------------------------------ *
-   * The centered column all reading content aligns to.
-   * ------------------------------------------------------------------ */
   .home-col {
-    max-width: 44rem;
+    max-width: var(--measure-prose);
     margin-inline: auto;
   }
 
-  /* ------------------------------------------------------------------ *
-   * I. HERO — italic display name, then the role label.
-   * ------------------------------------------------------------------ */
+  .home-wide {
+    max-width: calc(var(--measure-prose) + var(--gutter-sidenote));
+    margin-inline: auto;
+  }
+
+  /* I. HERO */
   .hero {
-    padding-block: var(--space-12) var(--space-8);
+    display: grid;
+    gap: var(--gap-inside);
+    text-align: center;
   }
 
   .hero-name {
@@ -303,21 +323,14 @@ const jsonLd = {
     font-family: var(--font-display);
     font-style: italic;
     font-weight: 500;
-    font-size: var(--step-4);
+    font-size: var(--step-5);
     line-height: var(--leading-tight);
-    letter-spacing: 0.01em;
   }
 
-  .hero-label {
-    margin: var(--space-4) 0 0;
-    font-family: var(--font-smallcaps);
-    font-weight: 500;
-    font-size: var(--step--1);
-    letter-spacing: var(--tracking-label);
-    color: var(--ink-soft);
+  .hero :global(.hero-label) {
+    margin: 0;
   }
 
-  /* COV-1 — the mask: lines clip, inners rise from under the fold line. */
   .hero-line {
     display: block;
     overflow: hidden;
@@ -327,130 +340,98 @@ const jsonLd = {
     display: block;
   }
 
-  :global(:root.js) .hero-line-inner {
-    transform: translateY(110%);
-    transition: transform var(--dur-large) var(--ease-out);
+  .role-list {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--gap-inside);
   }
 
-  :global(:root.js) .hero.is-in .hero-line-inner {
-    transform: none;
+  .role-list > span + span::before {
+    content: '·';
+    margin-inline-end: var(--gap-inside);
   }
 
-  :global(:root.js) .hero .hero-line-late {
-    transition-delay: calc(2 * var(--stagger));
-  }
-
-  /* ------------------------------------------------------------------ *
-   * II. INTRO — the lead + the marginalia slip.
-   * Narrow: the slip is an inset block below the lead (in flow).
-   * Wide (>=1280): a grid whose first column reproduces the home-col
-   * auto margin, so the lead stays on axis and the slip gets its own
-   * column IN FLOW — vertical overlap is impossible by construction.
-   * Breakpoint math: cover content cc = V − 15rem(rail) − 6rem(padding);
-   * need (cc−44)/2 ≥ 7rem → V ≥ 79rem ≈ 1264px → 1280px with margin.
-   * ------------------------------------------------------------------ */
+  /* II. INTRO */
   .intro {
-    padding-block: var(--space-8) var(--space-8);
+    display: grid;
+    gap: var(--gap-block);
   }
 
   .intro-text {
-    max-width: 36rem;
+    max-width: var(--measure-prose);
     margin: 0;
-    font-family: var(--font-smallcaps);
-    font-weight: 500;
-    font-size: var(--step-0);
-    line-height: 1.65;
+    font-family: var(--font-body);
+    font-weight: 400;
+    font-size: var(--step-1);
+    line-height: var(--leading-body);
     color: var(--ink);
+    text-align: start;
   }
 
-  .intro :global(.home-note) {
-    margin-block-start: var(--space-6);
-  }
-
-  @media (min-width: 1280px) {
+  @media (min-width: 1080px) {
     .intro {
-      display: grid;
-      max-width: none; /* the grid takes over the centering */
-      grid-template-columns:
-        [margin] calc((100% - 44rem) / 2)
-        [text] minmax(0, 36rem)
-        [gutter] var(--space-8)
-        [note] 13rem
-        [rest] 1fr;
+      max-width: calc(var(--measure-prose) + var(--gutter-sidenote) + var(--gap-inside));
+      grid-template-columns: minmax(0, var(--measure-prose)) minmax(0, var(--gutter-sidenote));
+      gap: var(--gap-inside);
       align-items: start;
     }
 
     .intro-text {
-      grid-row: 1;
-      grid-column: text;
+      grid-column: 1;
     }
 
     .intro :global(.home-note) {
-      grid-row: 1;
-      grid-column: note;
-      margin-block-start: -0.5rem; /* optics: slip caps ≈ lead's first line */
+      grid-column: 2;
     }
 
-    /* In the right margin the hand points back at the text, as in MSS. */
     .intro :global(.home-note .marginalia-mark) {
       transform: scaleX(-1);
     }
   }
 
-  /* ------------------------------------------------------------------ *
-   * III. STATS — large oldstyle figures with museum-label captions.
-   * ------------------------------------------------------------------ */
-  .stats {
-    padding-block: var(--space-4) var(--space-8);
-  }
-
-  .stats-row {
+  /* III. PROOF */
+  .proof-row {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-8) var(--space-12);
+    justify-content: center;
+    gap: var(--space-4);
+    padding: 0;
     margin: 0;
+    list-style: none;
   }
 
-  .stat dd {
-    margin: 0;
-    font-family: var(--font-display);
-    font-weight: 300;
-    font-size: var(--step-3);
-    line-height: var(--leading-none);
-    font-variant-numeric: oldstyle-nums;
+  .proof-fact {
+    display: flex;
   }
 
-  .stat dt {
-    max-width: 11rem;
-    margin-top: var(--space-2);
-    font-family: var(--font-sans);
-    font-size: var(--step--1);
-    letter-spacing: var(--tracking-label);
-    text-transform: uppercase;
+  .proof-fact + .proof-fact {
+    padding-inline-start: var(--space-4);
+    border-inline-start: var(--hairline) solid var(--ink-faint);
+  }
+
+  .proof :global(.proof-copy) {
     color: var(--ink-soft);
   }
 
-  /* ------------------------------------------------------------------ *
-   * IV. DOORS — two adjoining cards on the same 44rem axis.
-   * Corner geometry comes from .card-group (docs/02 §3.5).
-   * ------------------------------------------------------------------ */
-  .doors {
-    max-width: 44rem;
-    margin-inline: auto;
-    padding-block: var(--space-8);
+  .proof-value {
+    font-weight: 600;
   }
 
+  /* IV. DOORS */
   .door {
+    position: relative;
     display: flex;
     flex-direction: column;
-    gap: var(--space-3);
-    padding: var(--space-8);
+    align-items: stretch;
+    gap: var(--gap-inside);
+    padding: var(--gap-block);
     border-start-start-radius: var(--card-radius-ss, var(--radius-card));
     border-start-end-radius: var(--card-radius-se, var(--radius-card));
     border-end-end-radius: var(--card-radius-ee, var(--radius-card));
     border-end-start-radius: var(--card-radius-es, var(--radius-card));
     background-color: var(--paper-raised);
-    box-shadow: inset 0 0 0 var(--hairline) var(--card-edge, transparent);
+    box-shadow: inset 0 0 0 var(--hairline) var(--card-edge);
     text-decoration: none;
     transition:
       transform var(--dur-small) var(--ease-inout),
@@ -460,14 +441,28 @@ const jsonLd = {
 
   .door:hover,
   .door:focus-visible {
-    transform: translateY(-2px);
-    background-color: var(--paper-raised-hover, var(--paper-raised));
+    transform: translateY(calc(-1 * var(--hairline)));
+    background-color: var(--paper-raised-hover);
     box-shadow:
-      inset 0 0 0 var(--hairline) var(--card-edge, transparent),
-      var(--shadow-card-hover, 0 14px 36px rgba(29, 26, 46, 0.09));
+      inset 0 0 0 var(--hairline) var(--card-edge),
+      var(--shadow-card-hover);
+  }
+
+  .door :global(.door-link) {
+    justify-content: space-between;
+    color: var(--ink);
+    letter-spacing: normal;
+    text-transform: none;
+  }
+
+  .door :global(.door-link)::after {
+    content: '';
+    position: absolute;
+    inset: 0;
   }
 
   .door-title {
+    display: block;
     font-family: var(--font-display);
     font-weight: 500;
     font-size: var(--step-2);
@@ -477,38 +472,30 @@ const jsonLd = {
 
   .door-desc {
     flex: 1;
+    margin: 0;
     font-family: var(--font-body);
-    font-size: var(--step--1);
+    font-size: var(--step-0);
     line-height: var(--leading-body);
     color: var(--ink-soft);
   }
 
-  .door-arrow {
-    color: var(--ink-soft);
-    transition:
-      color var(--dur-micro) var(--ease-inout),
-      transform var(--dur-small) var(--ease-inout);
-  }
-
-  .door:hover .door-arrow,
-  .door:focus-visible .door-arrow {
-    color: var(--accent);
-    transform: translateX(6px);
-  }
-
   @media (max-width: 639px) {
     .door {
-      padding: var(--space-6);
+      padding: var(--gap-block) var(--gap-inside);
+    }
+
+    .proof-row {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .proof-fact + .proof-fact {
+      padding-inline-start: 0;
+      border-inline-start: 0;
     }
   }
 
-  /* ------------------------------------------------------------------ *
-   * V. WHO I AM — prose + facts, on the reading measure.
-   * ------------------------------------------------------------------ */
-  #about {
-    padding-block: var(--space-12) var(--space-section);
-  }
-
+  /* V. ABOUT */
   .about-wrap {
     max-width: calc(var(--measure-prose) + var(--gutter-sidenote));
     margin-inline: auto;
@@ -516,53 +503,78 @@ const jsonLd = {
 
   .about-body {
     display: grid;
-    grid-template-columns: minmax(0, var(--measure-prose)) 1fr;
-    gap: var(--space-12);
+    gap: var(--gap-group);
+  }
+
+  /* align-content pinned to start: a stretched grid track would otherwise
+     distribute the prose column's spare height between the fact rows. */
+  .about-aside {
+    display: grid;
+    align-content: start;
+    gap: var(--gap-block);
   }
 
   .about-facts {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-6);
-    font-size: var(--step--1);
+    display: grid;
+    align-content: start;
+    gap: var(--gap-block);
+    margin: 0;
   }
 
-  .fact-value {
-    margin: var(--space-1) 0 0;
+  /* dt and dd read as ONE unit: proximity does the grouping (the 16px
+     pair-gap made the column fall apart into loose lines). */
+  .fact {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .fact dd {
+    margin: 0;
+    font-size: var(--step-0);
     color: var(--ink);
+  }
+
+  .fact-value > span + span::before {
+    content: ', ';
   }
 
   .fact-links {
     list-style: none;
-    margin: var(--space-1) 0 0;
-    padding: 0;
     display: flex;
     flex-direction: column;
-    gap: var(--space-1);
+    gap: var(--gap-inside);
+    margin: 0;
+    padding: 0;
   }
 
-  @media (max-width: 1080px) {
+  @media (min-width: 900px) {
     .about-body {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, var(--measure-prose)) minmax(0, 1fr);
     }
 
-    .about-facts {
-      flex-direction: row;
-      flex-wrap: wrap;
-      gap: var(--space-8);
-      padding-top: var(--space-6);
+    .about-medallion {
+      order: -1;
+    }
+  }
+
+  @media (max-width: 899px) {
+    .about-aside {
+      padding-block-start: var(--gap-block);
       border-top: var(--hairline) solid var(--ink-faint);
     }
+
+    .about-medallion {
+      justify-self: center;
+      text-align: center;
+    }
   }
 
-  /* ------------------------------------------------------------------ *
-   * VI–VII. SECTIONS
-   * ------------------------------------------------------------------ */
+  /* VI–VII. WRITING AND LAB */
   .section-head {
     display: flex;
     align-items: baseline;
-    gap: var(--space-4);
-    margin-bottom: var(--space-8);
+    gap: var(--gap-inside);
+    margin-bottom: var(--gap-block);
   }
 
   .section-head :global(h2) {
@@ -570,34 +582,29 @@ const jsonLd = {
   }
 
   .section-more {
-    margin: var(--space-8) 0 0;
+    margin: var(--gap-block) 0 0;
   }
 
-  /* The "ink" plate — same tokens, locally dark (docs/02 §2 rules).
-     Backdrop: Cellarius' planisphere in candlelight (docs/09 MAP-01),
-     baked to the dark tokens; a wash keeps the cards and labels legible. */
+  /* Cellarius remains readable below a quiet local-dark wash. */
   .ink-panel {
     position: relative;
     overflow: hidden;
-    background-color: var(--paper);
+    box-sizing: border-box;
+    padding: var(--gap-group) var(--gap-block);
+    border: var(--hairline) solid var(--card-edge);
+    border-radius: var(--radius-card);
+    background-color: var(--paper-deep);
     background-image: url('/art/map-01-dark.webp');
     background-size: cover;
-    background-position: center 32%;
+    background-position: center;
     color: var(--ink);
-    border-radius: var(--radius-card);
-    padding: var(--space-12) var(--space-8);
   }
 
   .ink-panel::before {
     content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(
-      to bottom,
-      rgba(22, 19, 31, 0.55),
-      rgba(22, 19, 31, 0.25) 40%,
-      rgba(22, 19, 31, 0.6)
-    );
+    background: color-mix(in srgb, var(--paper) 35%, transparent);
     pointer-events: none;
   }
 
@@ -605,13 +612,12 @@ const jsonLd = {
     position: relative;
   }
 
-  /* The engraved medallion in the facts margin. */
   .about-medallion {
-    margin: 0 0 var(--space-2);
+    margin: 0;
   }
 
   .medallion-art {
-    inline-size: 11rem;
+    inline-size: calc(var(--gutter-sidenote) - var(--space-24) - var(--space-4));
     aspect-ratio: 1;
     background-color: color-mix(in srgb, var(--ink) 82%, transparent);
     -webkit-mask-image: url('/art/hier-02-mask.webp');
@@ -625,7 +631,7 @@ const jsonLd = {
   }
 
   .about-medallion figcaption {
-    margin-top: var(--space-2);
+    margin-top: var(--gap-inside);
     color: var(--ink-soft);
   }
 </style>
