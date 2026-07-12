@@ -83,6 +83,7 @@
   --leading-none: 1; /* large ordinals, hero numerals */
   --tracking-label: 0.09em; /* museum labels, docs/02 §1.2 */
   --tracking-micro: 0.14em; /* micro-labels at --step--2: finer type carries wider air (v3 §1) */
+  --tracking-display: 0.04em; /* engraved small-caps display (the home hero title page, v3 §4) */
 
   /* ---------------------------------------------------------------- *
    * Spacing — 4px base unit, vertical rhythm in 8px multiples

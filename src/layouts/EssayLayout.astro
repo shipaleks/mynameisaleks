@@ -16,6 +16,7 @@
 import BaseLayout from './BaseLayout.astro';
 import Label from '../components/Label.astro';
 import Dingbat from '../components/Dingbat.astro';
+import Hairline from '../components/Hairline.astro';
 import { isLocale } from '../i18n/config';
 import { t } from '../i18n/ui';
 
@@ -55,34 +56,39 @@ const mdPath = mdUrl ? new URL(mdUrl, Astro.url).pathname : undefined;
 
 <BaseLayout lang={lang} title={title} ogType="article" {...baseProps} footerNarrow={true}>
   <slot name="head" slot="head" />
+  {/* READ-8 — the reading-progress hairline: CSS scroll-driven, 2px accent,
+      reading pages only; browsers without the timeline (or reduced motion,
+      via the zeroed tokens) simply never see it. */}
+  <div class="essay-progress" aria-hidden="true"></div>
   <article class="essay">
     {
-      /* Headpiece (заставка): the starred hemisphere with constellation
-        figures (docs/09 MAP-02), an engraved band painted with --ink. */
+      /* The v2 floating headpiece band is gone (owner verdict §2.1):
+        the page opens typographically — kicker, title, then an anchored
+        printed rule with the ◆; engravings live at the margins and the
+        colophon now. */
     }
-    <div class="essay-headpiece" aria-hidden="true"></div>
     <header class="essay-header">
       <p class="essay-kicker">
         {
           rubric &&
             (rubricHref ? (
               <a class="kicker-link" href={rubricHref}>
-                <Label as="span">{rubric}</Label>
+                <Label as="span" size="micro">{rubric}</Label>
               </a>
             ) : (
-              <Label as="span">{rubric}</Label>
+              <Label as="span" size="micro">{rubric}</Label>
             ))
         }
         {
           isoDate && (
-            <Label as="time" datetime={isoDate}>
+            <Label as="time" size="micro" datetime={isoDate}>
               {displayDate}
             </Label>
           )
         }
         {
           typeof readingMinutes === 'number' && (
-            <Label as="span">{`${readingMinutes} ${t(lang, 'post.minRead')}`}</Label>
+            <Label as="span" size="micro">{`${readingMinutes} ${t(lang, 'post.minRead')}`}</Label>
           )
         }
       </p>
@@ -93,6 +99,10 @@ const mdPath = mdUrl ? new URL(mdUrl, Astro.url).pathname : undefined;
         {
           mdUrl && (
             <p class="md-agent-line">
+              {/* ONE inline formatting context: the eye link, its label and
+                  the mono path all sit on the SAME baseline (owner verdict
+                  §2.2 — the v2 flex container synthesized its own box and
+                  the path drifted 3.6px lower; measured). */}
               <a
                 class="md-eye"
                 href={mdUrl}
@@ -126,6 +136,8 @@ const mdPath = mdUrl ? new URL(mdUrl, Astro.url).pathname : undefined;
           )
         }
       </div>
+      {/* The anchored printed rule closes the head matter (verdict §2.1). */}
+      <Hairline dingbat="diamond" class="essay-rule" />
     </header>
 
     <div class="essay-body prose">
@@ -187,21 +199,44 @@ const mdPath = mdUrl ? new URL(mdUrl, Astro.url).pathname : undefined;
     padding-block-start: var(--space-12);
   }
 
-  /* The engraved headpiece above the header. */
-  .essay-headpiece {
-    width: 100%;
-    block-size: var(--space-24);
-    margin-block-end: var(--space-8);
-    background-color: color-mix(in srgb, var(--ink) 28%, transparent);
-    -webkit-mask-image: url('/art/map-02-band.webp');
-    mask-image: url('/art/map-02-band.webp');
-    -webkit-mask-size: cover;
-    mask-size: cover;
-    -webkit-mask-repeat: no-repeat;
-    mask-repeat: no-repeat;
-    -webkit-mask-position: center;
-    mask-position: center;
-    pointer-events: none;
+  /* READ-8 — the reading progress hairline. Scroll-driven CSS only: the
+     bar exists solely where animation-timeline is supported; the token
+     neutralizer cannot zero a scroll timeline, so reduced motion hides it
+     outright (it is motion feedback, not content). */
+  .essay-progress {
+    display: none;
+  }
+
+  @supports (animation-timeline: scroll()) {
+    .essay-progress {
+      display: block;
+      position: fixed;
+      inset-block-start: 0;
+      inset-inline: 0;
+      z-index: 40;
+      block-size: calc(2 * var(--hairline));
+      background-color: var(--accent);
+      transform-origin: 0 50%;
+      transform: scaleX(0);
+      animation: essay-progress linear both;
+      animation-timeline: scroll();
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .essay-progress {
+        display: none;
+      }
+    }
+  }
+
+  @keyframes essay-progress {
+    from {
+      transform: scaleX(0);
+    }
+
+    to {
+      transform: scaleX(1);
+    }
   }
 
   /* Small caps rows must NOT inherit the prose strut: without their own
@@ -238,13 +273,14 @@ const mdPath = mdUrl ? new URL(mdUrl, Astro.url).pathname : undefined;
   .essay-tools {
     display: grid;
     gap: var(--space-2);
-    margin: 0 0 var(--space-8);
+    margin: 0;
     font-size: var(--step--1); /* kill the prose strut (see .essay-kicker) */
     line-height: var(--leading-body);
   }
 
-  .essay-tools:empty {
-    margin: 0 0 var(--space-6);
+  /* The anchored rule owns the gap between head matter and body. */
+  .essay-header :global(.essay-rule) {
+    margin-block: var(--space-6) var(--space-8);
   }
 
   .badge {
@@ -275,25 +311,33 @@ const mdPath = mdUrl ? new URL(mdUrl, Astro.url).pathname : undefined;
     text-underline-offset: var(--space-1);
   }
 
+  /* One inline formatting context — every text box shares the real
+     baseline; no flex, no synthesized alignment (verdict §2.2). */
   .md-agent-line {
-    display: flex;
-    align-items: baseline;
-    gap: var(--space-3);
     min-width: 0;
     margin: 0;
+    overflow: hidden;
     white-space: nowrap;
+    text-overflow: ellipsis;
   }
 
   .md-eye {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
+    display: inline;
+    margin-inline-end: var(--space-3);
     font-family: var(--font-sans);
-    font-size: var(--step--1);
-    letter-spacing: var(--tracking-label);
+    font-size: var(--step--2);
+    font-weight: 500;
+    letter-spacing: var(--tracking-micro);
     text-transform: uppercase;
     color: var(--ink-soft);
     text-decoration: none;
+  }
+
+  /* The eye glyph rides the text line: a fixed optical drop from the
+     baseline, verified by the numeric alignment audit. */
+  .md-eye svg {
+    vertical-align: -0.22em;
+    margin-inline-end: var(--space-2);
   }
 
   .md-eye:hover,
@@ -303,12 +347,9 @@ const mdPath = mdUrl ? new URL(mdUrl, Astro.url).pathname : undefined;
   }
 
   .md-url {
-    min-width: 0;
-    overflow: hidden;
     font-family: var(--font-mono);
     font-size: var(--step--1);
     color: var(--ink-soft);
-    text-overflow: ellipsis;
     text-decoration-thickness: var(--hairline);
   }
 

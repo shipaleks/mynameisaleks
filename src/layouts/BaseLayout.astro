@@ -32,8 +32,9 @@ import { t } from '../i18n/ui';
 //   mdUrl?                    — `.md` twin path (docs/03 §5).
 //   ogType?                   — 'website' (default) or 'article'.
 //   jsonLd?                   — object serialised into a ld+json script.
-//   mastheadHalo?             — true renders the engraved Empyrean ring
-//                               (Doré, docs/09) behind the ꙮ sign; home only.
+//   signSize?                 — rendered size of the ꙮ sign (64 default;
+//                               the home hero raises it to 96: with the halo
+//                               gone, the living sign IS the first image).
 //   footerNarrow?             — true aligns the footer to the reading column
 //                               (EssayLayout pages, blueprint L6).
 //   footerWidth?              — 'feed' aligns the footer to the listing column
@@ -55,7 +56,7 @@ const {
   mdUrl,
   ogType = 'website',
   jsonLd,
-  mastheadHalo = false,
+  signSize = 64,
   footerNarrow = false,
   footerWidth = 'cover',
   railContents = [],
@@ -239,20 +240,17 @@ const llmsShort = llmsUrl.replace(/^https?:\/\//, '');
 
       <div class="page">
         <header class="masthead">
-          {/* The engraved Empyrean (Doré, Rosa Celeste — docs/09 DORE-01):
-              a luminance mask painted with --ink, so the ring turns to chalk
-              in the dark theme by itself. The void of light at its centre is
-              exactly where the sign sits. */}
-          {mastheadHalo && <div class="masthead-halo" aria-hidden="true"></div>}
           {/* The eye is the portal: click opens the spatial mode (JS), or
-              simply leads home without it. The wordmark is the plain way home. */}
+              simply leads home without it. The wordmark is the plain way home.
+              The v2 halo is gone (owner verdict §2.4): engravings surface in
+              the margins now, and the living sign carries the first screen. */}
           <a
             class="masthead-sign"
             href={`/${lang}/`}
             data-spatial-open
             title={t(lang, 'spatial.toggle')}
           >
-            <MultiocularLogo size={64} label={t(lang, 'spatial.toggle')} />
+            <MultiocularLogo size={signSize} label={t(lang, 'spatial.toggle')} />
           </a>
           <a class="masthead-word" href={`/${lang}/`}>{siteName}</a>
         </header>
@@ -545,40 +543,12 @@ const llmsShort = llmsUrl.replace(/^https?:\/\//, '');
    * MASTHEAD — the sign above the word, centered on every page.
    * ---------------------------------------------------------------- */
   .masthead {
-    --masthead-sign: 64px; /* geometric constant: the rendered sign size */
     position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: var(--space-4);
     padding: var(--space-12) var(--space-6) var(--space-8);
-  }
-
-  /* The Empyrean ring (docs/09 DORE-01): centred on the sign, painted in
-     --ink through a feathered luminance mask — engraving, not a picture.
-     Static by construction; pointer-events off, the page reads through it. */
-  .masthead-halo {
-    position: absolute;
-    left: 50%;
-    top: calc(var(--space-12) + var(--masthead-sign) / 2); /* the sign's centre */
-    inline-size: min(48rem, 100%);
-    aspect-ratio: 1;
-    transform: translate(-50%, -50%);
-    background-color: color-mix(in srgb, var(--ink) 42%, transparent);
-    -webkit-mask-image: url('/art/dore-01-mask.webp');
-    mask-image: url('/art/dore-01-mask.webp');
-    -webkit-mask-size: contain;
-    mask-size: contain;
-    -webkit-mask-repeat: no-repeat;
-    mask-repeat: no-repeat;
-    -webkit-mask-position: center;
-    mask-position: center;
-    pointer-events: none;
-  }
-
-  .masthead-sign,
-  .masthead-word {
-    position: relative; /* above the halo */
   }
 
   .masthead-sign {

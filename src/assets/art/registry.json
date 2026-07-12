@@ -3,7 +3,10 @@
   "works": [
     {
       "id": "dore-01",
-      "title": { "en": "Rosa Celeste (Paradiso, Canto 31)", "ru": "Небесная роза (Рай, песнь XXXI)" },
+      "title": {
+        "en": "Rosa Celeste (Paradiso, Canto 31)",
+        "ru": "Небесная роза (Рай, песнь XXXI)"
+      },
       "artist": "Gustave Doré",
       "date": "c. 1867",
       "source": "Wikimedia Commons",
@@ -11,8 +14,12 @@
       "license": "PD",
       "credit": "Gustave Doré, c. 1867 · Wikimedia Commons · PD",
       "status": "placed",
-      "files": { "mask": "/art/dore-01-mask.webp" },
-      "placements": ["home-masthead-halo"]
+      "files": {
+        "mask": "/art/dore-01-mask.webp"
+      },
+      "placements": [
+        "home-writing-margin"
+      ]
     },
     {
       "id": "map-01",
@@ -27,12 +34,21 @@
       "license": "PD",
       "credit": "Andreas Cellarius, 1660 · Wikimedia Commons · PD",
       "status": "placed",
-      "files": { "duoDark": "/art/map-01-dark.webp", "maskStamp": "/art/map-01-stamp.webp" },
-      "placements": ["home-lab-panel", "essay-colophon-stamp"]
+      "files": {
+        "duoDark": "/art/map-01-dark.webp",
+        "maskStamp": "/art/map-01-stamp.webp"
+      },
+      "placements": [
+        "home-lab-panel",
+        "essay-colophon-stamp"
+      ]
     },
     {
       "id": "ezek-03",
-      "title": { "en": "Ezekiel's Wheels", "ru": "Колёса Иезекииля" },
+      "title": {
+        "en": "Ezekiel's Wheels",
+        "ru": "Колёса Иезекииля"
+      },
       "artist": "William Blake",
       "date": "c. 1803–1805",
       "source": "Wikimedia Commons (Boston MFA)",
@@ -40,8 +56,13 @@
       "license": "PD",
       "credit": "William Blake, c. 1803–05 · Museum of Fine Arts, Boston · PD",
       "status": "placed",
-      "files": { "duoLight": "/art/ezek-03-light.webp", "duoDark": "/art/ezek-03-dark.webp" },
-      "placements": ["404"]
+      "files": {
+        "duoLight": "/art/ezek-03-light.webp",
+        "duoDark": "/art/ezek-03-dark.webp"
+      },
+      "placements": [
+        "404"
+      ]
     },
     {
       "id": "hier-02",
@@ -56,12 +77,19 @@
       "license": "PD",
       "credit": "Robert Fludd — J. T. de Bry, 1617 · Wikimedia Commons · PD",
       "status": "placed",
-      "files": { "mask": "/art/hier-02-mask.webp" },
-      "placements": ["home-about-medallion"]
+      "files": {
+        "mask": "/art/hier-02-mask.webp"
+      },
+      "placements": [
+        "home-about-medallion"
+      ]
     },
     {
       "id": "dore-02",
-      "title": { "en": "The Ninth Heaven (Paradiso, Canto 28)", "ru": "Девятое небо (Рай, песнь XXVIII)" },
+      "title": {
+        "en": "The Ninth Heaven (Paradiso, Canto 28)",
+        "ru": "Девятое небо (Рай, песнь XXVIII)"
+      },
       "artist": "Gustave Doré",
       "date": "c. 1867",
       "source": "Wikimedia Commons",
@@ -84,9 +112,11 @@
       "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cellarius_Harmonia_Macrocosmica_-_Haemisphaerium_Stellatum_Boreale_Antiquum.jpg",
       "license": "PD",
       "credit": "Andreas Cellarius, 1660 · Wikimedia Commons · PD",
-      "status": "placed",
-      "files": { "maskBand": "/art/map-02-band.webp" },
-      "placements": ["essay-headpiece"]
+      "status": "approved",
+      "files": {
+        "maskBand": "/art/map-02-band.webp"
+      },
+      "placements": []
     }
   ]
 }

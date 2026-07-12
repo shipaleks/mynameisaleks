@@ -62,7 +62,7 @@ function countLabel(n = 0) {
   <div class="experiments">
     <header class="experiments-header">
       <h1>{t(lang, 'experiments.title')}</h1>
-      <Label as="p">{countLabel(experiments.length)}</Label>
+      <Label as="p" size="micro">{countLabel(experiments.length)}</Label>
     </header>
 
     {experiments.length === 0 && <p class="empty">{t(lang, 'experiments.empty')}</p>}
@@ -81,6 +81,7 @@ function countLabel(n = 0) {
                   <div class="row-datecell">
                     <Label
                       as="time"
+                      size="micro"
                       class="row-date"
                       datetime={entry.data.date.toISOString().slice(0, 10)}
                     >
@@ -91,6 +92,7 @@ function countLabel(n = 0) {
                     </Label>
                     <Label
                       as="span"
+                      size="micro"
                       class="row-status"
                       data-tone={entry.data.status === 'live' ? 'live' : 'quiet'}
                     >

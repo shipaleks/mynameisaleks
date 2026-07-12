@@ -84,10 +84,12 @@ const { class: className, curl = false } = Astro.props;
   .marginalia--curl {
     transform: perspective(1200px) rotateY(4.5deg);
     transform-origin: 100% 50%;
+    /* The gutter shade: a narrow ink breath at the receding edge, feathered
+       to nothing — a scanner's shadow, not a panel. */
     background-image: linear-gradient(
       to right,
-      color-mix(in srgb, var(--ink) 7%, transparent),
-      transparent var(--space-12)
+      color-mix(in srgb, var(--ink) 5%, transparent),
+      transparent var(--space-6)
     );
   }
 

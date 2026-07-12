@@ -1,28 +1,29 @@
 ---
 /**
- * `/{lang}/` — the home, version 4: home × about merged (owner review
- * 11.07.2026 — «первая страница и резюме — про одно и то же»).
+ * `/{lang}/` — the home, version 5 (v3 blueprint §4): content-first.
  *
- * One page-«я», composed as iconostasis tiers (docs/08 §2):
- *   I   hero — the name in display italic + the role label;
- *   II  intro — the positioning lead (about.json) + the marginalia slip
- *       in the right margin (grid column, never overlaps — task #3);
- *   III proof — compact sentence-like facts (about.json);
- *   IV  doors — TWO adjoining cards (Blog / Experiments): the About door
- *       is gone, you are standing on it;
- *   V   who-I-am — the `pages/index` prose (owner-editable markdown,
- *       draft-guarded) + the facts/links aside;
- *   VI  writing / VII lab — the freshest entries, adjoining card grids.
+ * The doors and the dark Lab panel are gone (owner verdict §2.6/§2.10):
+ * the page leads straight into the texts. Tiers, top to bottom:
+ *   I   hero — the name SET IN SMALL CAPS (Cormorant SC: an engraved
+ *       title page, not a swash — verdict §2.3) over one micro role line;
+ *   II  intro — the positioning lead + the ꙮ marginalia with the
+ *       spine-curl, in its own margin column (collision-free by grid);
+ *   III proof — one quiet micro-label row;
+ *   IV  writing — the freshest texts as a printed index (no cards), the
+ *       Doré rose surfacing in the margin beside it (v3 §5);
+ *   V   lab — the freshest experiments, same index, page theme;
+ *   VI  who-I-am — the owner-editable prose + facts + Fludd medallion.
  *
- * /{lang}/about/ 301-redirects here (astro.config + public/_redirects).
+ * The rail shows this page's contents as anchors (v3 §7).
  * Reveal machinery is CoverLayout's (COV-7/8). Zero third-party JS.
  */
 import { render } from 'astro:content';
 import CoverLayout from '../../layouts/CoverLayout.astro';
-import EntryCard from '../../components/EntryCard.astro';
 import Label from '../../components/Label.astro';
 import ArrowLink from '../../components/ArrowLink.astro';
+import Dingbat from '../../components/Dingbat.astro';
 import Marginalia from '../../components/Marginalia.astro';
+import MarginEtching from '../../components/MarginEtching.astro';
 import { authorName, isLocale, locales } from '../../i18n/config';
 import { t } from '../../i18n/ui';
 import {
@@ -51,13 +52,14 @@ const facts = data.facts.map((fact) => ({
 }));
 
 // The «who I am» prose — the pages/index entry (draft-guarded: while the
-// owner hasn't cleared `draft`, prod builds simply skip tier V).
+// owner hasn't cleared `draft`, prod builds simply skip the tier).
 const pages = await getPublishedEntries('pages', lang);
 const aboutEntry = pages.find((entry) => getSlugFromId(entry.id) === 'index');
 const AboutContent = aboutEntry ? (await render(aboutEntry)).Content : null;
 const mdUrl = aboutEntry ? getEntryMarkdownPath(aboutEntry) : undefined;
 
-// Latest writing: merged blog + essays, three freshest (docs/05 §1.3).
+// Latest writing: merged blog + essays, five freshest — straight into the
+// content (verdict §2.6). Lab: three freshest experiments.
 const [posts, essays, experiments] = await Promise.all([
   getPublishedEntries('blog', lang),
   getPublishedEntries('essays', lang),
@@ -65,7 +67,7 @@ const [posts, essays, experiments] = await Promise.all([
 ]);
 const writing = [...posts, ...essays]
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
-  .slice(0, 3);
+  .slice(0, 5);
 const lab = experiments.sort((a, b) => b.data.date.getTime() - a.data.date.getTime()).slice(0, 3);
 
 const dateLocale = lang === 'ru' ? 'ru-RU' : 'en-US';
@@ -77,17 +79,12 @@ const STATUS_LABEL = {
   archived: 'archived',
 };
 
-// Two doors — the side-menu order minus «you are here» (docs/08 §3 v2).
-const doors = [
-  { href: `/${lang}/blog/`, title: t(lang, 'nav.blog'), desc: t(lang, 'home.doorBlog') },
-  {
-    href: `/${lang}/experiments/`,
-    title: t(lang, 'home.lab'),
-    desc: t(lang, 'home.doorExperiments'),
-  },
-];
+// No rail contents here (v3 §7 amendment): the home tiers already mirror
+// the nav items one-to-one, so an anchor index would only duplicate the
+// rail's own labels («About → About») — the one case where the contents
+// device subtracts. Sections with real streams (blog, lab) carry it.
 
-// WebSite + Person in one @graph: the home page IS the person page now.
+// WebSite + Person in one @graph: the home page IS the person page.
 const jsonLd = {
   '@context': 'https://schema.org',
   '@graph': [
@@ -122,14 +119,14 @@ const jsonLd = {
   switcherUrls={homeUrls}
   mdUrl={mdUrl}
   jsonLd={jsonLd}
-  mastheadHalo
+  signSize={96}
 >
-  {/* I. HERO — the name over one role meta-line on the central axis. */}
-  <section class="hero home-col cover-section" data-reveal="hero">
+  {/* I. HERO — the name set in engraved small caps on the central axis. */}
+  <section class="hero cover-section">
     <h1 class="hero-name">
       <span class="hero-line"><span class="hero-line-inner">{authorName[lang]}</span></span>
     </h1>
-    <Label as="p" class="hero-label">
+    <Label as="p" size="micro" class="hero-label">
       <span class="hero-line">
         <span class="hero-line-inner role-list">
           {roleParts.map((part) => <span>{part}</span>)}
@@ -139,21 +136,21 @@ const jsonLd = {
   </section>
 
   {
-    /* II. INTRO — positioning lead + the marginalia slip in its own grid
-      column on wide screens (in flow: overlap is impossible by construction). */
+    /* II. INTRO — positioning lead + the curled marginalia slip in its own
+      grid column on wide screens (in flow: overlap is impossible). */
   }
-  <section class="intro home-col cover-section" id="intro">
+  <section class="intro home-section cover-section" id="intro">
     <p class="intro-text" data-reveal="">{data.positioning}</p>
-    <Marginalia class="home-note">{t(lang, 'home.marginalia')}</Marginalia>
+    <Marginalia class="home-note" curl>{t(lang, 'home.marginalia')}</Marginalia>
   </section>
 
-  {/* III. PROOF — one quiet row of compact, sentence-like facts. */}
-  <section class="proof home-wide cover-section">
+  {/* III. PROOF — one quiet micro row of sentence-like facts. */}
+  <section class="proof cover-section">
     <ul class="proof-row" data-reveal="stagger">
       {
         data.stats.map((stat) => (
           <li class="proof-fact">
-            <Label as="span" class="proof-copy">
+            <Label as="span" size="micro" class="proof-copy">
               <span class="proof-value">{stat.value}</span> <span>{stat.label}</span>
             </Label>
           </li>
@@ -162,25 +159,91 @@ const jsonLd = {
     </ul>
   </section>
 
-  {/* IV. DOORS — two adjoining cards (docs/02 §3.5 corner law). */}
-  <nav
-    class="doors home-wide cover-section card-group card-group--band"
-    aria-label={t(lang, 'nav.primary')}
-    data-reveal="stagger"
-  >
-    {
-      doors.map((door) => (
-        <div class="door">
-          <ArrowLink class="door-link" href={door.href}>
-            <span class="door-title">{door.title}</span>
-          </ArrowLink>
-          <p class="door-desc">{door.desc}</p>
+  {/* IV. WRITING — the printed index, straight into the texts. */}
+  {
+    writing.length > 0 && (
+      <section class="home-section cover-section" id="writing">
+        <div class="home-main">
+          <header class="section-head" data-reveal="">
+            <h2>{t(lang, 'home.writing')}</h2>
+          </header>
+          <ul class="home-feed" data-reveal="stagger">
+            {writing.map((entry) => (
+              <li class="home-row">
+                <Label
+                  as="time"
+                  size="micro"
+                  class="home-row-date"
+                  datetime={entry.data.date.toISOString().slice(0, 10)}
+                >
+                  {entry.data.date.toLocaleDateString(dateLocale, {
+                    month: 'short',
+                    year: 'numeric',
+                  })}
+                </Label>
+                <div class="home-row-main">
+                  <a class="home-row-title" href={getEntryUrl(entry)}>
+                    {entry.collection === 'essays' && <Dingbat name="diamond" size={12} />}
+                    {entry.data.title}
+                  </a>
+                  <p class="home-row-desc">{entry.data.description}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+          <p class="section-more" data-reveal="">
+            <ArrowLink href={`/${lang}/blog/`}>{t(lang, 'home.allWriting')}</ArrowLink>
+          </p>
         </div>
-      ))
-    }
-  </nav>
+        {/* The Doré rose surfaces in the free margin (v3 §5): anchored to
+            this tier, quiet ink, slow drift on covers only. */}
+        <MarginEtching class="home-margin-art" mask="/art/dore-01-mask.webp" ink={26} />
+      </section>
+    )
+  }
 
-  {/* V. WHO I AM — the résumé prose + the facts aside (draft-guarded). */}
+  {/* V. LAB — same printed index, page theme (verdict §2.10). */}
+  {
+    lab.length > 0 && (
+      <section class="home-section cover-section" id="experiments">
+        <div class="home-main">
+          <header class="section-head" data-reveal="">
+            <h2>{t(lang, 'home.experiments')}</h2>
+          </header>
+          <ul class="home-feed" data-reveal="stagger">
+            {lab.map((entry) => (
+              <li class="home-row">
+                <span class="home-row-datecell">
+                  <Label as="span" size="micro">
+                    {String(entry.data.date.getFullYear())}
+                  </Label>
+                  <Label
+                    as="span"
+                    size="micro"
+                    class="home-row-status"
+                    data-tone={entry.data.status === 'live' ? 'live' : undefined}
+                  >
+                    {STATUS_LABEL[entry.data.status]}
+                  </Label>
+                </span>
+                <div class="home-row-main">
+                  <a class="home-row-title" href={getEntryUrl(entry)}>
+                    {entry.data.title}
+                  </a>
+                  <p class="home-row-desc">{entry.data.description}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+          <p class="section-more" data-reveal="">
+            <ArrowLink href={`/${lang}/experiments/`}>{t(lang, 'home.allExperiments')}</ArrowLink>
+          </p>
+        </div>
+      </section>
+    )
+  }
+
+  {/* VI. WHO I AM — the résumé prose + the facts aside (draft-guarded). */}
   {
     AboutContent && (
       <section class="cover-section" id="about">
@@ -196,7 +259,7 @@ const jsonLd = {
               <dl class="about-facts">
                 {facts.map((fact) => (
                   <div class="fact">
-                    <Label as="dt">{fact.label}</Label>
+                    <Label as="dt" size="micro">{fact.label}</Label>
                     <dd class="fact-value">
                       {fact.valueParts.map((part) => (
                         <span>{part}</span>
@@ -205,7 +268,7 @@ const jsonLd = {
                   </div>
                 ))}
                 <div class="fact">
-                  <Label as="dt">{data.linksLabel}</Label>
+                  <Label as="dt" size="micro">{data.linksLabel}</Label>
                   <dd>
                     <ul class="fact-links">
                       {data.links.map((link) => (
@@ -223,7 +286,7 @@ const jsonLd = {
               <figure class="about-medallion">
                 <div class="medallion-art" aria-hidden="true" />
                 <figcaption>
-                  <Label as="span">Utriusque Cosmi · 1617</Label>
+                  <Label as="span" size="micro">Utriusque Cosmi · 1617</Label>
                 </figcaption>
               </figure>
             </aside>
@@ -232,99 +295,42 @@ const jsonLd = {
       </section>
     )
   }
-
-  {/* VI. WRITING — docs/05 §1.3, adjoining card grid. */}
-  {
-    writing.length > 0 && (
-      <section class="cover-section">
-        <header class="section-head" data-reveal="">
-          <h2>{t(lang, 'home.writing')}</h2>
-        </header>
-        {/* A grid has exactly as many cells as it has content: two entries
-            never sit in a three-column frame with a hole at the end. */}
-        <div
-          class="card-group card-group--grid"
-          data-cols={writing.length >= 3 ? '3' : '2'}
-          data-reveal="stagger"
-        >
-          {writing.map((entry) => (
-            <EntryCard
-              href={getEntryUrl(entry)}
-              title={entry.data.title}
-              description={entry.data.description}
-              meta={entry.data.date.toLocaleDateString(dateLocale, {
-                month: 'short',
-                year: 'numeric',
-              })}
-              dingbat={entry.collection === 'essays' ? 'diamond' : undefined}
-            />
-          ))}
-        </div>
-        <p class="section-more" data-reveal="">
-          <ArrowLink href={`/${lang}/blog/`}>{t(lang, 'home.allWriting')}</ArrowLink>
-        </p>
-      </section>
-    )
-  }
-
-  {/* VII. LAB — the ink section (COV-9 static form: local dark theme). */}
-  {
-    lab.length > 0 && (
-      <section class="cover-section">
-        <div class="ink-panel" data-theme="dark">
-          <header class="section-head" data-reveal="">
-            <h2>{t(lang, 'home.experiments')}</h2>
-          </header>
-          <div
-            class="card-group card-group--grid"
-            data-cols={lab.length >= 3 ? '3' : '2'}
-            data-reveal="stagger"
-          >
-            {lab.map((entry) => (
-              <EntryCard
-                href={getEntryUrl(entry)}
-                title={entry.data.title}
-                description={entry.data.description}
-                meta={String(entry.data.date.getFullYear())}
-                status={STATUS_LABEL[entry.data.status]}
-                statusTone={entry.data.status === 'live' ? 'live' : undefined}
-              />
-            ))}
-          </div>
-          <p class="section-more" data-reveal="">
-            <ArrowLink href={`/${lang}/experiments/`}>{t(lang, 'home.allExperiments')}</ArrowLink>
-          </p>
-        </div>
-      </section>
-    )
-  }
 </CoverLayout>
 
 <style>
-  .home-col {
-    max-width: var(--measure-prose);
+  /* One content axis (v3 §3): the prose column + its margin gutter,
+     shared by intro, writing and lab tiers. */
+  .home-section {
+    max-width: calc(var(--measure-prose) + var(--gutter-sidenote) + var(--gap-inside));
     margin-inline: auto;
   }
 
-  .home-wide {
-    max-width: calc(var(--measure-prose) + var(--gutter-sidenote));
-    margin-inline: auto;
+  @media (min-width: 1080px) {
+    .home-section {
+      display: grid;
+      grid-template-columns: minmax(0, var(--measure-prose)) minmax(0, var(--gutter-sidenote));
+      gap: var(--gap-inside);
+      align-items: start;
+    }
   }
 
-  /* I. HERO */
+  /* I. HERO — the engraved title page: real small caps, upright, tracked. */
   .hero {
     display: grid;
     gap: var(--gap-inside);
+    max-width: calc(var(--measure-prose) + var(--gutter-sidenote));
+    margin-inline: auto;
     text-align: center;
   }
 
   .hero-name {
     margin: 0;
-    font-family: var(--font-display);
-    font-style: italic;
-    font-weight: 500;
+    font-family: var(--font-smallcaps);
+    font-weight: 600;
     font-size: var(--step-5);
     line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-display);
+    text-wrap: balance;
   }
 
   .hero :global(.hero-label) {
@@ -371,10 +377,8 @@ const jsonLd = {
 
   @media (min-width: 1080px) {
     .intro {
-      max-width: calc(var(--measure-prose) + var(--gutter-sidenote) + var(--gap-inside));
       grid-template-columns: minmax(0, var(--measure-prose)) minmax(0, var(--gutter-sidenote));
       gap: var(--gap-inside);
-      align-items: start;
     }
 
     .intro-text {
@@ -419,86 +423,83 @@ const jsonLd = {
     font-weight: 600;
   }
 
-  /* IV. DOORS */
-  .door {
-    position: relative;
+  /* IV–V. THE PRINTED INDEXES */
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    gap: var(--gap-inside);
+    margin-bottom: var(--gap-block);
+  }
+
+  .section-head :global(h2) {
+    margin: 0;
+  }
+
+  .home-feed {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .home-row {
+    display: grid;
+    grid-template-columns: 6rem minmax(0, 1fr);
+    gap: var(--gap-inside);
+    align-items: baseline;
+    padding-block: var(--gap-inside);
+    border-block-start: var(--hairline) solid var(--ink-faint);
+  }
+
+  .home-row:last-child {
+    border-block-end: var(--hairline) solid var(--ink-faint);
+  }
+
+  .home-row-datecell {
     display: flex;
     flex-direction: column;
-    align-items: stretch;
-    gap: var(--gap-inside);
-    padding: var(--gap-block);
-    border-start-start-radius: var(--card-radius-ss, var(--radius-card));
-    border-start-end-radius: var(--card-radius-se, var(--radius-card));
-    border-end-end-radius: var(--card-radius-ee, var(--radius-card));
-    border-end-start-radius: var(--card-radius-es, var(--radius-card));
-    background-color: var(--paper-raised);
-    box-shadow: inset 0 0 0 var(--hairline) var(--card-edge);
-    text-decoration: none;
-    transition:
-      transform var(--dur-small) var(--ease-inout),
-      box-shadow var(--dur-small) var(--ease-inout),
-      background-color var(--dur-small) var(--ease-inout);
+    gap: var(--space-1);
   }
 
-  .door:hover,
-  .door:focus-visible {
-    transform: translateY(calc(-1 * var(--hairline)));
-    background-color: var(--paper-raised-hover);
-    box-shadow:
-      inset 0 0 0 var(--hairline) var(--card-edge),
-      var(--shadow-card-hover);
+  .home-row :global(.home-row-status[data-tone='live']) {
+    color: var(--leaf);
   }
 
-  .door :global(.door-link) {
-    justify-content: space-between;
-    color: var(--ink);
-    letter-spacing: normal;
-    text-transform: none;
-  }
-
-  .door :global(.door-link)::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-  }
-
-  .door-title {
-    display: block;
-    font-family: var(--font-display);
-    font-weight: 500;
-    font-size: var(--step-2);
+  .home-row-title {
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: var(--step-1);
     line-height: var(--leading-heading);
     color: var(--ink);
+    text-decoration: none;
+    transition: color var(--dur-micro) var(--ease-inout);
   }
 
-  .door-desc {
-    flex: 1;
-    margin: 0;
-    font-family: var(--font-body);
-    font-size: var(--step-0);
+  .home-row-title:hover,
+  .home-row-title:focus-visible {
+    color: var(--accent);
+  }
+
+  .home-row-desc {
+    margin: var(--space-1) 0 0;
+    font-size: var(--step--1);
     line-height: var(--leading-body);
     color: var(--ink-soft);
+    text-wrap: pretty;
   }
 
-  @media (max-width: 639px) {
-    .door {
-      padding: var(--gap-block) var(--gap-inside);
-    }
-
-    .proof-row {
-      flex-direction: column;
-      align-items: flex-start;
-    }
-
-    .proof-fact + .proof-fact {
-      padding-inline-start: 0;
-      border-inline-start: 0;
-    }
+  .section-more {
+    margin: var(--gap-block) 0 0;
   }
 
-  /* V. ABOUT */
+  /* The marginal illumination is pinned to the tier's margin column and
+     starts at the feed's first line, not at the heading. */
+  .home-section :global(.home-margin-art) {
+    margin-block-start: var(--gap-group);
+  }
+
+  /* VI. ABOUT */
   .about-wrap {
-    max-width: calc(var(--measure-prose) + var(--gutter-sidenote));
+    max-width: calc(var(--measure-prose) + var(--gutter-sidenote) + var(--gap-inside));
     margin-inline: auto;
   }
 
@@ -522,8 +523,7 @@ const jsonLd = {
     margin: 0;
   }
 
-  /* dt and dd read as ONE unit: proximity does the grouping (the 16px
-     pair-gap made the column fall apart into loose lines). */
+  /* dt and dd read as ONE unit: proximity does the grouping. */
   .fact {
     display: grid;
     gap: var(--space-1);
@@ -570,49 +570,6 @@ const jsonLd = {
     }
   }
 
-  /* VI–VII. WRITING AND LAB */
-  .section-head {
-    display: flex;
-    align-items: baseline;
-    gap: var(--gap-inside);
-    margin-bottom: var(--gap-block);
-  }
-
-  .section-head :global(h2) {
-    margin: 0;
-  }
-
-  .section-more {
-    margin: var(--gap-block) 0 0;
-  }
-
-  /* Cellarius remains readable below a quiet local-dark wash. */
-  .ink-panel {
-    position: relative;
-    overflow: hidden;
-    box-sizing: border-box;
-    padding: var(--gap-group) var(--gap-block);
-    border: var(--hairline) solid var(--card-edge);
-    border-radius: var(--radius-card);
-    background-color: var(--paper-deep);
-    background-image: url('/art/map-01-dark.webp');
-    background-size: cover;
-    background-position: center;
-    color: var(--ink);
-  }
-
-  .ink-panel::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: color-mix(in srgb, var(--paper) 35%, transparent);
-    pointer-events: none;
-  }
-
-  .ink-panel > * {
-    position: relative;
-  }
-
   .about-medallion {
     margin: 0;
   }
@@ -634,5 +591,28 @@ const jsonLd = {
   .about-medallion figcaption {
     margin-top: var(--gap-inside);
     color: var(--ink-soft);
+  }
+
+  @media (max-width: 639px) {
+    .proof-row {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .proof-fact + .proof-fact {
+      padding-inline-start: 0;
+      border-inline-start: 0;
+    }
+
+    .home-row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-1);
+    }
+
+    .home-row-datecell {
+      flex-direction: row;
+      align-items: baseline;
+      gap: var(--space-3);
+    }
   }
 </style>
