@@ -9,7 +9,7 @@
   "src/components/MultiocularLogo.astro": 0,
   "src/components/Ordinal.astro": 0,
   "src/components/SpatialNav.astro": 39,
-  "src/layouts/BaseLayout.astro": 7,
+  "src/layouts/BaseLayout.astro": 0,
   "src/layouts/CoverLayout.astro": 0,
   "src/layouts/EssayLayout.astro": 2,
   "src/pages/[lang]/blog/[...slug].astro": 0,

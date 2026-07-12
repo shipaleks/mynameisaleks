@@ -43,7 +43,8 @@ const href = directUrl ?? fallbackUrl;
   href={href}
   hreflang={target}
   lang={target}
-  title={t(lang, 'lang.switch')}
+  title={hasPair ? t(lang, 'lang.switch') : t(lang, 'lang.noPair')}
+  aria-description={hasPair ? undefined : t(lang, 'lang.noPair')}
   data-pair={hasPair ? 'true' : 'false'}
 >
   {localeNames[target]}
@@ -58,7 +59,7 @@ const href = directUrl ?? fallbackUrl;
     font-size: var(--step--1);
     letter-spacing: var(--tracking-label);
     text-decoration: none;
-    border-radius: var(--radius-card);
+    border-radius: var(--radius-inner);
     transition:
       color var(--dur-micro) var(--ease-inout),
       background-color var(--dur-micro) var(--ease-inout);
