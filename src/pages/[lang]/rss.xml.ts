@@ -9,6 +9,7 @@ import rss from '@astrojs/rss';
 import type { APIContext } from 'astro';
 
 import { authorName, isLocale, locales, type Locale } from '../../i18n/config';
+import { t } from '../../i18n/ui';
 import { getEntryUrl, getPublishedEntries } from '../../lib/content';
 
 export function getStaticPaths() {
@@ -33,7 +34,7 @@ export async function GET(context: APIContext) {
   );
 
   return rss({
-    title: `seraphimodality — ${authorName[lang]}`,
+    title: `${t(lang, 'site.name')} — ${authorName[lang]}`,
     description: FEED_DESCRIPTION[lang],
     site: context.site ?? 'https://shipulin.md',
     items: entries.map((entry) => ({

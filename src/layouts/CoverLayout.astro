@@ -11,6 +11,12 @@
  * renderer → the page simply stands complete (critique D1: the old
  * opacity-0 gating shipped invisible sections and phantom scroll voids).
  *
+ * Owner 13.07: scroll-reveals are RETIRED from the home page — the staggered
+ * `backwards` fill hid rows for the length of their delay, which read as
+ * flicker while scrolling. The machinery stays for possible cover pages, but
+ * the current pages ship no [data-reveal]; only load-time choreography and
+ * the ambient margin drift remain.
+ *
  * Reading pages must NOT use this layout — the reveal chunk would break
  * their 0 KB JS budget (docs/03 §6).
  */

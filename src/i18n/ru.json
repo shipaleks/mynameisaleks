@@ -47,5 +47,7 @@
   "spatial.hint": "Клик по странице — переход · Esc или око — назад",
   "footer.contacts": "Контакты",
   "footer.rss": "RSS",
-  "footer.colophon": "Колофон"
+  "footer.colophon": "Колофон",
+  "site.name": "Серафимодальность",
+  "copy.block": "Скопировать"
 }

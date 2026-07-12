@@ -71,7 +71,9 @@ const {
 const footerMode = footerNarrow ? 'narrow' : footerWidth === 'feed' ? 'feed' : undefined;
 if (!isLocale(lang)) throw new Error(`BaseLayout: unknown locale "${lang}"`);
 
-const siteName = 'seraphimodality';
+// The brand word is localized (owner 13.07: «Серафимодальность» in RU);
+// machine-facing surfaces (llms.txt, JSON-LD ids) keep the latin name.
+const siteName = t(lang, 'site.name');
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogLocale = lang === 'en' ? 'en_US' : 'ru_RU';
 const ogLocaleAlt = lang === 'en' ? 'ru_RU' : 'en_US';

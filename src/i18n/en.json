@@ -47,5 +47,7 @@
   "spatial.hint": "Click a page to travel · Esc or the eye to return",
   "footer.contacts": "Contacts",
   "footer.rss": "RSS",
-  "footer.colophon": "Colophon"
+  "footer.colophon": "Colophon",
+  "site.name": "seraphimodality",
+  "copy.block": "Copy"
 }

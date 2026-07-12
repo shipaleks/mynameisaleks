@@ -140,7 +140,8 @@ h6 {
 }
 
 .prose :not(pre) > code {
-  font-size: 0.925em; /* optical match: mono runs large against the serif */
+  --code-optical: 0.925em; /* optical constant: mono runs large against the serif */
+  font-size: var(--code-optical);
 }
 
 /* Tables: printed rules — a strong head rule, hairlines between rows. */

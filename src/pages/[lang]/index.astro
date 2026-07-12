@@ -189,10 +189,10 @@ const jsonLd = {
     AboutContent && (
       <section class="cover-section" id="about">
         <div class="about-wrap">
-          <header class="section-head" data-reveal="">
+          <header class="section-head">
             <h2>{t(lang, 'nav.about')}</h2>
           </header>
-          <div class="about-body" data-reveal="">
+          <div class="about-body">
             <div class="about-prose prose">
               <AboutContent />
             </div>
@@ -242,10 +242,10 @@ const jsonLd = {
     writing.length > 0 && (
       <section class="home-section cover-section" id="writing">
         <div class="home-main">
-          <header class="section-head" data-reveal="">
+          <header class="section-head">
             <h2>{t(lang, 'home.writing')}</h2>
           </header>
-          <ul class="home-feed" data-reveal="stagger">
+          <ul class="home-feed">
             {writing.map((entry) => (
               <li class="home-row">
                 <Label
@@ -269,7 +269,7 @@ const jsonLd = {
               </li>
             ))}
           </ul>
-          <p class="section-more" data-reveal="">
+          <p class="section-more">
             <ArrowLink href={`/${lang}/blog/`}>{t(lang, 'home.allWriting')}</ArrowLink>
           </p>
         </div>
@@ -285,10 +285,10 @@ const jsonLd = {
     lab.length > 0 && (
       <section class="home-section cover-section" id="experiments">
         <div class="home-main">
-          <header class="section-head" data-reveal="">
+          <header class="section-head">
             <h2>{t(lang, 'home.experiments')}</h2>
           </header>
-          <ul class="home-feed" data-reveal="stagger">
+          <ul class="home-feed">
             {lab.map((entry) => (
               <li class="home-row">
                 <span class="home-row-datecell">
@@ -313,7 +313,7 @@ const jsonLd = {
               </li>
             ))}
           </ul>
-          <p class="section-more" data-reveal="">
+          <p class="section-more">
             <ArrowLink href={`/${lang}/experiments/`}>{t(lang, 'home.allExperiments')}</ArrowLink>
           </p>
         </div>

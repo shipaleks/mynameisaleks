@@ -92,6 +92,7 @@ const {
     inline-size: 100%;
     block-size: auto;
     filter: grayscale(1) contrast(1.06);
+    transition: filter var(--dur-med) var(--ease-inout);
   }
 
   .etched-plate::before,
@@ -100,6 +101,7 @@ const {
     position: absolute;
     inset: 0;
     pointer-events: none;
+    transition: opacity var(--dur-med) var(--ease-inout);
   }
 
   .etched-plate::before {
@@ -110,6 +112,21 @@ const {
   .etched-plate::after {
     background-color: var(--etch-lo);
     mix-blend-mode: lighten;
+  }
+
+  /* Hovering the plate lifts the etching (owner 13.07): the original image
+     shows unprocessed, like tilting a print toward the light. Collapses to
+     an instant swap under reduced motion via the zeroed duration tokens. */
+  .etched-plate:hover img,
+  .etched-plate:focus-within img {
+    filter: none;
+  }
+
+  .etched-plate:hover::before,
+  .etched-plate:hover::after,
+  .etched-plate:focus-within::before,
+  .etched-plate:focus-within::after {
+    opacity: 0;
   }
 
   /* ---- mask: the alpha-baked engraving painted with an ink mix. ---- */
