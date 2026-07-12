@@ -397,6 +397,19 @@ const jsonLd = {
     margin-inline-end: var(--gap-inside);
   }
 
+  /* Narrow screens stack the role parts: a wrapped line would leave the
+     separator dot hanging at a line start. */
+  @media (max-width: 639px) {
+    .role-list {
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+
+    .role-list > span + span::before {
+      content: none;
+    }
+  }
+
   /* II. INTRO */
   .intro {
     display: grid;

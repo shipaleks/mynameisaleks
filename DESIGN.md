@@ -103,7 +103,9 @@ readable by humans and LLM agents (every page has an .md twin) — both audience
 are first-class.
 
 Anti-feel: SaaS landing templates, glassmorphism, purple gradients and glow,
-stat-hero rows, numbered-section eyebrows, an eyebrow above every heading.
+stat-hero rows, numbered-section eyebrows, an eyebrow above every heading,
+door-card navigation on the home page, dark ink panels on light covers,
+floating headpiece banners above titles, an empty rail beside a section.
 
 ## Colors
 
@@ -124,13 +126,17 @@ short secondary lines. Local dark panes on light covers reuse dark tokens via
 Six OFL families by role, self-hosted, Latin+Cyrillic: Cormorant (display),
 Cormorant SC (small-caps labels), Literata (body), Golos Text (UI sans),
 Marck Script (rare handwritten accents), JetBrains Mono (code, agent URLs).
-Fluid clamp() ladder `--step--1 … --step-5` with fixed roles: step-5 hero
-display only; step-4 page h1; step-3 cover section h2 and listing year marks;
-step-2 prose h2 / cover h3; step-1 leads, card and list titles, prose h3;
-step-0 body; step--1 meta, labels, captions, sidenotes. Budget: at most 4
-distinct steps per viewport (page hero may add a 5th on the first screen).
-Small caps are for one-line labels, never for paragraphs. Display italic is
-emphasis within the same family; no cross-family emphasis.
+Fluid clamp() ladder `--step--2 … --step-5` with fixed roles: step-5 hero
+display only (the home hero is set in REAL Cormorant SC small caps, upright,
+`--tracking-display` — an engraved title page, never italic); step-4 page h1;
+step-3 cover section h2 and listing year marks; step-2 prose h2 / cover h3;
+step-1 leads, card and list titles, prose h3; step-0 body; step--1 captions,
+sidenotes, contents lines; step--2 the FINE technical micro-label (Golos 500,
+`--tracking-micro`, uppercase) for rail nav, kickers, tags, proof rows and
+chart lettering — the contrast device against the large quiet serif. Budget:
+at most 4 distinct steps per viewport (page hero may add a 5th on the first
+screen). Small caps are for one-line labels and the hero name, never for
+paragraphs.
 
 ## Elevation
 
@@ -155,9 +161,25 @@ theme (chalk on the dark board).
   accent-hover; focus-visible ring uses accent.
 - **year-ordinal** — listing chapter numeral: Cormorant step-3 in `gild`, no
   zero-padding.
-- **marginalia** — flat italic Literata step--1 in `ink-soft` with a redrawn
-  manicule ☞; sits in the right margin ≥1080px, below the lead otherwise;
-  text is never 3D-transformed.
+- **marginalia** — italic Literata step--1 in `ink-soft` with a redrawn
+  manicule ☞; sits in the right margin ≥1080px, below the lead otherwise.
+  In-margin slips may carry the scanned-page curl (owner reversal, v3):
+  a static ≤5° rotateY toward the spine with a `paper-deep` gutter shade;
+  the curl flattens whenever the note leaves the margin.
+- **margin-etching** — the marginal illumination: an alpha-masked engraving
+  fragment painted with a quiet ink mix that surfaces in the free margin of
+  a cover tier; ≤2 per page, anchored to its section, never absolute over
+  text, hidden below 1080px; ambient drift only via the cover script behind
+  the reduced-motion gate.
+- **etched / etched-chart** — the etching treatment for ANY content image
+  (duotone re-inks tonal material through `--etch-hi`/`--etch-lo`; mask
+  paints line art with ink) and the engraved dataviz (static build-time SVG
+  from declarative JSON: hairline grid, ink strokes, open-ring points,
+  diagonal-hatch bars; palette ink + leaf + gild, never accent).
+- **rail contents** — inside a section the left rail lists that section's
+  own stream under the active nav item: sentence case at caption size on
+  the same left edge, the ◉ eyelet on the open page; omitted only where it
+  would duplicate the nav labels one-to-one (home).
 - **llms-plaque** — agent affordance: full URL `shipulin.md/llms.txt` in mono
   step--1 inside a hairline box (radius `inner`), with copy action.
 - **multiocular sign ꙮ** — the living mark: pupils track the pointer, eyes
