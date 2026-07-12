@@ -1,11 +1,11 @@
 {
   "src/components/ArrowLink.astro": 0,
   "src/components/Dingbat.astro": 0,
-  "src/components/EntryCard.astro": 1,
+  "src/components/EntryCard.astro": 0,
   "src/components/Hairline.astro": 0,
   "src/components/Label.astro": 0,
   "src/components/LanguageSwitcher.astro": 0,
-  "src/components/Marginalia.astro": 7,
+  "src/components/Marginalia.astro": 0,
   "src/components/MultiocularLogo.astro": 0,
   "src/components/Ordinal.astro": 0,
   "src/components/SpatialNav.astro": 39,

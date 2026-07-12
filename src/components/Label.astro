@@ -6,9 +6,14 @@
  * Used for rubrics, dates, section numbers, figure captions.
  */
 // Props (plain JS frontmatter — no TS parser in ESLint; checked by astro check):
-//   as?    — element tag ('span' default; 'h2', 'p', 'time', 'figcaption'…).
+//   as?    — element tag ('span' default; 'p', 'time', 'dt', 'figcaption'…).
 //   class? — extra classes; the rest of the props pass through (datetime, id…).
 const { as: Tag = 'span', class: className, ...rest } = Astro.props;
+// A label is a meta row, never a heading (blueprint L7 / critique D3):
+// sections get real serif h2s; a 13px caps line must not carry the outline.
+if (/^h[1-6]$/i.test(Tag)) {
+  throw new Error('Label: heading tags are banned — use a real heading and put the Label beside it');
+}
 ---
 
 <Tag class:list={['label', className]} {...rest}><slot /></Tag>

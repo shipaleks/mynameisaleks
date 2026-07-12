@@ -21,7 +21,6 @@ import { render } from 'astro:content';
 import CoverLayout from '../../layouts/CoverLayout.astro';
 import EntryCard from '../../components/EntryCard.astro';
 import Label from '../../components/Label.astro';
-import Ordinal from '../../components/Ordinal.astro';
 import ArrowLink from '../../components/ArrowLink.astro';
 import Marginalia from '../../components/Marginalia.astro';
 import { authorName, isLocale, locales } from '../../i18n/config';
@@ -188,8 +187,7 @@ const jsonLd = {
       <section class="cover-section" id="about">
         <div class="about-wrap">
           <header class="section-head" data-reveal="">
-            <Ordinal n={1} />
-            <Label as="h2">{t(lang, 'nav.about')}</Label>
+            <h2>{t(lang, 'nav.about')}</h2>
           </header>
           <div class="about-body" data-reveal="">
             <div class="about-prose prose">
@@ -233,8 +231,7 @@ const jsonLd = {
     writing.length > 0 && (
       <section class="cover-section">
         <header class="section-head" data-reveal="">
-          <Ordinal n={2} />
-          <Label as="h2">{t(lang, 'home.writing')}</Label>
+          <h2>{t(lang, 'home.writing')}</h2>
         </header>
         <div class="card-group card-group--grid" data-cols="3" data-reveal="stagger">
           {writing.map((entry) => (
@@ -263,8 +260,7 @@ const jsonLd = {
       <section class="cover-section">
         <div class="ink-panel" data-theme="dark">
           <header class="section-head" data-reveal="">
-            <Ordinal n={3} />
-            <Label as="h2">{t(lang, 'home.experiments')}</Label>
+            <h2>{t(lang, 'home.experiments')}</h2>
           </header>
           <div class="card-group card-group--grid" data-cols="3" data-reveal="stagger">
             {lab.map((entry) => (

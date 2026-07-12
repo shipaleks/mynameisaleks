@@ -36,6 +36,8 @@ import { t } from '../i18n/ui';
 //                               (Doré, docs/09) behind the ꙮ sign; home only.
 //   footerNarrow?             — true aligns the footer to the reading column
 //                               (EssayLayout pages, blueprint L6).
+//   footerWidth?              — 'feed' aligns the footer to the listing column
+//                               (measure + gutter); default is the cover grid.
 const {
   lang,
   title,
@@ -47,7 +49,9 @@ const {
   jsonLd,
   mastheadHalo = false,
   footerNarrow = false,
+  footerWidth = 'cover',
 } = Astro.props;
+const footerMode = footerNarrow ? 'narrow' : footerWidth === 'feed' ? 'feed' : undefined;
 if (!isLocale(lang)) throw new Error(`BaseLayout: unknown locale "${lang}"`);
 
 const siteName = 'seraphimodality';
@@ -176,27 +180,18 @@ const llmsShort = llmsUrl.replace(/^https?:\/\//, '');
 
           <div class="side-ai">
             <p class="side-ai-text">{t(lang, 'side.ai')}</p>
+            {/* No copy icon: the full 20-char URL is the content and must fit
+                the rail without truncation (D14); the click affordance lives
+                in the cursor, the title and the "copied" state. */}
             <button
               class="side-ai-pill"
               type="button"
               data-copy-llms
               data-copied-label={t(lang, 'post.copied')}
               data-url={llmsUrl}
+              title={t(lang, 'post.copy')}
             >
               <span class="side-ai-url">{llmsShort}</span>
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 14 14"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.1"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <rect x="4.5" y="4.5" width="8" height="8" rx="1.5"></rect>
-                <path d="M9.5 4.5v-2a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2"></path>
-              </svg>
             </button>
           </div>
         </div>
@@ -230,7 +225,7 @@ const llmsShort = llmsUrl.replace(/^https?:\/\//, '');
           {/* One quiet line, two ends of the same baseline (critique D14:
               no three loose corners). The CONTACTS heading is gone — the
               links speak for themselves (blueprint L7: fewer labels). */}
-          <div class="site-footer-inner" data-footer={footerNarrow ? 'narrow' : undefined}>
+          <div class="site-footer-inner" data-footer={footerMode}>
             <ul class="footer-links">
               <li><a href="mailto:shipaleks@gmail.com">shipaleks@gmail.com</a></li>
               <li><a href="https://github.com/shipaleks" rel="me">GitHub</a></li>
@@ -535,9 +530,14 @@ const llmsShort = llmsUrl.replace(/^https?:\/\//, '');
     padding: var(--space-12) var(--space-6);
   }
 
-  /* Reading pages align the footer to the prose column (blueprint L6). */
+  /* Reading pages align the footer to the prose column; listings to the
+     feed column (blueprint L6: shared left edges, one axis per page). */
   .site-footer-inner[data-footer='narrow'] {
     max-width: var(--measure-prose);
+  }
+
+  .site-footer-inner[data-footer='feed'] {
+    max-width: calc(var(--measure-prose) + var(--gutter-sidenote));
   }
 
   .footer-links {

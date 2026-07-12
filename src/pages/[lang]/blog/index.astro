@@ -35,6 +35,19 @@ const years = [...new Set(entries.map((entry) => entry.data.date.getFullYear()))
 const blogUrls = { en: '/en/blog/', ru: '/ru/blog/' };
 const noticeKey = lang === 'en' ? 'notice.onlyInRussian' : 'notice.onlyInEnglish';
 const dateLocale = lang === 'ru' ? 'ru-RU' : 'en-US';
+
+// «N notes» / «N заметок» with the Russian plural triad (blueprint §5;
+// the old "2 ESSAYS & POSTS" counting formula read wrong in both languages).
+function countLabel(n = 0) {
+  if (lang === 'ru') {
+    const mod10 = n % 10;
+    const mod100 = n % 100;
+    if (mod10 === 1 && mod100 !== 11) return `${n} заметка`;
+    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return `${n} заметки`;
+    return `${n} заметок`;
+  }
+  return `${n} ${n === 1 ? 'note' : 'notes'}`;
+}
 ---
 
 <BaseLayout
@@ -42,11 +55,12 @@ const dateLocale = lang === 'ru' ? 'ru-RU' : 'en-US';
   title={t(lang, 'blog.title')}
   switcherUrls={blogUrls}
   switcherSection="blog"
+  footerWidth="feed"
 >
   <div class="feed">
     <header class="feed-header">
       <h1>{t(lang, 'blog.title')}</h1>
-      <Label as="p">{`${entries.length} ${t(lang, 'blog.itemsLabel')}`}</Label>
+      <Label as="p">{countLabel(entries.length)}</Label>
     </header>
 
     <aside id="missing-translation" class="notice" hidden>
@@ -67,16 +81,19 @@ const dateLocale = lang === 'ru' ? 'ru-RU' : 'en-US';
               .filter((entry) => entry.data.date.getFullYear() === year)
               .map((entry) => (
                 <li class="feed-row">
-                  <Label
-                    as="time"
-                    class="row-date"
-                    datetime={entry.data.date.toISOString().slice(0, 10)}
-                  >
-                    {entry.data.date.toLocaleDateString(dateLocale, {
-                      day: 'numeric',
-                      month: 'short',
-                    })}
-                  </Label>
+                  <div class="row-datecell">
+                    <Label
+                      as="time"
+                      class="row-date"
+                      datetime={entry.data.date.toISOString().slice(0, 10)}
+                    >
+                      {entry.data.date.toLocaleDateString(dateLocale, {
+                        day: 'numeric',
+                        month: 'short',
+                      })}
+                    </Label>
+                    {entry.data.draft && <span class="row-badge">{t(lang, 'badge.draft')}</span>}
+                  </div>
                   <div class="row-main">
                     <a class="row-title" href={getEntryUrl(entry)}>
                       {entry.collection === 'essays' && <Dingbat name="diamond" size={12} />}
@@ -91,7 +108,6 @@ const dateLocale = lang === 'ru' ? 'ru-RU' : 'en-US';
                       </p>
                     )}
                   </div>
-                  {entry.data.draft && <span class="row-badge">{t(lang, 'badge.draft')}</span>}
                 </li>
               ))}
           </ul>
@@ -137,10 +153,11 @@ const dateLocale = lang === 'ru' ? 'ru-RU' : 'en-US';
     line-height: var(--leading-tight);
   }
 
+  /* Full hairline frame, not a colored side-stripe (impeccable absolute ban). */
   .notice {
     padding: var(--space-3) var(--space-4);
     margin-bottom: var(--space-8);
-    border-inline-start: 2px solid var(--accent);
+    border: var(--hairline) solid var(--card-edge);
     background-color: var(--highlight);
     border-radius: var(--radius-inner);
     font-family: var(--font-sans);
@@ -155,14 +172,15 @@ const dateLocale = lang === 'ru' ? 'ru-RU' : 'en-US';
     color: var(--ink-soft);
   }
 
-  /* Year divider — big quiet oldstyle serif (docs/05 §3). */
+  /* Year divider — the chapter numeral: oldstyle serif in gild.
+     Gild, not faint: at ~1.3:1 the numeral simply vanished (critique D14). */
   .year-divider {
     margin: var(--space-12) 0 var(--space-4);
     font-family: var(--font-display);
-    font-weight: 300;
+    font-weight: 400;
     font-size: var(--step-3);
     line-height: var(--leading-none);
-    color: var(--ink-faint);
+    color: var(--gild);
     font-variant-numeric: oldstyle-nums;
   }
 
@@ -178,16 +196,23 @@ const dateLocale = lang === 'ru' ? 'ru-RU' : 'en-US';
 
   .feed-row {
     display: grid;
-    grid-template-columns: 5.5rem 1fr auto;
-    gap: var(--space-4);
+    grid-template-columns: 6rem 1fr;
+    gap: var(--gap-inside);
     align-items: baseline;
-    padding-block: var(--space-4);
+    padding-block: var(--gap-inside);
     border-bottom: var(--hairline) solid var(--ink-faint);
   }
 
+  .row-datecell {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
   .row-title {
-    font-family: var(--font-display);
-    font-weight: 500;
+    /* Body serif 600: Cormorant is banned below ~28px (docs/02 §1.1). */
+    font-family: var(--font-body);
+    font-weight: 600;
     font-size: var(--step-1);
     color: var(--ink);
     text-decoration: none;
@@ -211,16 +236,21 @@ const dateLocale = lang === 'ru' ? 'ru-RU' : 'en-US';
     margin: var(--space-2) 0 0;
   }
 
-  /* CARD-3 tag pill (non-interactive until tag pages, Phase 3). */
+  /* Tags are quiet museum-label text, not bordered chips: pills are
+     reserved for interactive elements (blueprint L3), and tags stay
+     non-interactive until tag pages (Phase 3). One separating dot max. */
   .tag {
-    padding: 0 var(--space-2);
     font-family: var(--font-sans);
     font-size: var(--step--1);
     letter-spacing: var(--tracking-label);
     text-transform: uppercase;
     color: var(--ink-soft);
-    border: var(--hairline) solid var(--ink-faint);
-    border-radius: var(--radius-pill);
+  }
+
+  .tag:not(:last-child)::after {
+    content: '·';
+    margin-inline-start: var(--space-2);
+    color: var(--ink-faint);
   }
 
   .row-badge {
@@ -229,12 +259,9 @@ const dateLocale = lang === 'ru' ? 'ru-RU' : 'en-US';
     letter-spacing: var(--tracking-label);
     text-transform: uppercase;
     color: var(--ink-soft);
-    border: var(--hairline) solid var(--ink-faint);
-    border-radius: var(--radius-pill);
-    padding: 0 var(--space-2);
   }
 
-  @media (max-width: 640px) {
+  @media (max-width: 639px) {
     .feed-row {
       grid-template-columns: 1fr;
       gap: var(--space-1);

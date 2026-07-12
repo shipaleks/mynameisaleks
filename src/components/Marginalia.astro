@@ -1,20 +1,15 @@
 ---
 /**
- * Marginalia — a margin note as CLEAN TEXT (or an image) sitting directly
- * on the page, curling toward the page edge (owner review 11.07.2026: no
- * slips, no plaques — just the geometry, and it must read as a CURL, not
- * a flat tilt).
+ * Marginalia — a margin note as CLEAN, FLAT text sitting directly on the
+ * page (redesign v2, blueprint §4 / critique D9: live text is never bent,
+ * masked or dimmed by 3D geometry — the old page-curl distorted the last
+ * third of every line and glowed as an artifact in the dark theme).
  *
- * The curl is built from two planes in one 3D space (perspective on the
- * container, preserve-3d on the body): the base plane leans gently away,
- * and the outer strip of the SAME content — a second slot render, clipped
- * past the fold line and aria-hidden — swings further around that line.
- * The crease between the two planes is what makes it a fold. A mask fade
- * sinks the strip into the shade. Static by construction: no hover, no
- * animation, reduced-motion needs nothing.
+ * Voice: italic body serif at caption size in soft ink — a note a reader
+ * pencilled into the margin, not a UI chip.
  *
- * The manicule ☞ — the classic mark of old-print marginalia — stays flat
- * beside the bent text (inline SVG: no font on the site carries the glyph).
+ * The manicule ☞ — the classic mark of old-print marginalia — sits beside
+ * the first line (inline SVG: no font on the site carries the glyph).
  *
  * Placement is the consumer's job (grid column on the home page; the Tufte
  * gutter float arrives with the sidenote pipeline, Phase 2): no floats,
@@ -24,12 +19,9 @@
  *   class — extra class for context-specific placement.
  */
 const { class: className } = Astro.props;
-
-/* Fold line, % of the note's width: the strip beyond it turns deeper. */
-const FOLD = 72;
 ---
 
-<aside class:list={['marginalia', className]} style={`--fold: ${FOLD}%`}>
+<aside class:list={['marginalia', className]}>
   <svg class="marginalia-mark" viewBox="0 0 34 20" fill="currentColor" aria-hidden="true">
     {/* cuff with a curved seam */}
     <path
@@ -44,10 +36,7 @@ const FOLD = 72;
     <rect x="11" y="14" width="12" height="2.6" rx="1.3"></rect>
     <rect x="11" y="16.9" width="11" height="2.4" rx="1.2"></rect>
   </svg>
-  <span class="marginalia-body">
-    <span class="fold-base"><slot /></span>
-    <span class="fold-edge" aria-hidden="true"><slot /></span>
-  </span>
+  <span class="marginalia-body"><slot /></span>
 </aside>
 
 <style>
@@ -55,63 +44,28 @@ const FOLD = 72;
     display: flex;
     align-items: flex-start;
     gap: var(--space-3);
-    max-width: 26rem;
-    perspective: 26rem; /* one 3D space for both planes of the leaf */
-    font-family: var(--font-smallcaps);
-    font-weight: 500;
+    max-width: 20rem;
+    font-family: var(--font-body);
+    font-style: italic;
     font-size: var(--step--1);
-    line-height: 1.5;
-    letter-spacing: 0.015em;
+    line-height: var(--leading-body);
     color: var(--ink-soft);
   }
 
-  /* The leaf: leans gently from its inner edge… */
   .marginalia-body {
-    position: relative;
-    transform: rotateY(-9deg);
-    transform-origin: 0 50%;
-    transform-style: preserve-3d;
-  }
-
-  .fold-base {
     display: block;
-    clip-path: inset(0 calc(100% - var(--fold, 72%)) 0 0);
-    -webkit-mask-image: linear-gradient(to right, #000 60%, rgba(0, 0, 0, 0.72) 100%);
-    mask-image: linear-gradient(to right, #000 60%, rgba(0, 0, 0, 0.72) 100%);
   }
 
-  /* …and past the fold line the SAME text turns deeper around it: the
-     crease between the planes is the curl. The strip dims into the turn. */
-  .fold-edge {
-    position: absolute;
-    inset: 0;
-    clip-path: inset(0 0 0 var(--fold, 72%));
-    transform: rotateY(-34deg);
-    transform-origin: var(--fold, 72%) 50%;
-    -webkit-mask-image: linear-gradient(
-      to right,
-      transparent calc(var(--fold, 72%) - 1%),
-      rgba(0, 0, 0, 0.8) var(--fold, 72%),
-      rgba(0, 0, 0, 0.3) 100%
-    );
-    mask-image: linear-gradient(
-      to right,
-      transparent calc(var(--fold, 72%) - 1%),
-      rgba(0, 0, 0, 0.8) var(--fold, 72%),
-      rgba(0, 0, 0, 0.3) 100%
-    );
-  }
-
-  /* Images ride the same curl. */
   .marginalia-body :global(img) {
     display: block;
     max-width: 100%;
   }
 
   .marginalia-mark {
+    --mark-align: 0.1em; /* optical constant: align with the first line */
     flex: none;
-    inline-size: 1.8em;
+    inline-size: 2.4em; /* legible at caption size (critique D14) */
     block-size: auto;
-    margin-block-start: 0.18em; /* optical: align with the first line's caps */
+    margin-block-start: var(--mark-align);
   }
 </style>

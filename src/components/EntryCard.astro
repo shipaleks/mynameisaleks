@@ -17,8 +17,10 @@ import Dingbat from './Dingbat.astro';
 //   description — 1–2 lines of supporting copy.
 //   meta?       — small label line (date, year…).
 //   status?     — experiments status label (live / in progress / archived).
+//   statusTone? — 'live' paints the status --leaf; anything else stays quiet
+//                 ink-soft (accent is reserved for interaction — blueprint L4).
 //   dingbat?    — glyph name marking the kind (essays get 'diamond').
-const { href, title, description, meta, status, dingbat } = Astro.props;
+const { href, title, description, meta, status, statusTone, dingbat } = Astro.props;
 ---
 
 <article class="card">
@@ -27,7 +29,7 @@ const { href, title, description, meta, status, dingbat } = Astro.props;
       <p class="card-meta">
         {meta && <Label as="span">{meta}</Label>}
         {status && (
-          <Label as="span" class="card-status">
+          <Label as="span" class="card-status" data-tone={statusTone === 'live' ? 'live' : undefined}>
             {status}
           </Label>
         )}
@@ -98,19 +100,26 @@ const { href, title, description, meta, status, dingbat } = Astro.props;
   }
 
   .card-meta :global(.label) {
-    line-height: 1.2; /* одна строка; убирает рыхлый зазор от 1.55 */
+    line-height: var(--leading-heading); /* одна строка; убирает рыхлый зазор от 1.55 */
   }
 
+  /* Status is information, not interaction: quiet ink by default, --leaf
+     for live things. Accent belongs to links alone (blueprint L4 / D8). */
   .card-status {
     margin-inline-start: auto; /* дата слева, статус к правому краю — симметрия этикетки */
-    color: var(--accent);
+  }
+
+  .card-status[data-tone='live'] {
+    color: var(--leaf);
   }
 
   .card-title {
     margin: 0 0 var(--space-2);
-    font-family: var(--font-display);
+    /* Body serif: Cormorant is banned below ~28px (docs/02 §1.1) and
+       --step-1 sits under that floor. */
+    font-family: var(--font-body);
     font-size: var(--step-1);
-    font-weight: 500;
+    font-weight: 600;
     line-height: var(--leading-heading);
     text-wrap: balance; /* двустрочные заголовки без "хвоста" в одно слово */
   }
@@ -131,15 +140,12 @@ const { href, title, description, meta, status, dingbat } = Astro.props;
     color: var(--accent);
   }
 
+  /* No line-clamp: mid-word truncation («acros…») is worse than an extra
+     line (critique D8). Descriptions stay short at the content level. */
   .card-description {
     margin: 0;
     font-size: var(--step--1);
     color: var(--ink-soft);
     text-wrap: pretty;
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
-    overflow: hidden;
   }
 </style>
