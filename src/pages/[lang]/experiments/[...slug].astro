@@ -37,6 +37,20 @@ const switcherUrls = await getLocalizedUrls(entry);
 const mdUrl = getEntryMarkdownPath(entry);
 const links = entry.data.links ?? {};
 
+// Rail contents (v3 §7): the lab stream, freshest first, this note marked.
+const stream = (await getPublishedEntries('experiments', lang)).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime(),
+);
+let railEntries = stream.slice(0, 8);
+if (!railEntries.some((item) => item.id === entry.id)) {
+  railEntries = [...stream.slice(0, 7), entry];
+}
+const railContents = railEntries.map((item) => ({
+  href: getEntryUrl(item),
+  label: item.data.title,
+  current: item.id === entry.id,
+}));
+
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'CreativeWork',
@@ -67,6 +81,7 @@ const jsonLd = {
   switcherSection="experiments"
   mdUrl={mdUrl}
   jsonLd={jsonLd}
+  railContents={railContents}
 >
   <Content />
 

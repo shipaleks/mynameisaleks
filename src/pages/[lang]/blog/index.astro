@@ -32,6 +32,11 @@ const entries = [...posts, ...essays].sort((a, b) => b.data.date.getTime() - a.d
 // Year buckets, newest first (docs/05 §3: год как крупный серифный разделитель).
 const years = [...new Set(entries.map((entry) => entry.data.date.getFullYear()))];
 
+// The rail mirrors the feed it stands beside (v3 §7): freshest first.
+const railContents = entries
+  .slice(0, 8)
+  .map((entry) => ({ href: getEntryUrl(entry), label: entry.data.title }));
+
 const blogUrls = { en: '/en/blog/', ru: '/ru/blog/' };
 const noticeKey = lang === 'en' ? 'notice.onlyInRussian' : 'notice.onlyInEnglish';
 const dateLocale = lang === 'ru' ? 'ru-RU' : 'en-US';
@@ -56,6 +61,7 @@ function countLabel(n = 0) {
   switcherUrls={blogUrls}
   switcherSection="blog"
   footerWidth="feed"
+  railContents={railContents}
 >
   <div class="feed">
     <header class="feed-header">

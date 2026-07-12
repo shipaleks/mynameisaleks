@@ -38,6 +38,14 @@ import { t } from '../i18n/ui';
 //                               (EssayLayout pages, blueprint L6).
 //   footerWidth?              — 'feed' aligns the footer to the listing column
 //                               (measure + gutter); default is the cover grid.
+//   railContents?             — [{ href, label, current? }]: the section's own
+//                               contents, rendered under the active rail item
+//                               (v3 §7 — «внутри раздела рельс показывает
+//                               оглавление раздела»). Quiet sentence-case
+//                               index; the ◉ eyelet marks the open page.
+//   activeSection?            — nav href to force-activate when the URL does
+//                               not prefix-match (essays live in Blog's UI
+//                               section but keep their own namespace).
 const {
   lang,
   title,
@@ -50,6 +58,8 @@ const {
   mastheadHalo = false,
   footerNarrow = false,
   footerWidth = 'cover',
+  railContents = [],
+  activeSection,
 } = Astro.props;
 const footerMode = footerNarrow ? 'narrow' : footerWidth === 'feed' ? 'feed' : undefined;
 if (!isLocale(lang)) throw new Error(`BaseLayout: unknown locale "${lang}"`);
@@ -76,6 +86,19 @@ const navItems = [
   { href: `/${lang}/blog/`, label: t(lang, 'nav.blog') },
   { href: `/${lang}/experiments/`, label: t(lang, 'nav.experiments') },
 ];
+
+// Normalize the rail index once. The seed literal pins the element type in
+// plain JS (the repo's frontmatter carries no TS syntax, and an evolving []
+// cannot cross into the template's nested closures).
+const railSeed = { href: '', label: '', current: false };
+const railIndex = [railSeed].slice(1);
+for (const entry of railContents.slice(0, 8)) {
+  railIndex.push({
+    href: String(entry.href),
+    label: String(entry.label),
+    current: Boolean(entry.current),
+  });
+}
 
 const llmsUrl = new URL('/llms.txt', Astro.site).href;
 const llmsShort = llmsUrl.replace(/^https?:\/\//, '');
@@ -159,18 +182,35 @@ const llmsShort = llmsUrl.replace(/^https?:\/\//, '');
         <div class="side-inner">
           <nav class="side-nav" aria-label={t(lang, 'nav.primary')}>
             {
-              navItems.map((item) => (
-                <a
-                  href={item.href}
-                  aria-current={
-                    (item.exact ? path === item.href : path.startsWith(item.href))
-                      ? 'page'
-                      : undefined
-                  }
-                >
-                  {item.label}
-                </a>
-              ))
+              navItems.map((item) => {
+                const current = activeSection
+                  ? item.href === activeSection
+                  : item.exact
+                    ? path === item.href
+                    : path.startsWith(item.href);
+                return (
+                  <div class="side-group">
+                    <a class="side-item" href={item.href} aria-current={current ? 'page' : undefined}>
+                      {item.label}
+                    </a>
+                    {/* The section's own contents surface under the open
+                        section (v3 §7): a quiet sentence-case index on the
+                        SAME left edge; hierarchy is carried by case and
+                        colour, not indentation. */}
+                    {current && railIndex.length > 0 && (
+                      <ul class="side-contents">
+                        {railIndex.map((entry) => (
+                          <li>
+                            <a href={entry.href} aria-current={entry.current ? 'page' : undefined}>
+                              {entry.label}
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                );
+              })
             }
           </nav>
 
@@ -314,39 +354,103 @@ const llmsShort = llmsUrl.replace(/^https?:\/\//, '');
     height: 100svh;
   }
 
-  /* Rail nav is a quiet index, not a headline stack (critique D5): label
-     size, label tracking — it must never compete with page content. */
+  /* Rail nav is a quiet index, not a headline stack (critique D5). v3 §1:
+     the FINE technical label — the FlowTwin-grade contrast device — so the
+     rail never competes with the serif page. */
   .side-nav {
     display: flex;
     flex-direction: column;
     gap: var(--space-4);
     padding: 20vh var(--space-6) 0;
     font-family: var(--font-sans);
-    font-size: var(--step--1);
-    letter-spacing: var(--tracking-label);
+    font-size: var(--step--2);
+    font-weight: 500;
+    letter-spacing: var(--tracking-micro);
     text-transform: uppercase;
   }
 
-  .side-nav a {
+  .side-nav .side-item {
     color: var(--ink-soft);
     text-decoration: none;
     transition: color var(--dur-micro) var(--ease-inout);
   }
 
-  .side-nav a:hover,
-  .side-nav a:focus-visible {
+  .side-nav .side-item:hover,
+  .side-nav .side-item:focus-visible {
     color: var(--ink);
     text-decoration: underline;
     text-underline-offset: 0.2em;
     text-decoration-thickness: var(--hairline);
   }
 
-  .side-nav a[aria-current='page'] {
+  .side-nav .side-item[aria-current='page'] {
+    color: var(--accent);
+  }
+
+  /* The contents index (v3 §7): sentence case at caption size, same left
+     edge as the nav; the open page carries the ◉ eyelet (docs/08 §1.3)
+     out in the rail padding, so the text edge itself never shifts. */
+  .side-contents {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    max-width: 100%;
+    margin: var(--space-3) 0 0;
+    padding: 0;
+    list-style: none;
+    font-weight: 400;
+    letter-spacing: normal;
+    text-transform: none;
+  }
+
+  .side-contents a {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    max-width: 100%;
+    font-size: var(--step--1);
+    line-height: var(--leading-body);
+    color: var(--ink-soft);
+    text-decoration: none;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    transition: color var(--dur-micro) var(--ease-inout);
+  }
+
+  .side-contents a:hover,
+  .side-contents a:focus-visible {
+    color: var(--ink);
+  }
+
+  .side-contents a[aria-current='page'] {
+    color: var(--accent);
+  }
+
+  /* The eyelet lives on the <li>: the anchor clips itself for the ellipsis,
+     so a marker inside it would be cut off. */
+  .side-contents li {
+    position: relative;
+  }
+
+  .side-contents li:has(> a[aria-current='page'])::before {
+    content: '◉';
+    position: absolute;
+    inset-inline-start: calc(-1 * var(--space-4));
+    inset-block-start: 0;
+    font-size: var(--step--2);
+    /* Match the anchor's line box so the eyelet centres on its first line. */
+    line-height: calc(var(--step--1) * var(--leading-body));
     color: var(--accent);
   }
 
   .side-lang {
     padding: var(--space-8) var(--space-6) 0;
+  }
+
+  /* The switcher pill pads itself for its hover wash; compensate so its
+     text shares the rail's left edge exactly (owner verdict §2.8). */
+  .side-lang :global(.lang-switch) {
+    margin-inline-start: calc(-1 * var(--space-2));
   }
 
   .side-ai {

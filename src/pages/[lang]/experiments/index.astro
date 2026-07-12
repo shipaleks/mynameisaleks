@@ -21,6 +21,11 @@ const experiments = (await getPublishedEntries('experiments', lang)).sort(
   (a, b) => b.data.date.getTime() - a.data.date.getTime(),
 );
 
+// The rail mirrors the feed it stands beside (v3 §7): freshest first.
+const railContents = experiments
+  .slice(0, 8)
+  .map((entry) => ({ href: getEntryUrl(entry), label: entry.data.title }));
+
 const experimentsUrls = { en: '/en/experiments/', ru: '/ru/experiments/' };
 const dateLocale = lang === 'ru' ? 'ru-RU' : 'en-US';
 const years = [...new Set(experiments.map((entry) => entry.data.date.getFullYear()))];
@@ -52,6 +57,7 @@ function countLabel(n = 0) {
   switcherUrls={experimentsUrls}
   switcherSection="experiments"
   footerWidth="feed"
+  railContents={railContents}
 >
   <div class="experiments">
     <header class="experiments-header">

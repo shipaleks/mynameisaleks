@@ -44,6 +44,20 @@ const index = siblings.findIndex((sibling) => sibling.id === entry.id);
 const prev = index > 0 ? siblings[index - 1] : undefined;
 const next = index >= 0 && index < siblings.length - 1 ? siblings[index + 1] : undefined;
 
+// Rail contents (v3 §7): the merged writing stream this post lives in,
+// freshest first; the open post always keeps its ◉ place in the index.
+const essays = await getPublishedEntries('essays', lang);
+const stream = [...siblings, ...essays].sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+let railEntries = stream.slice(0, 8);
+if (!railEntries.some((item) => item.id === entry.id)) {
+  railEntries = [...stream.slice(0, 7), entry];
+}
+const railContents = railEntries.map((item) => ({
+  href: getEntryUrl(item),
+  label: item.data.title,
+  current: item.id === entry.id,
+}));
+
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'BlogPosting',
@@ -75,6 +89,7 @@ const jsonLd = {
   switcherSection="blog"
   mdUrl={mdUrl}
   jsonLd={jsonLd}
+  railContents={railContents}
 >
   <Content />
 
