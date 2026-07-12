@@ -3,8 +3,8 @@
  * EssayLayout — the Tufte reading shell for posts, essays and experiment
  * write-ups (docs/05 §4, docs/02 §5).
  *
- * A 34rem text column with an ~18rem right margin reserved for Phase-2
- * sidenotes (single column below 1080px). Header: rubric label + date,
+ * A genuinely centred 34rem text column; the Phase-2 sidenote gutter is not
+ * reserved until sidenotes exist. Header: rubric label + date,
  * Cormorant --step-4 title, Literata-italic subtitle, reading time,
  * translation badge, the agent-view toggle and raw .md URL (docs/05 §4.4).
  * Footer: the ◆ end dingbat (READ-10), then whatever the page passes into the
@@ -53,7 +53,7 @@ const mdUrl = baseProps.mdUrl;
 const mdPath = mdUrl ? new URL(mdUrl, Astro.url).pathname : undefined;
 ---
 
-<BaseLayout lang={lang} title={title} ogType="article" {...baseProps}>
+<BaseLayout lang={lang} title={title} ogType="article" {...baseProps} footerNarrow={true}>
   <slot name="head" slot="head" />
   <article class="essay">
     {
@@ -88,11 +88,11 @@ const mdPath = mdUrl ? new URL(mdUrl, Astro.url).pathname : undefined;
       </p>
       <h1 class="essay-title">{title}</h1>
       {subtitle && <p class="essay-subtitle">{subtitle}</p>}
-      <p class="essay-tools">
+      <div class="essay-tools">
         {machine && <span class="badge">{t(lang, 'badge.machineTranslation')}</span>}
         {
           mdUrl && (
-            <>
+            <p class="md-agent-line">
               <a
                 class="md-eye"
                 href={mdUrl}
@@ -122,10 +122,10 @@ const mdPath = mdUrl ? new URL(mdUrl, Astro.url).pathname : undefined;
               <a class="md-url" href={mdUrl}>
                 {mdPath}
               </a>
-            </>
+            </p>
           )
         }
-      </p>
+      </div>
     </header>
 
     <div class="essay-body prose">
@@ -178,27 +178,21 @@ const mdPath = mdUrl ? new URL(mdUrl, Astro.url).pathname : undefined;
 
 <style>
   /*
-   * Reading grid (docs/02 §5): text column 34rem, right margin ~18rem held
-   * for sidenotes (Phase 2). Below 1080px — one column.
+   * Reading grid (blueprint L6): one genuinely centred 34rem column. The
+   * Phase-2 sidenote gutter must not shift this axis before sidenotes exist.
    */
   .essay {
-    max-width: calc(var(--measure-prose) + var(--gutter-sidenote));
+    width: min(calc(100% - var(--space-12)), var(--measure-prose));
     margin: 0 auto;
-    padding: var(--space-12) var(--space-6) 0;
-  }
-
-  .essay-header,
-  .essay-body,
-  .essay-footer {
-    max-width: var(--measure-prose);
+    padding-block-start: var(--space-12);
   }
 
   /* The engraved headpiece above the header. */
   .essay-headpiece {
-    max-width: var(--measure-prose);
-    block-size: 5.5rem;
+    width: 100%;
+    block-size: var(--space-24);
     margin-block-end: var(--space-8);
-    background-color: color-mix(in srgb, var(--ink) 36%, transparent);
+    background-color: color-mix(in srgb, var(--ink) 28%, transparent);
     -webkit-mask-image: url('/art/map-02-band.webp');
     mask-image: url('/art/map-02-band.webp');
     -webkit-mask-size: cover;
@@ -214,10 +208,11 @@ const mdPath = mdUrl ? new URL(mdUrl, Astro.url).pathname : undefined;
      font-size the rubric anchor's 19px line box pushes its label below
      the neighbouring ones (owner screenshot, 11.07). */
   .essay-kicker {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: max-content;
     align-items: baseline;
-    gap: var(--space-3);
+    gap: var(--space-4);
     margin: 0 0 var(--space-4);
     font-size: var(--step--1);
     line-height: var(--leading-body);
@@ -241,9 +236,8 @@ const mdPath = mdUrl ? new URL(mdUrl, Astro.url).pathname : undefined;
   }
 
   .essay-tools {
-    display: flex;
-    align-items: baseline;
-    gap: var(--space-3);
+    display: grid;
+    gap: var(--space-2);
     margin: 0 0 var(--space-8);
     font-size: var(--step--1); /* kill the prose strut (see .essay-kicker) */
     line-height: var(--leading-body);
@@ -266,12 +260,28 @@ const mdPath = mdUrl ? new URL(mdUrl, Astro.url).pathname : undefined;
   }
 
   .kicker-link {
+    color: var(--accent);
     text-decoration: none;
   }
 
-  .kicker-link:hover :global(*),
-  .kicker-link:focus-visible :global(*) {
+  .kicker-link :global(.label) {
     color: var(--accent);
+  }
+
+  .kicker-link:hover,
+  .kicker-link:focus-visible {
+    text-decoration: underline;
+    text-decoration-thickness: var(--hairline);
+    text-underline-offset: var(--space-1);
+  }
+
+  .md-agent-line {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+    min-width: 0;
+    margin: 0;
+    white-space: nowrap;
   }
 
   .md-eye {
@@ -293,9 +303,12 @@ const mdPath = mdUrl ? new URL(mdUrl, Astro.url).pathname : undefined;
   }
 
   .md-url {
+    min-width: 0;
+    overflow: hidden;
     font-family: var(--font-mono);
-    font-size: calc(var(--step--1) * 0.9);
+    font-size: var(--step--1);
     color: var(--ink-soft);
+    text-overflow: ellipsis;
     text-decoration-thickness: var(--hairline);
   }
 
@@ -310,8 +323,8 @@ const mdPath = mdUrl ? new URL(mdUrl, Astro.url).pathname : undefined;
     padding: var(--space-6);
     overflow-x: auto;
     font-family: var(--font-mono);
-    font-size: 0.8rem;
-    line-height: 1.6;
+    font-size: var(--step--1);
+    line-height: var(--leading-body);
     white-space: pre-wrap;
     color: var(--ink);
     background: var(--paper-deep);
@@ -324,7 +337,7 @@ const mdPath = mdUrl ? new URL(mdUrl, Astro.url).pathname : undefined;
     position: relative;
     display: grid;
     place-items: center;
-    min-block-size: 9rem;
+    min-block-size: var(--space-section);
     margin: var(--space-12) 0 var(--space-4);
     text-align: center;
     color: var(--ink-soft);
@@ -333,8 +346,10 @@ const mdPath = mdUrl ? new URL(mdUrl, Astro.url).pathname : undefined;
   .essay-end::before {
     content: '';
     position: absolute;
-    inline-size: 9rem;
+    inset-inline-start: 50%;
+    inline-size: min(100%, var(--space-section));
     aspect-ratio: 1;
+    transform: translateX(-50%);
     background-color: color-mix(in srgb, var(--ink) 48%, transparent);
     -webkit-mask-image: url('/art/map-01-stamp.webp');
     mask-image: url('/art/map-01-stamp.webp');
@@ -344,5 +359,36 @@ const mdPath = mdUrl ? new URL(mdUrl, Astro.url).pathname : undefined;
     mask-repeat: no-repeat;
     -webkit-mask-position: center;
     mask-position: center;
+  }
+
+  /* Reading-page tags use the same quiet label treatment as the blog feed.
+     One middle dot is enough to establish the sequence without pill chrome. */
+  .essay-footer :global(.post-tags) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .essay-footer :global(.post-tags .tag) {
+    padding: 0;
+    font-family: var(--font-sans);
+    font-size: var(--step--1);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    border: 0;
+    border-radius: 0;
+  }
+
+  .essay-footer :global(.post-tags .tag:first-child:not(:last-child)::after) {
+    content: '·';
+    margin-inline-start: var(--space-2);
+    color: var(--ink-faint);
+  }
+
+  @media (max-width: 639px) {
+    .essay-kicker {
+      grid-auto-flow: row;
+    }
   }
 </style>
