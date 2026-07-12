@@ -12,7 +12,21 @@ export default [
     // `astro check` (tsc). ESLint has no TypeScript parser here — adding one is
     // a new dependency outside docs/03 — so it lints only JS/MJS and the plain
     // JS frontmatter of `.astro` files, and skips `.ts` sources.
-    ignores: ['dist/**', '.astro/**', 'node_modules/**', 'public/**', '**/*.ts'],
+    // `.claude/` hosts installed agent skills (Node scripts with their own
+    // conventions); `screens/` is the redesign screenshot archive;
+    // `src/pages/dev/` is the dev-only art-direction harness whose top-level
+    // `return Astro.redirect()` frontmatter idiom the astro parser cannot
+    // parse (parsing errors are not comment-suppressible).
+    ignores: [
+      'dist/**',
+      '.astro/**',
+      'node_modules/**',
+      'public/**',
+      '**/*.ts',
+      '.claude/**',
+      'screens/**',
+      'src/pages/dev/**',
+    ],
   },
   js.configs.recommended,
   ...astro.configs['flat/recommended'],

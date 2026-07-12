@@ -28,3 +28,9 @@ pnpm-debug.log*
 
 # engraving raw downloads (docs/09) — masters live in src/assets/art
 art/raw/
+
+# local agent tooling (taste-skill, impeccable) and redesign screenshot archive
+.claude/
+screens/
+skills-lock.json
+.impeccable/

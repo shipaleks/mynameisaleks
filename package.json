@@ -15,7 +15,7 @@
     "format:check": "prettier --check .",
     "i18n-report": "node scripts/i18n-report.mjs",
     "check:md-pairs": "node scripts/check-md-pairs.mjs",
-    "check": "astro check && eslint . && node scripts/check-md-pairs.mjs"
+    "check": "astro check && eslint . && node scripts/check-md-pairs.mjs && node scripts/check-css-discipline.mjs && node scripts/check-theme-sync.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "^6.0.3",
