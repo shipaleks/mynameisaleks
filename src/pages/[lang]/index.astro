@@ -79,10 +79,14 @@ const STATUS_LABEL = {
   archived: 'archived',
 };
 
-// No rail contents here (v3 §7 amendment): the home tiers already mirror
-// the nav items one-to-one, so an anchor index would only duplicate the
-// rail's own labels («About → About») — the one case where the contents
-// device subtracts. Sections with real streams (blog, lab) carry it.
+// The rail lists this page's tiers as anchors (owner 13.07: the home DOES
+// want its sections in the menu; the indented second level reads as a
+// table of contents, not as duplicate nav items).
+const railContents = [
+  { href: '#about', label: t(lang, 'nav.about') },
+  { href: '#writing', label: t(lang, 'home.writing') },
+  { href: '#experiments', label: t(lang, 'home.experiments') },
+];
 
 // WebSite + Person in one @graph: the home page IS the person page.
 const jsonLd = {
@@ -119,20 +123,15 @@ const jsonLd = {
   switcherUrls={homeUrls}
   mdUrl={mdUrl}
   jsonLd={jsonLd}
+  railContents={railContents}
   signSize={96}
 >
   {/* I. HERO — the name set in engraved small caps on the central axis. */}
   <section class="hero cover-section">
-    <h1 class="hero-name">
-      <span class="hero-line"
-        ><span class="hero-line-inner" data-choreo="mask">{authorName[lang]}</span></span
-      >
-    </h1>
+    <h1 class="hero-name">{authorName[lang]}</h1>
     <Label as="p" size="micro" class="hero-label">
-      <span class="hero-line">
-        <span class="hero-line-inner role-list" data-choreo="rise">
-          {roleParts.map((part) => <span>{part}</span>)}
-        </span>
+      <span class="role-list" data-choreo="rise">
+        {roleParts.map((part) => <span>{part}</span>)}
       </span>
     </Label>
   </section>
@@ -161,128 +160,31 @@ const jsonLd = {
     </ul>
   </section>
 
-  {/* COV-1/COV-2 — the hero choreography (docs/04 §3.1, v3 §9).
-      Parser-blocking inline script directly after the tiers it animates:
-      it applies the start states BEFORE first paint (no flash) and only
-      when motion is allowed. No JS, headless, reduced motion — the markup
-      above simply stands complete (reveal law L5). WAAPI, ~0.6 KB. */}
+  {/* COV-1 (revised by owner 13.07: the sliding name read as naive — the
+      name now stands still) — only the secondary groups settle in with a
+      quiet rise. Parser-blocking inline script directly after the tiers it
+      animates: start states apply BEFORE first paint, and only when motion
+      is allowed; no-JS/headless/reduced-motion see the complete page. */}
   <script is:inline>
     (() => {
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       // Durations/easings come from the motion tokens (docs/04 §0 law 6).
       const styles = getComputedStyle(document.documentElement);
       const token = (name) => parseFloat(styles.getPropertyValue(name)) || 0;
-      const durLarge = token('--dur-large');
       const durMed = token('--dur-med');
       const stagger = token('--stagger');
       const easeOut = styles.getPropertyValue('--ease-out').trim() || 'ease-out';
-      const mask = document.querySelector('[data-choreo="mask"]');
       const rises = [...document.querySelectorAll('[data-choreo="rise"]')];
-      if (mask) {
-        mask.animate(
-          { transform: ['translateY(105%)', 'translateY(0)'] },
-          { duration: durLarge, easing: easeOut, fill: 'backwards' },
-        );
-      }
       rises.forEach((el, i) => {
         el.animate(
-          { opacity: [0, 1], transform: ['translateY(10px)', 'translateY(0)'] },
-          {
-            duration: durMed,
-            easing: easeOut,
-            delay: durLarge / 4 + i * 2 * stagger,
-            fill: 'backwards',
-          },
+          { opacity: [0, 1], transform: ['translateY(8px)', 'translateY(0)'] },
+          { duration: durMed, easing: easeOut, delay: i * 2 * stagger, fill: 'backwards' },
         );
       });
     })();
   </script>
 
-  {/* IV. WRITING — the printed index, straight into the texts. */}
-  {
-    writing.length > 0 && (
-      <section class="home-section cover-section" id="writing">
-        <div class="home-main">
-          <header class="section-head" data-reveal="">
-            <h2>{t(lang, 'home.writing')}</h2>
-          </header>
-          <ul class="home-feed" data-reveal="stagger">
-            {writing.map((entry) => (
-              <li class="home-row">
-                <Label
-                  as="time"
-                  size="micro"
-                  class="home-row-date"
-                  datetime={entry.data.date.toISOString().slice(0, 10)}
-                >
-                  {entry.data.date.toLocaleDateString(dateLocale, {
-                    month: 'short',
-                    year: 'numeric',
-                  })}
-                </Label>
-                <div class="home-row-main">
-                  <a class="home-row-title" href={getEntryUrl(entry)}>
-                    {entry.collection === 'essays' && <Dingbat name="diamond" size={12} />}
-                    {entry.data.title}
-                  </a>
-                  <p class="home-row-desc">{entry.data.description}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-          <p class="section-more" data-reveal="">
-            <ArrowLink href={`/${lang}/blog/`}>{t(lang, 'home.allWriting')}</ArrowLink>
-          </p>
-        </div>
-        {/* The Doré rose surfaces in the free margin (v3 §5): anchored to
-            this tier, quiet ink, slow drift on covers only. */}
-        <MarginEtching class="home-margin-art" mask="/art/dore-01-mask.webp" ink={26} />
-      </section>
-    )
-  }
-
-  {/* V. LAB — same printed index, page theme (verdict §2.10). */}
-  {
-    lab.length > 0 && (
-      <section class="home-section cover-section" id="experiments">
-        <div class="home-main">
-          <header class="section-head" data-reveal="">
-            <h2>{t(lang, 'home.experiments')}</h2>
-          </header>
-          <ul class="home-feed" data-reveal="stagger">
-            {lab.map((entry) => (
-              <li class="home-row">
-                <span class="home-row-datecell">
-                  <Label as="span" size="micro">
-                    {String(entry.data.date.getFullYear())}
-                  </Label>
-                  <Label
-                    as="span"
-                    size="micro"
-                    class="home-row-status"
-                    data-tone={entry.data.status === 'live' ? 'live' : undefined}
-                  >
-                    {STATUS_LABEL[entry.data.status]}
-                  </Label>
-                </span>
-                <div class="home-row-main">
-                  <a class="home-row-title" href={getEntryUrl(entry)}>
-                    {entry.data.title}
-                  </a>
-                  <p class="home-row-desc">{entry.data.description}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-          <p class="section-more" data-reveal="">
-            <ArrowLink href={`/${lang}/experiments/`}>{t(lang, 'home.allExperiments')}</ArrowLink>
-          </p>
-        </div>
-      </section>
-    )
-  }
-
-  {/* VI. WHO I AM — the résumé prose + the facts aside (draft-guarded). */}
+  {/* IV. WHO I AM — the résumé prose first (owner 13.07: «о себе» above the feeds). */}
   {
     AboutContent && (
       <section class="cover-section" id="about">
@@ -334,11 +236,99 @@ const jsonLd = {
       </section>
     )
   }
+
+  {/* V. WRITING — the printed index. */}
+  {
+    writing.length > 0 && (
+      <section class="home-section cover-section" id="writing">
+        <div class="home-main">
+          <header class="section-head" data-reveal="">
+            <h2>{t(lang, 'home.writing')}</h2>
+          </header>
+          <ul class="home-feed" data-reveal="stagger">
+            {writing.map((entry) => (
+              <li class="home-row">
+                <Label
+                  as="time"
+                  size="micro"
+                  class="home-row-date"
+                  datetime={entry.data.date.toISOString().slice(0, 10)}
+                >
+                  {entry.data.date.toLocaleDateString(dateLocale, {
+                    month: 'short',
+                    year: 'numeric',
+                  })}
+                </Label>
+                <div class="home-row-main">
+                  <a class="home-row-title" href={getEntryUrl(entry)}>
+                    {entry.collection === 'essays' && <Dingbat name="diamond" size={12} />}
+                    {entry.data.title}
+                  </a>
+                  <p class="home-row-desc">{entry.data.description}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+          <p class="section-more" data-reveal="">
+            <ArrowLink href={`/${lang}/blog/`}>{t(lang, 'home.allWriting')}</ArrowLink>
+          </p>
+        </div>
+        {/* The Doré rose surfaces in the free margin (v3 §5): anchored to
+            this tier, quiet ink, slow drift on covers only. */}
+        <MarginEtching class="home-margin-art" mask="/art/dore-01-mask.webp" ink={26} />
+      </section>
+    )
+  }
+
+  {/* VI. LAB — same printed index, page theme (verdict §2.10). */}
+  {
+    lab.length > 0 && (
+      <section class="home-section cover-section" id="experiments">
+        <div class="home-main">
+          <header class="section-head" data-reveal="">
+            <h2>{t(lang, 'home.experiments')}</h2>
+          </header>
+          <ul class="home-feed" data-reveal="stagger">
+            {lab.map((entry) => (
+              <li class="home-row">
+                <span class="home-row-datecell">
+                  <Label as="span" size="micro">
+                    {String(entry.data.date.getFullYear())}
+                  </Label>
+                  <Label
+                    as="span"
+                    size="micro"
+                    class="home-row-status"
+                    data-tone={entry.data.status === 'live' ? 'live' : undefined}
+                  >
+                    {STATUS_LABEL[entry.data.status]}
+                  </Label>
+                </span>
+                <div class="home-row-main">
+                  <a class="home-row-title" href={getEntryUrl(entry)}>
+                    {entry.data.title}
+                  </a>
+                  <p class="home-row-desc">{entry.data.description}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+          <p class="section-more" data-reveal="">
+            <ArrowLink href={`/${lang}/experiments/`}>{t(lang, 'home.allExperiments')}</ArrowLink>
+          </p>
+        </div>
+      </section>
+    )
+  }
+
 </CoverLayout>
 
 <style>
-  /* One content axis (v3 §3): the prose column + its margin gutter,
-     shared by intro, writing and lab tiers. */
+  /* One content axis (v3 §3, revised 13.07): the tiers span the full cover
+     grid — the prose column holds the shared left edge, and everything in
+     the second track sits AT THE FAR EDGE of the page, in the real margin
+     (owner: «маргиналия не на полях» — the old centered container parked
+     margin notes right next to the text). */
   .home-section {
     max-width: calc(var(--measure-prose) + var(--gutter-sidenote) + var(--gap-inside));
     margin-inline: auto;
@@ -347,9 +337,18 @@ const jsonLd = {
   @media (min-width: 1080px) {
     .home-section {
       display: grid;
-      grid-template-columns: minmax(0, var(--measure-prose)) minmax(0, var(--gutter-sidenote));
-      gap: var(--gap-inside);
+      grid-template-columns: minmax(0, var(--measure-prose)) minmax(0, 1fr);
+      gap: var(--gap-group);
       align-items: start;
+      max-width: none;
+      margin-inline: 0;
+    }
+
+    /* Margin dwellers: pinned to the page's outer edge, capped at the
+       sidenote measure. */
+    .home-section > :global(:nth-child(2)) {
+      justify-self: end;
+      max-width: var(--gutter-sidenote);
     }
   }
 
@@ -374,15 +373,6 @@ const jsonLd = {
 
   .hero :global(.hero-label) {
     margin: 0;
-  }
-
-  .hero-line {
-    display: block;
-    overflow: hidden;
-  }
-
-  .hero-line-inner {
-    display: block;
   }
 
   .role-list {
@@ -428,19 +418,6 @@ const jsonLd = {
   }
 
   @media (min-width: 1080px) {
-    .intro {
-      grid-template-columns: minmax(0, var(--measure-prose)) minmax(0, var(--gutter-sidenote));
-      gap: var(--gap-inside);
-    }
-
-    .intro-text {
-      grid-column: 1;
-    }
-
-    .intro :global(.home-note) {
-      grid-column: 2;
-    }
-
     .intro :global(.home-note .marginalia-mark) {
       transform: scaleX(-1);
     }
@@ -549,10 +526,18 @@ const jsonLd = {
     margin-block-start: var(--gap-group);
   }
 
-  /* VI. ABOUT */
+  /* IV. ABOUT — same axis as the other tiers: prose on the shared left
+     edge, the facts aside out in the margin. */
   .about-wrap {
     max-width: calc(var(--measure-prose) + var(--gutter-sidenote) + var(--gap-inside));
     margin-inline: auto;
+  }
+
+  @media (min-width: 1080px) {
+    .about-wrap {
+      max-width: none;
+      margin-inline: 0;
+    }
   }
 
   .about-body {
@@ -603,6 +588,12 @@ const jsonLd = {
   @media (min-width: 900px) {
     .about-body {
       grid-template-columns: minmax(0, var(--measure-prose)) minmax(0, 1fr);
+      gap: var(--gap-group);
+    }
+
+    .about-aside {
+      justify-self: end;
+      max-width: var(--gutter-sidenote);
     }
 
     .about-medallion {

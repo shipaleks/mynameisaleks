@@ -1,0 +1,214 @@
+---
+/**
+ * `/{lang}/tags/{tag}/` — everything carrying one tag (owner 13.07: tags
+ * must be clickable). One dated row feed across blog + essays + experiments,
+ * in the blog-index idiom; the ◆ marks essays, the status label marks lab
+ * notes. Tag pages are listings, not content: no .md twin, noindex-free.
+ *
+ * The language switcher goes through the blog-index fallback when the same
+ * tag does not exist in the other locale (partial-translation strategy).
+ */
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Label from '../../../components/Label.astro';
+import Dingbat from '../../../components/Dingbat.astro';
+import { isLocale, locales } from '../../../i18n/config';
+import { t } from '../../../i18n/ui';
+import { getEntryUrl, getPublishedEntries } from '../../../lib/content';
+import { tagSlug } from '../../_tags';
+
+export async function getStaticPaths() {
+  const paths = [];
+  for (const lang of locales) {
+    const [posts, essays, experiments] = await Promise.all([
+      getPublishedEntries('blog', lang),
+      getPublishedEntries('essays', lang),
+      getPublishedEntries('experiments', lang),
+    ]);
+    const entries = [...posts, ...essays, ...experiments];
+    const tags = new Map();
+    for (const entry of entries) {
+      for (const tag of entry.data.tags ?? []) {
+        const slug = tagSlug(tag);
+        if (!tags.has(slug)) tags.set(slug, { tag, entries: [] });
+        tags.get(slug).entries.push(entry);
+      }
+    }
+    for (const [slug, group] of tags) {
+      paths.push({ params: { lang, tag: slug }, props: group });
+    }
+  }
+  return paths;
+}
+
+const { lang } = Astro.params;
+if (!isLocale(lang)) throw new Error(`Unknown locale: ${lang}`);
+const { tag, entries } = Astro.props;
+
+const sorted = [...entries].sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+const dateLocale = lang === 'ru' ? 'ru-RU' : 'en-US';
+
+const STATUS_LABEL = new Map([
+  ['idea', 'idea'],
+  ['in-progress', 'in progress'],
+  ['live', 'live'],
+  ['archived', 'archived'],
+]);
+
+// Same plural triad as the blog index (a shared helper would live in
+// src/lib, which is out of bounds for this branch — flagged in the report).
+function countLabel(n = 0) {
+  if (lang === 'ru') {
+    const mod10 = n % 10;
+    const mod100 = n % 100;
+    if (mod10 === 1 && mod100 !== 11) return `${n} заметка`;
+    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return `${n} заметки`;
+    return `${n} заметок`;
+  }
+  return `${n} ${n === 1 ? 'note' : 'notes'}`;
+}
+
+const railContents = sorted
+  .slice(0, 8)
+  .map((entry) => ({ href: getEntryUrl(entry), label: entry.data.title }));
+---
+
+<BaseLayout
+  lang={lang}
+  title={`#${tag}`}
+  switcherSection="blog"
+  footerWidth="feed"
+  railContents={railContents}
+  railAllHref={`/${lang}/blog/`}
+  railAllLabel={t(lang, 'home.allWriting')}
+  activeSection={`/${lang}/blog/`}
+>
+  <div class="feed">
+    <header class="feed-header">
+      <h1>{tag}</h1>
+      <Label as="p" size="micro">{countLabel(sorted.length)}</Label>
+    </header>
+
+    <ul class="feed-list">
+      {
+        sorted.map((entry) => (
+          <li class="feed-row">
+            <div class="row-datecell">
+              <Label
+                as="time"
+                size="micro"
+                datetime={entry.data.date.toISOString().slice(0, 10)}
+              >
+                {entry.data.date.toLocaleDateString(dateLocale, {
+                  month: 'short',
+                  year: 'numeric',
+                })}
+              </Label>
+              {entry.collection === 'experiments' && (
+                <Label
+                  as="span"
+                  size="micro"
+                  class="row-status"
+                  data-tone={entry.data.status === 'live' ? 'live' : 'quiet'}
+                >
+                  {STATUS_LABEL.get(entry.data.status)}
+                </Label>
+              )}
+            </div>
+            <div class="row-main">
+              <a class="row-title" href={getEntryUrl(entry)}>
+                {entry.collection === 'essays' && <Dingbat name="diamond" size={12} />}
+                {entry.data.title}
+              </a>
+              <p class="row-description">{entry.data.description}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</BaseLayout>
+
+<style>
+  .feed {
+    max-width: calc(var(--measure-prose) + var(--gutter-sidenote));
+    margin: 0 auto;
+    padding: var(--space-12) var(--space-6) 0;
+  }
+
+  .feed-header {
+    margin-bottom: var(--space-12);
+  }
+
+  .feed-header h1 {
+    margin: 0 0 var(--space-2);
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: var(--step-4);
+    line-height: var(--leading-tight);
+  }
+
+  .feed-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .feed-row {
+    display: grid;
+    grid-template-columns: 6rem 1fr;
+    gap: var(--gap-inside);
+    align-items: baseline;
+    padding-block: var(--gap-inside);
+    border-bottom: var(--hairline) solid var(--ink-faint);
+  }
+
+  .row-datecell {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  .row-status[data-tone='live'] {
+    color: var(--leaf);
+  }
+
+  .row-status[data-tone='quiet'] {
+    color: var(--ink-soft);
+  }
+
+  .row-title {
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: var(--step-1);
+    color: var(--ink);
+    text-decoration: none;
+    transition: color var(--dur-micro) var(--ease-inout);
+  }
+
+  .row-title:hover {
+    color: var(--accent);
+  }
+
+  .row-description {
+    margin: var(--space-1) 0 0;
+    font-size: var(--step--1);
+    color: var(--ink-soft);
+  }
+
+  @media (max-width: 639px) {
+    .feed {
+      padding-inline: var(--space-4);
+    }
+
+    .feed-row {
+      grid-template-columns: 1fr;
+      gap: var(--space-2);
+    }
+
+    .row-datecell {
+      flex-direction: row;
+      align-items: baseline;
+      gap: var(--space-3);
+    }
+  }
+</style>

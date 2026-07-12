@@ -128,6 +128,47 @@ h6 {
   background-color: var(--ink-faint);
 }
 
+/* Code blocks: Shiki paints the inside (theme wiring is Phase 2); the frame
+ * keeps long lines scrollable instead of bleeding out of the column. */
+.prose pre {
+  margin-block: var(--space-6);
+  padding: var(--space-4) var(--space-6);
+  overflow-x: auto;
+  border-radius: var(--radius-inner);
+  font-size: var(--step--1);
+  line-height: var(--leading-body);
+}
+
+.prose :not(pre) > code {
+  font-size: 0.925em; /* optical match: mono runs large against the serif */
+}
+
+/* Tables: printed rules — a strong head rule, hairlines between rows. */
+.prose table {
+  inline-size: 100%;
+  margin-block: var(--space-6);
+  border-collapse: collapse;
+  font-size: var(--step--1);
+  line-height: var(--leading-body);
+}
+
+.prose th {
+  padding: var(--space-2) var(--space-4) var(--space-2) 0;
+  border-block-end: var(--hairline) solid var(--ink-soft);
+  font-family: var(--font-sans);
+  font-size: var(--step--2);
+  font-weight: 500;
+  letter-spacing: var(--tracking-micro);
+  text-transform: uppercase;
+  text-align: start;
+  color: var(--ink-soft);
+}
+
+.prose td {
+  padding: var(--space-2) var(--space-4) var(--space-2) 0;
+  border-block-end: var(--hairline) solid var(--ink-faint);
+}
+
 /*
  * Images in prose stay unrounded: engraving cut-outs must keep their
  * printed edges (blueprint L3 / critique D14).

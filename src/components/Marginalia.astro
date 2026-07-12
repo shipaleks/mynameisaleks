@@ -81,24 +81,16 @@ const { class: className, curl = false } = Astro.props;
   /* The scan-curl toward the spine (v3 §8). transform-origin holds the
      OUTER edge still; the spine-side edge dips away. The shade is painted
      as the sheet's own background, never a layer above the text. */
+  /* Pure geometry, no painted shade (owner 13.07: the gutter gradient read
+     as an ugly stripe): the perspective bend alone tells the story. */
   .marginalia--curl {
     transform: perspective(1200px) rotateY(4.5deg);
     transform-origin: 100% 50%;
-    /* The gutter shade: a narrow breath at the receding edge, feathered to
-       nothing — a scanner's shadow, not a panel. Painted with --paper-deep,
-       the tone that sits BELOW the page in both themes: a shadow must darken
-       (the old ink-based shade glowed light-on-dark — the exact D9 artifact). */
-    background-image: linear-gradient(
-      to right,
-      color-mix(in srgb, var(--paper-deep) 85%, transparent),
-      transparent var(--space-6)
-    );
   }
 
   @media (max-width: 1079px) {
     .marginalia--curl {
       transform: none;
-      background-image: none;
     }
   }
 </style>

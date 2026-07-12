@@ -43,7 +43,11 @@ import { t } from '../i18n/ui';
 //                               contents, rendered under the active rail item
 //                               (v3 §7 — «внутри раздела рельс показывает
 //                               оглавление раздела»). Quiet sentence-case
-//                               index; the ◉ eyelet marks the open page.
+//                               index, indented one step; the ◉ eyelet marks
+//                               the open page. Longer streams truncate at 6
+//                               lines + an "all" link (owner 13.07).
+//   railAllHref? / railAllLabel? — the "all entries" line shown when the
+//                               stream is longer than the index.
 //   activeSection?            — nav href to force-activate when the URL does
 //                               not prefix-match (essays live in Blog's UI
 //                               section but keep their own namespace).
@@ -60,6 +64,8 @@ const {
   footerNarrow = false,
   footerWidth = 'cover',
   railContents = [],
+  railAllHref,
+  railAllLabel,
   activeSection,
 } = Astro.props;
 const footerMode = footerNarrow ? 'narrow' : footerWidth === 'feed' ? 'feed' : undefined;
@@ -93,13 +99,17 @@ const navItems = [
 // cannot cross into the template's nested closures).
 const railSeed = { href: '', label: '', current: false };
 const railIndex = [railSeed].slice(1);
-for (const entry of railContents.slice(0, 8)) {
+// Six lines fit the rail comfortably above the fold; longer streams close
+// with the "all" link instead of scrolling the menu (owner 13.07).
+const RAIL_LIMIT = 6;
+for (const entry of railContents.slice(0, RAIL_LIMIT)) {
   railIndex.push({
     href: String(entry.href),
     label: String(entry.label),
     current: Boolean(entry.current),
   });
 }
+const railOverflow = railContents.length > RAIL_LIMIT && railAllHref ? railAllHref : undefined;
 
 const llmsUrl = new URL('/llms.txt', Astro.site).href;
 const llmsShort = llmsUrl.replace(/^https?:\/\//, '');
@@ -207,6 +217,11 @@ const llmsShort = llmsUrl.replace(/^https?:\/\//, '');
                             </a>
                           </li>
                         ))}
+                        {railOverflow && (
+                          <li class="side-contents-all">
+                            <a href={railOverflow}>{railAllLabel}</a>
+                          </li>
+                        )}
                       </ul>
                     )}
                   </div>
@@ -221,19 +236,50 @@ const llmsShort = llmsUrl.replace(/^https?:\/\//, '');
 
           <div class="side-ai">
             <p class="side-ai-text">{t(lang, 'side.ai')}</p>
-            {/* No copy icon: the full 20-char URL is the content and must fit
-                the rail without truncation (D14); the click affordance lives
-                in the cursor, the title and the "copied" state. */}
-            <button
-              class="side-ai-pill"
-              type="button"
-              data-copy-llms
-              data-copied-label={t(lang, 'post.copied')}
-              data-url={llmsUrl}
-              title={t(lang, 'post.copy')}
-            >
+            {/* Owner 13.07: the URL must be a SELECTABLE text (one click
+                selects the whole address), and copying is an explicit
+                button beside it; the address itself never disappears —
+                the button confirms with a checkmark. */}
+            <p class="side-ai-pill">
               <span class="side-ai-url">{llmsShort}</span>
-            </button>
+              <button
+                class="side-ai-copy"
+                type="button"
+                data-copy-llms
+                data-url={llmsUrl}
+                title={t(lang, 'post.copy')}
+                aria-label={t(lang, 'post.copy')}
+              >
+                <svg
+                  class="copy-glyph"
+                  width="14"
+                  height="14"
+                  viewBox="0 0 14 14"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.2"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <rect x="4.5" y="4.5" width="8" height="8" rx="1.5"></rect>
+                  <path d="M9.5 4.5v-2a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 2.5V8A1.5 1.5 0 0 0 3 9.5h1.5"></path>
+                </svg>
+                <svg
+                  class="copy-check"
+                  width="14"
+                  height="14"
+                  viewBox="0 0 14 14"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m2.5 7.5 3 3 6-7"></path>
+                </svg>
+              </button>
+            </p>
           </div>
         </div>
       </aside>
@@ -295,20 +341,15 @@ const llmsShort = llmsUrl.replace(/^https?:\/\//, '');
           });
         }
 
-        const pill = document.querySelector('[data-copy-llms]');
-        if (pill && navigator.clipboard) {
-          const label = pill.querySelector('.side-ai-url');
-          let restore = '';
-          pill.addEventListener('click', async () => {
+        // Copy is the button's job; the address itself stays put (a click
+        // on the text selects it whole via user-select: all).
+        const copy = document.querySelector('[data-copy-llms]');
+        if (copy && navigator.clipboard) {
+          copy.addEventListener('click', async () => {
             try {
-              await navigator.clipboard.writeText(pill.dataset.url);
-              if (!restore) restore = label.textContent;
-              label.textContent = pill.dataset.copiedLabel;
-              pill.classList.add('is-copied');
-              setTimeout(() => {
-                label.textContent = restore;
-                pill.classList.remove('is-copied');
-              }, 2000);
+              await navigator.clipboard.writeText(copy.dataset.url);
+              copy.classList.add('is-copied');
+              setTimeout(() => copy.classList.remove('is-copied'), 2000);
             } catch {
               /* Clipboard unavailable — the URL stays visible to copy by hand. */
             }
@@ -324,7 +365,7 @@ const llmsShort = llmsUrl.replace(/^https?:\/\//, '');
    * FRAME — left rail + page (owner sketch: hairline between them).
    * ---------------------------------------------------------------- */
   .frame {
-    --side-width: 16.5rem; /* fits the full llms URL in the rail plaque (D14) */
+    --side-width: 18rem; /* fits the full llms URL plus the copy button in the plaque (D14) */
     display: grid;
     grid-template-columns: var(--side-width) minmax(0, 1fr);
     min-height: 100vh;
@@ -392,16 +433,17 @@ const llmsShort = llmsUrl.replace(/^https?:\/\//, '');
     color: var(--accent);
   }
 
-  /* The contents index (v3 §7): sentence case at caption size, same left
-     edge as the nav; the open page carries the ◉ eyelet (docs/08 §1.3)
-     out in the rail padding, so the text edge itself never shifts. */
+  /* The contents index (v3 §7): sentence case at caption size, indented one
+     step under its section (owner 13.07) — a table of contents, not more
+     nav items; the open page carries the ◉ eyelet (docs/08 §1.3) inside
+     the indent, so the text edge never shifts. */
   .side-contents {
     display: flex;
     flex-direction: column;
     gap: var(--space-2);
     max-width: 100%;
     margin: var(--space-3) 0 0;
-    padding: 0;
+    padding: 0 0 0 var(--space-4);
     list-style: none;
     font-weight: 400;
     letter-spacing: normal;
@@ -471,6 +513,16 @@ const llmsShort = llmsUrl.replace(/^https?:\/\//, '');
     color: var(--accent);
   }
 
+  /* The overflow line: an aside in the writer's voice, not another entry. */
+  .side-contents-all a {
+    font-style: italic;
+  }
+
+  .side-contents-all a:hover,
+  .side-contents-all a:focus-visible {
+    color: var(--accent);
+  }
+
   .side-lang {
     padding: var(--space-8) var(--space-6) 0;
   }
@@ -498,41 +550,73 @@ const llmsShort = llmsUrl.replace(/^https?:\/\//, '');
   /* The agent plaque is a hairline box, not a pill: the full URL is the
      point — it must never truncate (critique D14). */
   .side-ai-pill {
-    display: inline-flex;
+    display: flex;
     align-items: center;
     gap: var(--space-2);
     max-width: 100%;
-    padding: var(--space-2) var(--space-3);
+    margin: 0;
+    padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
     border: var(--hairline) solid var(--card-edge);
     border-radius: var(--radius-inner);
     background-color: var(--paper-raised);
     color: var(--ink-soft);
     font-family: var(--font-mono);
     font-size: var(--step--1);
-    cursor: pointer;
-    transition:
-      color var(--dur-micro) var(--ease-inout),
-      transform var(--dur-small) var(--ease-inout);
   }
 
-  .side-ai-pill:hover,
-  .side-ai-pill:focus-visible {
-    color: var(--accent);
-    transform: translateY(-1px);
-  }
-
-  .side-ai-pill.is-copied {
-    color: var(--leaf);
-  }
-
+  /* One click selects the whole address; it is text, not a control. */
   .side-ai-url {
+    flex: 1;
+    min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+    user-select: all;
+    -webkit-user-select: all;
   }
 
-  .side-ai-pill svg {
+  .side-ai-copy {
+    display: grid;
+    place-items: center;
     flex: none;
+    inline-size: var(--space-6);
+    block-size: var(--space-6);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-inner);
+    background: none;
+    color: var(--ink-soft);
+    cursor: pointer;
+    transition:
+      color var(--dur-micro) var(--ease-inout),
+      background-color var(--dur-micro) var(--ease-inout);
+  }
+
+  .side-ai-copy:hover,
+  .side-ai-copy:focus-visible {
+    color: var(--accent);
+    background-color: var(--highlight);
+  }
+
+  .side-ai-copy svg {
+    grid-area: 1 / 1;
+  }
+
+  /* The checkmark replaces the glyph for a beat; the URL never changes. */
+  .side-ai-copy .copy-check {
+    opacity: 0;
+  }
+
+  .side-ai-copy.is-copied {
+    color: var(--leaf);
+  }
+
+  .side-ai-copy.is-copied .copy-glyph {
+    opacity: 0;
+  }
+
+  .side-ai-copy.is-copied .copy-check {
+    opacity: 1;
   }
 
   /* ---------------------------------------------------------------- *

@@ -1,0 +1,81 @@
+---
+title: 'Kitchen sink: what a rich note looks like'
+description: 'A draft fixture exercising every enrichment the reading page supports: an etched image, an engraved chart, code, a table, quotes and footnote-grade lists.'
+date: 2026-07-10
+lang: en
+translationKey: kitchen-sink
+translationStatus: original
+tags: [meta, fixture]
+draft: true
+sidenotes: false
+---
+
+import Etched from '../../../components/Etched.astro';
+import EtchedChart from '../../../components/EtchedChart.astro';
+import daylight from '../../../data/charts/daylight-paris.json';
+
+This is a **fixture**, not a text: it exists so the owner can judge how every
+kind of enrichment sits inside the reading column. Each block below is one
+device the pipeline supports today.
+
+## An etched image
+
+Any tonal image dropped into a note gets re-inked by the theme — ink on paper
+in the light, chalk on the board in the dark. The caption is a museum label
+with provenance:
+
+<Etched
+  src="/art/ezek-03-light.webp"
+  alt="Ezekiel's vision of the wheels within wheels, watercolor by William Blake"
+  caption="Ezekiel's Wheels"
+  credit="William Blake, c. 1803–05 · MFA Boston · PD"
+/>
+
+## An engraved chart
+
+Charts are declarative JSON specs rendered to static SVG at build time — the
+engraver's grammar: hairline grid, ink strokes, open-ring points. No runtime
+JavaScript, and the plate re-inks itself per theme:
+
+<EtchedChart
+  spec={daylight}
+  caption="Hours of daylight, Paris"
+  credit="Astronomical tables · public data"
+/>
+
+## Code
+
+```python
+def readability(text: str) -> float:
+    """The docstring survives syntax highlighting in both themes."""
+    words = text.split()
+    return sum(len(w) for w in words) / max(len(words), 1)
+```
+
+Inline code like `prefers-color-scheme` should sit quietly in the sentence.
+
+## A table
+
+| Device     | Source                  | Runtime cost |
+| ---------- | ----------------------- | ------------ |
+| Etched     | any image               | CSS only     |
+| Chart      | JSON spec               | zero         |
+| Code block | fenced markdown         | build-time   |
+| Sidenotes  | footnotes (Phase 2)     | zero         |
+
+## A quotation
+
+> The commonality between science and art is in trying to see profoundly — to
+> develop strategies of seeing and showing.
+>
+> — Edward Tufte
+
+## Lists, for rhythm
+
+1. Ordered lists carry oldstyle numerals.
+2. Every size on this page comes from the type ladder.
+- Unordered items keep the same measure;
+- and nothing here loads a single byte of JavaScript.
+
+That is the whole inventory for now: when sidenotes and wiki-links arrive
+(Phase 2–3), this fixture grows with them.

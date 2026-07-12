@@ -176,11 +176,15 @@ const mdPath = mdUrl ? new URL(mdUrl, Astro.url).pathname : undefined;
           body.after(source);
         }
         const showingSource = !body.hidden;
+        // Swap without a scroll jump (owner 13.07): keep the viewport
+        // where it is and move focus silently.
+        const keepY = window.scrollY;
         body.hidden = showingSource;
         source.hidden = !showingSource;
         toggle.setAttribute('aria-pressed', String(showingSource));
         label.textContent = showingSource ? toggle.dataset.labelBack : toggle.dataset.labelView;
-        if (showingSource) source.focus();
+        if (showingSource) source.focus({ preventScroll: true });
+        window.scrollTo(0, keepY);
       } catch {
         location.href = toggle.href;
       }
