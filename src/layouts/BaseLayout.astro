@@ -367,18 +367,25 @@ const llmsShort = llmsUrl.replace(/^https?:\/\//, '');
     text-transform: uppercase;
   }
 
+  /* NAV-3 — the underline is a gradient that slides open left-to-right;
+     the text itself never shifts (docs/04 §3.2). */
   .side-nav .side-item {
+    align-self: start;
     color: var(--ink-soft);
     text-decoration: none;
-    transition: color var(--dur-micro) var(--ease-inout);
+    background-image: linear-gradient(var(--ink-soft), var(--ink-soft));
+    background-repeat: no-repeat;
+    background-position: 0 100%;
+    background-size: 0 var(--hairline);
+    transition:
+      color var(--dur-micro) var(--ease-inout),
+      background-size var(--dur-small) var(--ease-out);
   }
 
   .side-nav .side-item:hover,
   .side-nav .side-item:focus-visible {
     color: var(--ink);
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-    text-decoration-thickness: var(--hairline);
+    background-size: 100% var(--hairline);
   }
 
   .side-nav .side-item[aria-current='page'] {
@@ -399,6 +406,29 @@ const llmsShort = llmsUrl.replace(/^https?:\/\//, '');
     font-weight: 400;
     letter-spacing: normal;
     text-transform: none;
+  }
+
+  /* toc-in — the contents index settles in as a quiet cascade (v3 §9,
+     FlowTwin's toc-in). Pure CSS from a visible default state per line:
+     no class gate, plays once per load, collapses to instant under
+     reduced motion via the zeroed duration tokens. */
+  .side-contents li {
+    animation: toc-in var(--dur-med) var(--ease-out) backwards;
+  }
+
+  .side-contents li:nth-child(2) { animation-delay: calc(var(--stagger) / 2); }
+  .side-contents li:nth-child(3) { animation-delay: var(--stagger); }
+  .side-contents li:nth-child(4) { animation-delay: calc(3 * var(--stagger) / 2); }
+  .side-contents li:nth-child(5) { animation-delay: calc(2 * var(--stagger)); }
+  .side-contents li:nth-child(6) { animation-delay: calc(5 * var(--stagger) / 2); }
+  .side-contents li:nth-child(7) { animation-delay: calc(3 * var(--stagger)); }
+  .side-contents li:nth-child(8) { animation-delay: calc(7 * var(--stagger) / 2); }
+
+  @keyframes toc-in {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
   }
 
   .side-contents a {

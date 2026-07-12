@@ -124,11 +124,13 @@ const jsonLd = {
   {/* I. HERO — the name set in engraved small caps on the central axis. */}
   <section class="hero cover-section">
     <h1 class="hero-name">
-      <span class="hero-line"><span class="hero-line-inner">{authorName[lang]}</span></span>
+      <span class="hero-line"
+        ><span class="hero-line-inner" data-choreo="mask">{authorName[lang]}</span></span
+      >
     </h1>
     <Label as="p" size="micro" class="hero-label">
       <span class="hero-line">
-        <span class="hero-line-inner role-list">
+        <span class="hero-line-inner role-list" data-choreo="rise">
           {roleParts.map((part) => <span>{part}</span>)}
         </span>
       </span>
@@ -140,13 +142,13 @@ const jsonLd = {
       grid column on wide screens (in flow: overlap is impossible). */
   }
   <section class="intro home-section cover-section" id="intro">
-    <p class="intro-text" data-reveal="">{data.positioning}</p>
+    <p class="intro-text" data-choreo="rise">{data.positioning}</p>
     <Marginalia class="home-note" curl>{t(lang, 'home.marginalia')}</Marginalia>
   </section>
 
   {/* III. PROOF — one quiet micro row of sentence-like facts. */}
   <section class="proof cover-section">
-    <ul class="proof-row" data-reveal="stagger">
+    <ul class="proof-row" data-choreo="rise">
       {
         data.stats.map((stat) => (
           <li class="proof-fact">
@@ -158,6 +160,43 @@ const jsonLd = {
       }
     </ul>
   </section>
+
+  {/* COV-1/COV-2 — the hero choreography (docs/04 §3.1, v3 §9).
+      Parser-blocking inline script directly after the tiers it animates:
+      it applies the start states BEFORE first paint (no flash) and only
+      when motion is allowed. No JS, headless, reduced motion — the markup
+      above simply stands complete (reveal law L5). WAAPI, ~0.6 KB. */}
+  <script is:inline>
+    (() => {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      // Durations/easings come from the motion tokens (docs/04 §0 law 6).
+      const styles = getComputedStyle(document.documentElement);
+      const token = (name) => parseFloat(styles.getPropertyValue(name)) || 0;
+      const durLarge = token('--dur-large');
+      const durMed = token('--dur-med');
+      const stagger = token('--stagger');
+      const easeOut = styles.getPropertyValue('--ease-out').trim() || 'ease-out';
+      const mask = document.querySelector('[data-choreo="mask"]');
+      const rises = [...document.querySelectorAll('[data-choreo="rise"]')];
+      if (mask) {
+        mask.animate(
+          { transform: ['translateY(105%)', 'translateY(0)'] },
+          { duration: durLarge, easing: easeOut, fill: 'backwards' },
+        );
+      }
+      rises.forEach((el, i) => {
+        el.animate(
+          { opacity: [0, 1], transform: ['translateY(10px)', 'translateY(0)'] },
+          {
+            duration: durMed,
+            easing: easeOut,
+            delay: durLarge / 4 + i * 2 * stagger,
+            fill: 'backwards',
+          },
+        );
+      });
+    })();
+  </script>
 
   {/* IV. WRITING — the printed index, straight into the texts. */}
   {

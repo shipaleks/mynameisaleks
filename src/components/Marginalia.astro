@@ -84,11 +84,13 @@ const { class: className, curl = false } = Astro.props;
   .marginalia--curl {
     transform: perspective(1200px) rotateY(4.5deg);
     transform-origin: 100% 50%;
-    /* The gutter shade: a narrow ink breath at the receding edge, feathered
-       to nothing — a scanner's shadow, not a panel. */
+    /* The gutter shade: a narrow breath at the receding edge, feathered to
+       nothing — a scanner's shadow, not a panel. Painted with --paper-deep,
+       the tone that sits BELOW the page in both themes: a shadow must darken
+       (the old ink-based shade glowed light-on-dark — the exact D9 artifact). */
     background-image: linear-gradient(
       to right,
-      color-mix(in srgb, var(--ink) 5%, transparent),
+      color-mix(in srgb, var(--paper-deep) 85%, transparent),
       transparent var(--space-6)
     );
   }
