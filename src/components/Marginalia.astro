@@ -13,15 +13,24 @@
  *
  * Placement is the consumer's job (grid column on the home page; the Tufte
  * gutter float arrives with the sidenote pipeline, Phase 2): no floats,
- * no absolute positioning, no media queries inside.
+ * no absolute positioning.
+ *
+ * Curl (owner reversal 12.07.2026, v3 brief §2.9): the scanned-page bend
+ * returns, this time TOWARD the spine — the note's inner edge (the side
+ * facing the text column) recedes slightly, like a page photographed near
+ * the binding. Static geometry, ≤5°, the text stays legible; the gutter
+ * shade is ink-tinted so the dark theme gets no light artifact (old D9).
+ * Below 1080px the note leaves the margin, so the bend loses its motive
+ * and flattens (the one sanctioned media query here).
  *
  * Props:
  *   class — extra class for context-specific placement.
+ *   curl  — true bends the sheet toward the spine (right-margin contexts).
  */
-const { class: className } = Astro.props;
+const { class: className, curl = false } = Astro.props;
 ---
 
-<aside class:list={['marginalia', className]}>
+<aside class:list={['marginalia', curl && 'marginalia--curl', className]}>
   <svg class="marginalia-mark" viewBox="0 0 34 20" fill="currentColor" aria-hidden="true">
     {/* cuff with a curved seam */}
     <path
@@ -67,5 +76,25 @@ const { class: className } = Astro.props;
     inline-size: 2.4em; /* legible at caption size (critique D14) */
     block-size: auto;
     margin-block-start: var(--mark-align);
+  }
+
+  /* The scan-curl toward the spine (v3 §8). transform-origin holds the
+     OUTER edge still; the spine-side edge dips away. The shade is painted
+     as the sheet's own background, never a layer above the text. */
+  .marginalia--curl {
+    transform: perspective(1200px) rotateY(4.5deg);
+    transform-origin: 100% 50%;
+    background-image: linear-gradient(
+      to right,
+      color-mix(in srgb, var(--ink) 7%, transparent),
+      transparent var(--space-12)
+    );
+  }
+
+  @media (max-width: 1079px) {
+    .marginalia--curl {
+      transform: none;
+      background-image: none;
+    }
   }
 </style>

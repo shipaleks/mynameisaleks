@@ -64,6 +64,7 @@
   /* ---------------------------------------------------------------- *
    * Type scale — fluid clamp() (docs/02 §1.2).
    * ---------------------------------------------------------------- */
+  --step--2: clamp(0.66rem, 0.64rem + 0.1vw, 0.72rem); /* micro-labels: rail nav, kickers, tags, proof (v3 §1) */
   --step--1: clamp(0.83rem, 0.8rem + 0.15vw, 0.94rem); /* captions, sidenotes */
   --step-0: clamp(1.06rem, 1rem + 0.3vw, 1.25rem); /* body: 17-20px */
   --step-1: clamp(1.33rem, 1.24rem + 0.45vw, 1.56rem); /* h4 / lead */
@@ -77,6 +78,7 @@
   --leading-tight: 1.1; /* display h1/h2 */
   --leading-none: 1; /* large ordinals, hero numerals */
   --tracking-label: 0.09em; /* museum labels, docs/02 §1.2 */
+  --tracking-micro: 0.14em; /* micro-labels at --step--2: finer type carries wider air (v3 §1) */
 
   /* ---------------------------------------------------------------- *
    * Spacing — 4px base unit, vertical rhythm in 8px multiples
@@ -153,8 +155,10 @@
   --dur-small: 280ms; /* cards, underlines */
   --dur-med: 520ms; /* section reveals */
   --dur-large: 900ms; /* hero choreography */
+  --dur-scene: 950ms; /* scene-scale moves: hero timelines, page-level choreography (v3 §1, FlowTwin ladder) */
   --dur-fade: 120ms; /* law-2 exception: opacity-only fades, kept under reduced motion */
   --stagger: 70ms; /* cascades */
+  --ease-exit: cubic-bezier(0.6, 0.05, 0.15, 1); /* dramatic in-out for scene moves (v3 §1) */
 }
 
 /* ------------------------------------------------------------------ *
@@ -170,6 +174,7 @@
     --dur-small: 0ms;
     --dur-med: 0ms;
     --dur-large: 0ms;
+    --dur-scene: 0ms;
     --stagger: 0ms;
   }
 }

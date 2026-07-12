@@ -7,8 +7,10 @@
  */
 // Props (plain JS frontmatter — no TS parser in ESLint; checked by astro check):
 //   as?    — element tag ('span' default; 'p', 'time', 'dt', 'figcaption'…).
+//   size?  — 'micro' switches to the fine technical label (--step--2, wider
+//            tracking, 500): rail nav, kickers, tags, the proof line (v3 §1).
 //   class? — extra classes; the rest of the props pass through (datetime, id…).
-const { as: Tag = 'span', class: className, ...rest } = Astro.props;
+const { as: Tag = 'span', size, class: className, ...rest } = Astro.props;
 // A label is a meta row, never a heading (blueprint L7 / critique D3):
 // sections get real serif h2s; a 13px caps line must not carry the outline.
 if (/^h[1-6]$/i.test(Tag)) {
@@ -16,7 +18,7 @@ if (/^h[1-6]$/i.test(Tag)) {
 }
 ---
 
-<Tag class:list={['label', className]} {...rest}><slot /></Tag>
+<Tag class:list={['label', size === 'micro' && 'label--micro', className]} {...rest}><slot /></Tag>
 
 <style>
   .label {
@@ -28,5 +30,13 @@ if (/^h[1-6]$/i.test(Tag)) {
     letter-spacing: var(--tracking-label);
     text-transform: uppercase;
     color: var(--ink-soft);
+  }
+
+  /* The fine technical label (v3 §1): the FlowTwin-grade contrast device —
+     a hairline-thin tracked line against the large quiet serif. */
+  .label--micro {
+    font-size: var(--step--2);
+    font-weight: 500;
+    letter-spacing: var(--tracking-micro);
   }
 </style>
