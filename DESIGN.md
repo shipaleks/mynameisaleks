@@ -45,6 +45,18 @@ typography:
     fontSize: "clamp(0.83rem, 0.8rem + 0.15vw, 0.94rem)"
     fontWeight: 600
     letterSpacing: "0.09em"
+  ui:
+    fontFamily: "'Golos Text', 'Golos Text Fallback', Arial, sans-serif"
+    fontSize: "clamp(0.83rem, 0.8rem + 0.15vw, 0.94rem)"
+    fontWeight: 400
+  mono:
+    fontFamily: "'JetBrains Mono', 'JetBrains Mono Fallback', monospace"
+    fontSize: "clamp(0.83rem, 0.8rem + 0.15vw, 0.94rem)"
+    fontWeight: 400
+  script:
+    fontFamily: "'Marck Script', cursive"
+    fontSize: "clamp(1.06rem, 1rem + 0.3vw, 1.25rem)"
+    fontWeight: 400
 rounded:
   inner: "4px"
   card: "10px"

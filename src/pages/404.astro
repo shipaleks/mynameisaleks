@@ -66,6 +66,8 @@ import MultiocularLogo from '../components/MultiocularLogo.astro';
     background-repeat: no-repeat;
     background-position: center bottom;
     opacity: 0.3;
+    /* Tone the cold grey scan toward the warm paper (docs/02 §4 / D13). */
+    filter: sepia(0.35);
     pointer-events: none;
   }
 
