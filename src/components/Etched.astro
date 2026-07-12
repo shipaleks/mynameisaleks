@@ -1,0 +1,135 @@
+---
+/**
+ * Etched — THE etching treatment for any content image (v3 §6.1; owner
+ * verdict §2.5: «система вытравливания хорошая — научиться применять её
+ * к любым картинкам»).
+ *
+ * Two modes, both painted entirely by theme tokens:
+ *
+ *   duotone (default) — tonal material (photos, mosaics, screenshots):
+ *     the image is desaturated in place and re-inked by two blend layers —
+ *     highlights map to --etch-hi, shadows to --etch-lo. In the light theme
+ *     that is ink on paper; in the dark theme the same markup renders chalk
+ *     on the dark board («свет свечей», docs/09 §4.3). One asset, no JS.
+ *
+ *   mask — line art baked as an ALPHA mask (docs/09 §4.2 pipeline):
+ *     the engraving is a luminance-free cutout painted with an ink mix, so
+ *     it re-inks itself per theme. For decorative use pass no alt.
+ *
+ * Always a <figure>; caption and credit render as the museum label on two
+ * quiet lines (never dot-chained — L9 one-middle-dot budget stays with the
+ * credit text itself). Print edges: no radius (L3/D14).
+ */
+import Label from './Label.astro';
+
+// Props (plain JS frontmatter — checked by astro check):
+//   src            — image URL (public/ path or imported asset .src).
+//   alt            — required for content images; '' marks pure decor.
+//   mode?          — 'duotone' (default) | 'mask'.
+//   ink?           — mask paint strength, % of --ink (default 85).
+//   width?/height? — intrinsic size (CLS guard for duotone <img>).
+//   ratio?         — aspect ratio for mask mode boxes, e.g. '4 / 3' (default '1').
+//   caption?       — museum-label line under the plate.
+//   credit?        — provenance line (author, source, license).
+//   class?         — extra classes for placement.
+const {
+  src,
+  alt = '',
+  mode = 'duotone',
+  ink = 85,
+  width,
+  height,
+  ratio = '1',
+  caption,
+  credit,
+  class: className,
+} = Astro.props;
+---
+
+<figure class:list={['etched', className]}>
+  {
+    mode === 'mask' ? (
+      <div
+        class="etched-mask"
+        role={alt ? 'img' : undefined}
+        aria-label={alt || undefined}
+        aria-hidden={alt ? undefined : 'true'}
+        style={`--etched-src: url('${src}'); --etched-ink: ${ink}%; --etched-ratio: ${ratio};`}
+      />
+    ) : (
+      <span class="etched-plate">
+        <img src={src} alt={alt} loading="lazy" decoding="async" width={width} height={height} />
+      </span>
+    )
+  }
+  {
+    (caption || credit) && (
+      <figcaption class="etched-caption">
+        {caption && <Label size="micro" as="span">{caption}</Label>}
+        {credit && <Label size="micro" as="span" class="etched-credit">{credit}</Label>}
+      </figcaption>
+    )
+  }
+</figure>
+
+<style>
+  .etched {
+    margin: 0;
+  }
+
+  /* ---- duotone: grayscale in place, then two re-inking blend layers.
+     multiply maps white -> --etch-hi; lighten maps black -> --etch-lo.
+     isolation keeps the blends inside the plate. ---- */
+  .etched-plate {
+    position: relative;
+    display: block;
+    line-height: 0;
+    isolation: isolate;
+  }
+
+  .etched-plate img {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    filter: grayscale(1) contrast(1.06);
+  }
+
+  .etched-plate::before,
+  .etched-plate::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .etched-plate::before {
+    background-color: var(--etch-hi);
+    mix-blend-mode: multiply;
+  }
+
+  .etched-plate::after {
+    background-color: var(--etch-lo);
+    mix-blend-mode: lighten;
+  }
+
+  /* ---- mask: the alpha-baked engraving painted with an ink mix. ---- */
+  .etched-mask {
+    inline-size: 100%;
+    aspect-ratio: var(--etched-ratio);
+    background-color: color-mix(in srgb, var(--ink) var(--etched-ink), transparent);
+    -webkit-mask-image: var(--etched-src);
+    mask-image: var(--etched-src);
+    -webkit-mask-size: contain;
+    mask-size: contain;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+  }
+
+  .etched-caption {
+    display: grid;
+    gap: var(--space-1);
+    margin-block-start: var(--space-3);
+  }
+</style>

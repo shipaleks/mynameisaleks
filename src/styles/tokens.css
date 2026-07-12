@@ -34,6 +34,8 @@
   --leaf: #2e7d5b; /* secondary; data-viz and annotations only */
   --gild: #8a6d1f; /* mosaic gold; ornament only, never interactive (docs/08 §2) */
   --highlight: rgba(113, 38, 255, 0.08); /* selection wash, footnote hover */
+  --etch-hi: var(--paper); /* duotone highlight end — the LIGHTER surface of the theme (v3 §6) */
+  --etch-lo: var(--ink); /* duotone shadow end — the darker */
 }
 
 /* ------------------------------------------------------------------ *
@@ -58,6 +60,8 @@
   --leaf: #7aeb9f;
   --gild: #d4b06a;
   --highlight: rgba(157, 123, 255, 0.12);
+  --etch-hi: var(--ink); /* dark theme: chalk lights on the dark board («свет свечей», docs/09 §4.3) */
+  --etch-lo: var(--paper);
 }
 
 :root {

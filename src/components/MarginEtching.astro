@@ -1,0 +1,77 @@
+---
+/**
+ * MarginEtching — the marginal illumination (v3 §5; owner verdict §2.4:
+ * engravings «проступают в свободных местах на полях», never as banners).
+ *
+ * A masked engraving fragment painted with a quiet ink mix that SURFACES in
+ * the free margin of a cover page. Placement contract mirrors Marginalia:
+ * the consumer gives it a real grid column in the margin — never absolute
+ * positioning over text; collisions are impossible by construction.
+ *
+ * Budget: ≤2 per page (L9), each anchored to a section. Below 1080px the
+ * margin itself disappears, and the illumination goes with it.
+ *
+ * Ambient drift (docs/04 §0 law 4, covers only): the DEFAULT amplitude is
+ * 0px — static markup. CoverLayout's reveal script raises it via
+ * --jitter-amp/--jitter-dur only when the reduced-motion query is off, so
+ * no-JS, headless and reduced-motion all render the resting state.
+ */
+
+// Props (plain JS frontmatter — checked by astro check):
+//   mask   — alpha-mask URL from public/art/ (docs/09 §4.2).
+//   ink?   — paint strength, % of --ink (default 30; margins stay quiet).
+//   ratio? — aspect ratio of the fragment box (default '1').
+//   amp?   — drift amplitude px (≤8, docs/04 law 4); 0 disables drift.
+//   dur?   — drift period (≥6s law; default '11s').
+//   class? — extra classes for placement.
+const { mask, ink = 30, ratio = '1', amp = 6, dur = '11s', class: className } = Astro.props;
+---
+
+<div
+  class:list={['margin-etching', className]}
+  aria-hidden="true"
+  data-jitter
+  data-jitter-amp={amp}
+  data-jitter-dur={dur}
+  style={`--etching-src: url('${mask}'); --etching-ink: ${ink}%; --etching-ratio: ${ratio};`}
+>
+</div>
+
+<style>
+  .margin-etching {
+    --jitter-amp: 0px; /* raised by the cover script only when motion is allowed */
+    --jitter-dur: 11s;
+    inline-size: 100%;
+    aspect-ratio: var(--etching-ratio);
+    background-color: color-mix(in srgb, var(--ink) var(--etching-ink), transparent);
+    -webkit-mask-image: var(--etching-src);
+    mask-image: var(--etching-src);
+    -webkit-mask-size: contain;
+    mask-size: contain;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+    pointer-events: none;
+    /* COV-3 ambient drift: pure CSS, zero-amplitude until the script
+       raises it; alternate keeps the loop seamless. */
+    animation: margin-drift var(--jitter-dur) var(--ease-inout) infinite alternate;
+  }
+
+  @keyframes margin-drift {
+    from {
+      translate: 0 calc(-1 * var(--jitter-amp));
+    }
+
+    to {
+      translate: 0 var(--jitter-amp);
+    }
+  }
+
+  /* The margin vanishes below 1080 — the illumination goes with it. */
+  @media (max-width: 1079px) {
+    .margin-etching {
+      display: none;
+    }
+  }
+</style>

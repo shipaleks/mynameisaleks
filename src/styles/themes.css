@@ -42,5 +42,7 @@
     --leaf: #7aeb9f;
     --gild: #d4b06a;
     --highlight: rgba(157, 123, 255, 0.12);
+    --etch-hi: var(--ink);
+    --etch-lo: var(--paper);
   }
 }

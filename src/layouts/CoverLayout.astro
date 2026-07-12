@@ -61,11 +61,16 @@ const props = Astro.props;
       io.observe(el);
     });
 
-    document.querySelectorAll('[data-jitter]').forEach((el) => {
-      if (!(el instanceof HTMLElement)) return;
-      el.style.setProperty('--jitter-amp', `${el.dataset.jitterAmp ?? 8}px`);
-      el.style.setProperty('--jitter-dur', el.dataset.jitterDur ?? '9s');
-    });
+    // Drift stays at zero amplitude (static) under reduced motion: the CSS
+    // keyframes read --jitter-amp, and only this script ever raises it —
+    // the same matchMedia gate the glyph engine uses (docs/04 §0 law 2).
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.querySelectorAll('[data-jitter]').forEach((el) => {
+        if (!(el instanceof HTMLElement)) return;
+        el.style.setProperty('--jitter-amp', `${el.dataset.jitterAmp ?? 8}px`);
+        el.style.setProperty('--jitter-dur', el.dataset.jitterDur ?? '9s');
+      });
+    }
   }
 
   // Start at idle, after first paint (docs/04 §5 LCP rule).

@@ -1,0 +1,157 @@
+---
+/**
+ * /dev/etched — dev-only bench for the etching system (v3 §6): the Etched
+ * image treatment (duotone + mask modes) and the EtchedChart engraved
+ * dataviz (line / hatched bar / dot spectrum), each shown on the page theme
+ * AND inside a local dark pane, so both inkings are judged side by side.
+ * Production builds redirect home (same guard as /dev/engraving).
+ */
+import Etched from '../../components/Etched.astro';
+import EtchedChart from '../../components/EtchedChart.astro';
+import Label from '../../components/Label.astro';
+import daylight from '../../data/charts/daylight-paris.json';
+import fixtureBar from '../../data/charts/fixture-bar.json';
+import fixtureMethods from '../../data/charts/fixture-methods.json';
+import '../../styles/global.css';
+
+if (!import.meta.env.DEV) return Astro.redirect('/');
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>etched bench — dev</title>
+  </head>
+  <body>
+    <main class="bench">
+      <h1>Etched bench</h1>
+      <p class="bench-note">
+        Dev-only. Every plate below is painted by theme tokens; the dark pane uses the same
+        markup under a local <code>data-theme</code>.
+      </p>
+
+      <section class="bench-row">
+        <h2>Etched: duotone (tonal material)</h2>
+        <div class="bench-pair">
+          <Etched
+            src="/art/ezek-03-light.webp"
+            alt="Ezekiel's vision of the wheels, watercolor by William Blake"
+            caption="Ezekiel's Wheels"
+            credit="William Blake, c. 1803–05 · MFA Boston · PD"
+          />
+          <div class="pane" data-theme="dark">
+            <Etched
+              src="/art/ezek-03-light.webp"
+              alt="Ezekiel's vision of the wheels, watercolor by William Blake"
+              caption="Ezekiel's Wheels"
+              credit="William Blake, c. 1803–05 · MFA Boston · PD"
+            />
+          </div>
+        </div>
+      </section>
+
+      <section class="bench-row">
+        <h2>Etched: mask (line art)</h2>
+        <div class="bench-pair">
+          <Etched
+            mode="mask"
+            src="/art/hier-02-mask.webp"
+            alt="Utriusque Cosmi title engraving: the microcosm inside the spheres"
+            caption="Utriusque Cosmi"
+            credit="Robert Fludd — J. T. de Bry, 1617 · PD"
+          />
+          <div class="pane" data-theme="dark">
+            <Etched
+              mode="mask"
+              src="/art/hier-02-mask.webp"
+              alt="Utriusque Cosmi title engraving: the microcosm inside the spheres"
+              caption="Utriusque Cosmi"
+              credit="Robert Fludd — J. T. de Bry, 1617 · PD"
+            />
+          </div>
+        </div>
+      </section>
+
+      <section class="bench-row">
+        <h2>EtchedChart: line</h2>
+        <div class="bench-pair">
+          <EtchedChart spec={daylight} caption="Hours of daylight, Paris" credit="Astronomical tables · public data" />
+          <div class="pane" data-theme="dark">
+            <EtchedChart spec={daylight} caption="Hours of daylight, Paris" credit="Astronomical tables · public data" />
+          </div>
+        </div>
+      </section>
+
+      <section class="bench-row">
+        <h2>EtchedChart: hatched bars</h2>
+        <div class="bench-pair">
+          <EtchedChart spec={fixtureBar} caption="Notes per year" credit="Fixture" />
+          <div class="pane" data-theme="dark">
+            <EtchedChart spec={fixtureBar} caption="Notes per year" credit="Fixture" />
+          </div>
+        </div>
+      </section>
+
+      <section class="bench-row">
+        <h2>EtchedChart: dot spectrum</h2>
+        <div class="bench-pair">
+          <EtchedChart
+            spec={fixtureMethods}
+            caption="Method spectrum (docs/08 §5 preview)"
+            credit="Fixture"
+          />
+          <div class="pane" data-theme="dark">
+            <EtchedChart
+              spec={fixtureMethods}
+              caption="Method spectrum (docs/08 §5 preview)"
+              credit="Fixture"
+            />
+          </div>
+        </div>
+      </section>
+
+      <p class="bench-note">
+        <Label size="micro" as="span">micro-label specimen · --step--2 · tracked</Label>
+      </p>
+    </main>
+
+    <style>
+      body {
+        margin: 0;
+        background-color: var(--paper);
+      }
+
+      .bench {
+        max-width: var(--container-cover);
+        margin: 0 auto;
+        padding: var(--space-12) var(--space-6);
+        display: grid;
+        gap: var(--space-12);
+      }
+
+      .bench-row h2 {
+        margin-block-end: var(--space-6);
+      }
+
+      .bench-pair {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--space-8);
+        align-items: start;
+      }
+
+      .pane {
+        padding: var(--space-6);
+        background-color: var(--paper);
+        border-radius: var(--radius-inner);
+      }
+
+      .bench-note {
+        color: var(--ink-soft);
+      }
+    </style>
+  </body>
+</html>

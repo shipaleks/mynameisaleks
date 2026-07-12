@@ -1,0 +1,7 @@
+{
+  "_comment": "FIXTURE data (like the content fixtures): proves the hatched-bar type renders. Not a real metric.",
+  "type": "bar",
+  "x": { "labels": ["2023", "2024", "2025", "2026"] },
+  "y": { "min": 0, "max": 8, "ticks": [0, 2, 4, 6, 8] },
+  "series": [{ "label": "Notes per year (fixture)", "values": [2, 5, 3, 7], "tone": "ink" }]
+}

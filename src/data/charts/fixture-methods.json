@@ -1,0 +1,12 @@
+{
+  "_comment": "FIXTURE preview of the docs/08 §5 method-spectrum dot-plot (qualitative <-> quantitative). Positions are illustrative placeholders, not owner data.",
+  "type": "dot",
+  "axis": { "min": 0, "max": 1, "left": "Qualitative", "right": "Quantitative" },
+  "rows": [
+    { "label": "Interviews", "value": 0.08, "tone": "ink" },
+    { "label": "Usability labs", "value": 0.22, "tone": "ink" },
+    { "label": "Surveys", "value": 0.62, "tone": "ink" },
+    { "label": "Psychometrics", "value": 0.78, "tone": "ink" },
+    { "label": "A/B & logs", "value": 0.94, "tone": "ink" }
+  ]
+}

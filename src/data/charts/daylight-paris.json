@@ -1,0 +1,8 @@
+{
+  "_comment": "Public astronomical data: approximate hours of daylight in Paris (48.9°N) by month. Demo spec for EtchedChart (v3 §6.2).",
+  "type": "line",
+  "unit": "h",
+  "x": { "labels": ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"] },
+  "y": { "min": 6, "max": 18, "ticks": [6, 9, 12, 15, 18] },
+  "series": [{ "label": "Daylight, Paris", "values": [8.5, 10, 11.9, 13.9, 15.7, 16.6, 16.1, 14.5, 12.6, 10.7, 9, 8.1], "tone": "ink" }]
+}

@@ -1,0 +1,352 @@
+---
+/**
+ * EtchedChart — a chart set like an engraving (v3 §6.2; owner verdict §2.5:
+ * «примеров с графиками не увидел»).
+ *
+ * Declarative by constitution (docs/03: thin wrappers over data specs, no
+ * logic in content): the component reads a JSON spec from src/data/charts/
+ * and renders a STATIC build-time SVG. No chart library, no runtime JS.
+ *
+ * The engraver's vocabulary, all painted by tokens (theme re-inks itself):
+ *   axes and grid — hairlines in --ink-faint;
+ *   line series   — 1.5px ink strokes with small open-circle points;
+ *   bar fills     — diagonal hatching (an SVG pattern of 1px ink lines),
+ *                   the way an etcher shades a plate — never solid paint;
+ *   dot rows      — a labelled track with one engraved ring per row;
+ *   lettering     — the museum micro-label (Golos --step--2, tracked).
+ * Palette: ink + leaf + gild only. Accent is interaction-only (L4) and a
+ * static plate is not interactive.
+ *
+ * Spec shape (src/data/charts/*.json):
+ *   { "type": "line"|"bar"|"dot", "unit"?: string,
+ *     "x": { "labels": string[] },                    // line, bar
+ *     "y": { "min", "max", "ticks": number[] },       // line, bar
+ *     "series": [{ "label", "values": number[], "tone"? }],
+ *     "axis": { "min", "max", "left", "right" },      // dot
+ *     "rows": [{ "label", "value", "tone"? }] }       // dot
+ *
+ * The frontmatter builds a flat render model with for-loops (plain JS,
+ * evolving-array inference keeps `astro check` strict without TS syntax).
+ */
+import Label from './Label.astro';
+
+// Props (plain JS frontmatter — checked by astro check):
+//   spec     — imported chart spec object (see shape above).
+//   caption? — museum label under the plate (what the chart shows).
+//   credit?  — source/provenance line.
+//   class?   — extra classes.
+const { spec, caption, credit, class: className } = Astro.props;
+
+const isDot = spec.type === 'dot';
+const rowCount = isDot ? spec.rows.length : 0;
+const W = 640;
+const H = isDot ? 40 + rowCount * 44 : 360;
+const PAD = isDot
+  ? { top: 16, right: 24, bottom: 28, left: 168 }
+  : { top: 16, right: 16, bottom: 40, left: 48 };
+const iw = W - PAD.left - PAD.right;
+const ih = H - PAD.top - PAD.bottom;
+
+const TONES = new Map([
+  ['ink', 'var(--ink)'],
+  ['leaf', 'var(--leaf)'],
+  ['gild', 'var(--gild)'],
+  ['soft', 'var(--ink-soft)'],
+]);
+const FALLBACK_TONES = ['ink', 'leaf', 'gild'];
+
+// ---- render model ---------------------------------------------------------
+const gridLines = []; // {y, label}
+const xLabels = []; // {x, label}
+const lineSeries = []; // {color, path, points: [{x, y}]}
+const bars = []; // {x, y, w, h}
+const dotRows = []; // {y, label, x, color}
+const legend = []; // {color, label}
+
+let baselineY = 0;
+if (!isDot) {
+  const y = spec.y;
+  const scale = ih / (y.max - y.min);
+  const xBand = iw / spec.x.labels.length;
+  baselineY = PAD.top + ih;
+
+  for (const tick of y.ticks) {
+    gridLines.push({
+      y: PAD.top + ih - (tick - y.min) * scale,
+      label: `${tick}${spec.unit && tick === y.ticks[y.ticks.length - 1] ? spec.unit : ''}`,
+    });
+  }
+
+  let xi = 0;
+  for (const label of spec.x.labels) {
+    xLabels.push({ x: PAD.left + xBand * xi + xBand / 2, label });
+    xi += 1;
+  }
+
+  let si = 0;
+  for (const series of spec.series) {
+    const color = TONES.get(series.tone ?? FALLBACK_TONES[si % 3]) ?? 'var(--ink)';
+    const points = [];
+    let vi = 0;
+    for (const value of series.values) {
+      points.push({
+        x: PAD.left + xBand * vi + xBand / 2,
+        y: PAD.top + ih - (value - y.min) * scale,
+      });
+      vi += 1;
+    }
+
+    if (spec.type === 'line') {
+      let path = '';
+      for (const p of points) path += `${path ? 'L' : 'M'}${p.x.toFixed(1)} ${p.y.toFixed(1)}`;
+      lineSeries.push({ color, path, points });
+    } else {
+      const barWidth = Math.min(xBand * 0.56, 56);
+      for (const p of points) {
+        bars.push({
+          x: p.x - barWidth / 2,
+          y: p.y,
+          w: barWidth,
+          h: Math.max(baselineY - p.y, 1),
+        });
+      }
+    }
+
+    if (spec.series.length > 1) legend.push({ color, label: series.label });
+    si += 1;
+  }
+} else {
+  const axis = spec.axis;
+  const scale = iw / (axis.max - axis.min);
+  let ri = 0;
+  for (const row of spec.rows) {
+    dotRows.push({
+      y: PAD.top + 22 + ri * 44,
+      label: row.label,
+      x: PAD.left + (row.value - axis.min) * scale,
+      color: TONES.get(row.tone ?? 'ink') ?? 'var(--ink)',
+    });
+    ri += 1;
+  }
+}
+
+// Pattern ids must not collide when several charts share a page — including
+// the SAME spec rendered twice (e.g. light and dark panes on the bench):
+// the id is minted per instance at build time, stable in the emitted HTML.
+const uid = `hatch-${Math.random().toString(36).slice(2, 8)}`;
+
+const described = [caption, credit].filter(Boolean).join('. ');
+---
+
+<figure class:list={['etched-chart', className]}>
+  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={described || 'Chart'} class="chart-svg">
+    <defs>
+      <pattern
+        id={uid}
+        width="5"
+        height="5"
+        patternTransform="rotate(45)"
+        patternUnits="userSpaceOnUse"
+      >
+        <line x1="0" y1="0" x2="0" y2="5" class="hatch-line"></line>
+      </pattern>
+    </defs>
+
+    {
+      !isDot && (
+        <>
+          {gridLines.map((tick) => (
+            <>
+              <line x1={PAD.left} y1={tick.y} x2={W - PAD.right} y2={tick.y} class="grid-line" />
+              <text
+                x={PAD.left - 8}
+                y={tick.y}
+                class="tick-label"
+                text-anchor="end"
+                dominant-baseline="middle"
+              >
+                {tick.label}
+              </text>
+            </>
+          ))}
+          {xLabels.map((item) => (
+            <text x={item.x} y={H - PAD.bottom + 20} class="tick-label" text-anchor="middle">
+              {item.label}
+            </text>
+          ))}
+          <line x1={PAD.left} y1={baselineY} x2={W - PAD.right} y2={baselineY} class="axis-line" />
+        </>
+      )
+    }
+
+    {
+      lineSeries.map((series) => (
+        <g style={`color: ${series.color}`}>
+          <path d={series.path} class="series-line" />
+          {series.points.map((p) => (
+            <circle cx={p.x} cy={p.y} r="3" class="series-point" />
+          ))}
+        </g>
+      ))
+    }
+
+    {
+      bars.map((bar) => (
+        <rect x={bar.x} y={bar.y} width={bar.w} height={bar.h} fill={`url(#${uid})`} class="bar-plate" />
+      ))
+    }
+
+    {
+      isDot && (
+        <>
+          {dotRows.map((row) => (
+            <g style={`color: ${row.color}`}>
+              <text
+                x={PAD.left - 16}
+                y={row.y}
+                class="row-label"
+                text-anchor="end"
+                dominant-baseline="middle"
+              >
+                {row.label}
+              </text>
+              <line x1={PAD.left} y1={row.y} x2={W - PAD.right} y2={row.y} class="grid-line" />
+              <circle cx={row.x} cy={row.y} r="5" class="series-point" />
+            </g>
+          ))}
+          <text x={PAD.left} y={H - 6} class="tick-label" text-anchor="start">
+            {spec.axis.left}
+          </text>
+          <text x={W - PAD.right} y={H - 6} class="tick-label" text-anchor="end">
+            {spec.axis.right}
+          </text>
+        </>
+      )
+    }
+  </svg>
+
+  {
+    legend.length > 0 && (
+      <p class="chart-legend">
+        {legend.map((item) => (
+          <span class="legend-item" style={`color: ${item.color}`}>
+            <svg viewBox="0 0 16 8" class="legend-swatch" aria-hidden="true">
+              <line x1="0" y1="4" x2="16" y2="4" class="series-line" />
+              <circle cx="8" cy="4" r="3" class="series-point" />
+            </svg>
+            <Label size="micro" as="span" class="legend-label">
+              {item.label}
+            </Label>
+          </span>
+        ))}
+      </p>
+    )
+  }
+
+  {
+    (caption || credit) && (
+      <figcaption class="chart-caption">
+        {caption && (
+          <Label size="micro" as="span">
+            {caption}
+          </Label>
+        )}
+        {credit && (
+          <Label size="micro" as="span" class="chart-credit">
+            {credit}
+          </Label>
+        )}
+      </figcaption>
+    )
+  }
+</figure>
+
+<style>
+  .etched-chart {
+    margin: 0;
+    color: var(--ink);
+  }
+
+  .chart-svg {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    font-variant-numeric: oldstyle-nums;
+  }
+
+  .hatch-line {
+    stroke: var(--ink);
+    stroke-width: var(--hairline);
+  }
+
+  .grid-line {
+    stroke: var(--ink-faint);
+    stroke-width: var(--hairline);
+  }
+
+  .axis-line {
+    stroke: var(--ink-soft);
+    stroke-width: var(--hairline);
+  }
+
+  .series-line {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+
+  /* The engraver's dot: an open ring, paper showing through. */
+  .series-point {
+    fill: var(--paper);
+    stroke: currentColor;
+    stroke-width: 1.5;
+  }
+
+  .bar-plate {
+    stroke: var(--ink);
+    stroke-width: var(--hairline);
+  }
+
+  .tick-label,
+  .row-label {
+    fill: var(--ink-soft);
+    font-family: var(--font-sans);
+    font-size: var(--step--2);
+    letter-spacing: var(--tracking-micro);
+    text-transform: uppercase;
+  }
+
+  .row-label {
+    fill: var(--ink);
+  }
+
+  .chart-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-6);
+    margin: var(--space-2) 0 0;
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .legend-swatch {
+    inline-size: var(--space-4);
+    block-size: var(--space-2);
+  }
+
+  .legend-item :global(.legend-label) {
+    color: currentColor;
+  }
+
+  .chart-caption {
+    display: grid;
+    gap: var(--space-1);
+    margin-block-start: var(--space-3);
+  }
+</style>

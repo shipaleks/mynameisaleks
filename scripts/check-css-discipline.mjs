@@ -243,7 +243,13 @@ function invalidColourMix(value) {
     const args = splitArguments(call.body);
     if (args.length < 3 || !/^in\s+/i.test(args[0])) return call.full;
     for (const operand of args.slice(1)) {
-      const colour = operand.replace(/\s+(?:\d+\.?\d*|\.\d+)%\s*$/, '').trim();
+      // The mix share may be a numeric percentage or a var() (component APIs
+      // like Etched expose ink strength as a custom property); the COLOUR
+      // operand itself must still be a token or `transparent`.
+      const colour = operand
+        .replace(/\s+(?:\d+\.?\d*|\.\d+)%\s*$/, '')
+        .replace(/\s+var\(\s*--[\w-]+\s*\)\s*$/, '')
+        .trim();
       if (!/^(?:var\(\s*--[\w-]+\s*\)|transparent)$/i.test(colour)) return call.full;
     }
   }
